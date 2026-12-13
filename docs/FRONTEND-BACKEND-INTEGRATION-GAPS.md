@@ -21,6 +21,13 @@ The frontend keeps `GET /api/v1/organizations/current/license` as a separate sig
 
 These are target contracts only until PR #42 merges and is deployed. Frontend release must remain blocked until the backend API version containing these routes is available.
 
+## Newly integrated frontend workflows
+
+- Management user administration now lists, assigns and revokes app-specific branch roles through the backend PR #42 role-assignment contract.
+- Management application licensing now lists server-priced bundles, creates idempotent Razorpay checkouts and polls server checkout state. Browser success callbacks never activate subscriptions; backend webhook verification and provisioning remain authoritative.
+
+These frontend integrations remain gated on backend PR #42 being merged and deployed.
+
 ## Still incomplete / release-blocking
 
 - POS cashier sessions, cash float, paid-in/paid-out, cash variance, receipts/reprint and discount approval.
