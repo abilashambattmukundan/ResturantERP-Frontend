@@ -27,6 +27,8 @@ jobs:
         run: npm run typecheck
       - name: Component size guard
         run: npm run check:component-size
+      - name: Feature boundary guard
+        run: npm run check:feature-boundaries
       - name: Unit tests
         run: npm test
       - name: Build application
