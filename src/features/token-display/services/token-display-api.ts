@@ -1,4 +1,4 @@
-import { api, publicApi } from '../../../lib/api';
+import { api from '../../../lib/api';
 import { endpoints } from '../../../lib/endpoints';
 
 export const tokenDisplayService = {
