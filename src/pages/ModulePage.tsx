@@ -10,6 +10,10 @@ import { HrmsPayrollPage } from './HrmsPayrollPage';
 import { KitchenBoardPage } from './KitchenBoardPage';
 import { OrderEntryPage } from './OrderEntryPage';
 import { TokenDisplayPage } from './TokenDisplayPage';
+import { InventoryOperationsPage } from './InventoryOperationsPage';
+import { ProcurementPage } from './ProcurementPage';
+import { AccountsPayablePage } from './AccountsPayablePage';
+import { AccountingPage } from './AccountingPage';
 
 export function ModulePage({ app }: { app: AppDefinition }) {
   const { moduleId } = useParams();
@@ -25,6 +29,10 @@ export function ModulePage({ app }: { app: AppDefinition }) {
   if (app.code === 'pos' && moduleId === 'register') return <OrderEntryPage mode='pos' />;
   if (app.code === 'waiter' && (moduleId === 'take-order' || moduleId === 'floor')) return <OrderEntryPage mode='waiter' />;
   if (app.code === 'token-display' && (moduleId === 'preparing' || moduleId === 'ready')) return <TokenDisplayPage />;
+  if (app.code === 'operations' && moduleId === 'stock') return <InventoryOperationsPage />;
+  if (app.code === 'operations' && moduleId === 'procurement') return <ProcurementPage />;
+  if (app.code === 'operations' && moduleId === 'accounts-payable') return <AccountsPayablePage />;
+  if (app.code === 'operations' && moduleId === 'accounting') return <AccountingPage />;
   return (
     <div>
       <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" />{module.group.toUpperCase()}</div><h1>{module.label}</h1><p>{module.description}</p></div><span className="status-pill">Implementation in progress</span></div>
