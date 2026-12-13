@@ -1,6 +1,48 @@
 import { api } from '../../../lib/api';
 
+export interface TokenDisplayDevice {
+  id: string;
+  branchId: string;
+  name: string;
+  createdAtUtc?: string;
+}
+
+export interface ProvisionTokenDisplayDeviceResponse extends TokenDisplayDevice {
+  /** Returned once. Store securely on the kiosk; never log or persist in application data. */
+  credential: string;
+}
+
+export interface TokenDisplayPublicOrder {
+  orderNumber: string;
+  status: string;
+  createdAtUtc: string;
+  updatedAtUtc: string;
+}
+
 export const tokenDisplayService = {
-  branches: async (applicationCode: string) => (await api.get('/applications/' + applicationCode + '/branches')).data,
-  tokenDisplayOrders: async (branchId: string) => (await api.get('/branches/' + branchId + '/token-display/active-orders')).data,
+  branches: async (applicationCode: string) =>
+    (await api.get('/applications/' + applicationCode + '/branches')).data,
+
+  tokenDisplayOrders: async (branchId: string) =>
+    (await api.get('/branches/' + branchId + '/token-display/active-orders')).data,
+
+  provisionDevice: async (branchId: string, name: string) =>
+    (await api.post<ProvisionTokenDisplayDeviceResponse>(
+      '/branches/' + branchId + '/token-display/devices',
+      { name },
+    )).data,
+
+  rotateDeviceCredential: async (branchId: string, deviceId: string) =>
+    (await api.post<ProvisionTokenDisplayDeviceResponse>(
+      '/branches/' + branchId + '/token-display/devices/' + deviceId + '/rotate',
+    )).data,
+
+  revokeDevice: async (branchId: string, deviceId: string) =>
+    api.patch('/branches/' + branchId + '/token-display/devices/' + deviceId + '/revoke'),
+
+  publicOrders: async (branchId: string, credential: string) =>
+    (await api.get<{ branchId: string; generatedAtUtc: string; orders: TokenDisplayPublicOrder[] }>(
+      '/public/branches/' + branchId + '/token-display/orders',
+      { headers: { 'X-Token-Display-Key': credential } },
+    )).data,
 };
