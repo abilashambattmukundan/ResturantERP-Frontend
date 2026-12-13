@@ -25,6 +25,8 @@ jobs:
         run: npm install --legacy-peer-deps --no-audit --no-fund
       - name: TypeScript validation
         run: npm run typecheck
+      - name: Component size guard
+        run: npm run check:component-size
       - name: Unit tests
         run: npm test
       - name: Build application
