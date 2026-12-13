@@ -18,6 +18,9 @@ Eight independently deliverable hospitality applications in one React + TypeScri
 ## Stack
 React, TypeScript, Vite, React Router, TanStack Query/Table, Zod, Axios, Tailwind-compatible design tokens, PWA and app-specific build configuration.
 
+## Visual direction
+Plasmorphism: deep-space surfaces, layered glass, luminous plasma gradients, subtle ambient movement and deliberate motion. Respect reduced-motion preferences. Kitchen and Token Display use high-contrast display layouts; Online Ordering uses a customer storefront; HRMS remains visually and operationally separate.
+
 ## Backend contract
 Backend: [RestaurantERP-Backend](https://github.com/abilashambattmukundan/RestaurantERP-Backend)
 
