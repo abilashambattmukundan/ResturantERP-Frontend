@@ -8,7 +8,10 @@ type LedgerAccount = { id: string; code: string; name: string; type: string };
 type StatementLine = { id: string; providerTransactionId: string; transactionDate: string; direction: string; amount: number; reference?: string; description?: string; isMatched: boolean };
 type Statement = { id: string; statementId: string; bankAccountName: string; currencyCode: string; periodStartsOn: string; periodEndsOn: string; lineCount: number; matchedCreditCount: number; unmatchedCreditCount: number; closingBalance: number; lines: StatementLine[] };
 type Settlement = { id: string; providerSettlementId: string; settlementDate: string; currencyCode: string; netAmount: number; bankReference?: string };
-type Match = { id: string; bankTransactionId: string; bankTransactionDate: string; bankCreditAmount: number; currencyCode: string; providerSettlementId: string; settlementNetAmount: number; bankReference: string };\ntype AgeingItem = { sourceId: string; sourceType: string; sourceDate: string; daysOutstanding: number; ageBucket: string; currencyCode: string; amount: number; reference: string };\ntype ReconciliationPeriod = { id: string; name: string; startsOn: string; endsOn: string; status: string; unmatchedBankCreditCountAtLock: number; unmatchedBankDebitCountAtLock: number; unmatchedProviderSettlementCountAtLock: number };\ntype Escalation = { id: string; sourceType: string; escalationLevel: string; daysOutstanding: number; currencyCode: string; amount: number; reference: string };
+type Match = { id: string; bankTransactionId: string; bankTransactionDate: string; bankCreditAmount: number; currencyCode: string; providerSettlementId: string; settlementNetAmount: number; bankReference: string };
+type AgeingItem = { sourceId: string; sourceType: string; sourceDate: string; daysOutstanding: number; ageBucket: string; currencyCode: string; amount: number; reference: string };
+type ReconciliationPeriod = { id: string; name: string; startsOn: string; endsOn: string; status: string; unmatchedBankCreditCountAtLock: number; unmatchedBankDebitCountAtLock: number; unmatchedProviderSettlementCountAtLock: number };
+type Escalation = { id: string; sourceType: string; escalationLevel: string; daysOutstanding: number; currencyCode: string; amount: number; reference: string };
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -21,18 +24,25 @@ export function BankReconciliationPage() {
   const [statement, setStatement] = useState({ bankLedgerAccountId: '', statementId: '', currencyCode: 'INR', periodStartsOn: from, periodEndsOn: to, openingBalance: '', closingBalance: '' });
   const [line, setLine] = useState({ providerTransactionId: '', transactionDate: today, direction: 'Credit', amount: '', reference: '', description: '' });
   const [lines, setLines] = useState<Array<{ providerTransactionId: string; transactionDate: string; direction: string; amount: number; reference: string | null; description: string | null }>>([]);
-  const [matchSelection, setMatchSelection] = useState({ bankStatementLineId: '', paymentSettlementBatchId: '' });\n  const [periodForm, setPeriodForm] = useState({ name: '', bankLedgerAccountId: '', startsOn: from, endsOn: to });
+  const [matchSelection, setMatchSelection] = useState({ bankStatementLineId: '', paymentSettlementBatchId: '' });
+  const [periodForm, setPeriodForm] = useState({ name: '', bankLedgerAccountId: '', startsOn: from, endsOn: to });
 
   const accounts = useQuery({ queryKey: ['operations', 'ledger-accounts', branchId], queryFn: () => accountingService.accounts(branchId), enabled: Boolean(branchId) });
   const statements = useQuery({ queryKey: ['operations', 'bank-statements', branchId, from, to], queryFn: () => bankReconciliationService.statements(branchId, from, to), enabled: Boolean(branchId) });
   const unmatched = useQuery({ queryKey: ['operations', 'bank-unmatched', branchId, from, to], queryFn: () => bankReconciliationService.unmatched(branchId, from, to), enabled: Boolean(branchId) });
-  const matches = useQuery({ queryKey: ['operations', 'bank-matches', branchId, from, to], queryFn: () => bankReconciliationService.matches(branchId, from, to), enabled: Boolean(branchId) });\n  const ageing = useQuery({ queryKey: ['operations', 'bank-ageing', branchId, to], queryFn: () => bankReconciliationService.ageing(branchId, to), enabled: Boolean(branchId) });\n  const escalations = useQuery({ queryKey: ['operations', 'bank-escalations', branchId, from, to], queryFn: () => bankReconciliationService.escalations(branchId, from, to), enabled: Boolean(branchId) });\n  const periods = useQuery({ queryKey: ['operations', 'bank-periods', branchId], queryFn: () => bankReconciliationService.periods(branchId), enabled: Boolean(branchId) });
+  const matches = useQuery({ queryKey: ['operations', 'bank-matches', branchId, from, to], queryFn: () => bankReconciliationService.matches(branchId, from, to), enabled: Boolean(branchId) });
+  const ageing = useQuery({ queryKey: ['operations', 'bank-ageing', branchId, to], queryFn: () => bankReconciliationService.ageing(branchId, to), enabled: Boolean(branchId) });
+  const escalations = useQuery({ queryKey: ['operations', 'bank-escalations', branchId, from, to], queryFn: () => bankReconciliationService.escalations(branchId, from, to), enabled: Boolean(branchId) });
+  const periods = useQuery({ queryKey: ['operations', 'bank-periods', branchId], queryFn: () => bankReconciliationService.periods(branchId), enabled: Boolean(branchId) });
 
   const refresh = async () => {
     await Promise.all([
       qc.invalidateQueries({ queryKey: ['operations', 'bank-statements', branchId] }),
       qc.invalidateQueries({ queryKey: ['operations', 'bank-unmatched', branchId] }),
-      qc.invalidateQueries({ queryKey: ['operations', 'bank-matches', branchId] }),\n      qc.invalidateQueries({ queryKey: ['operations', 'bank-ageing', branchId] }),\n      qc.invalidateQueries({ queryKey: ['operations', 'bank-escalations', branchId] }),\n      qc.invalidateQueries({ queryKey: ['operations', 'bank-periods', branchId] }),
+      qc.invalidateQueries({ queryKey: ['operations', 'bank-matches', branchId] }),
+      qc.invalidateQueries({ queryKey: ['operations', 'bank-ageing', branchId] }),
+      qc.invalidateQueries({ queryKey: ['operations', 'bank-escalations', branchId] }),
+      qc.invalidateQueries({ queryKey: ['operations', 'bank-periods', branchId] }),
     ]);
   };
   const importStatement = useMutation({
@@ -63,7 +73,10 @@ export function BankReconciliationPage() {
   const unmatchedData = unmatched.data as { bankCredits?: StatementLine[]; providerSettlements?: Settlement[] } | undefined;
   const creditRows = unmatchedData?.bankCredits ?? [];
   const settlementRows = unmatchedData?.providerSettlements ?? [];
-  const matchRows = (matches.data ?? []) as Match[];\n  const ageingRows = ((ageing.data as { items?: AgeingItem[] } | undefined)?.items ?? []) as AgeingItem[];\n  const escalationRows = (escalations.data ?? []) as Escalation[];\n  const periodRows = (periods.data ?? []) as ReconciliationPeriod[];
+  const matchRows = (matches.data ?? []) as Match[];
+  const ageingRows = ((ageing.data as { items?: AgeingItem[] } | undefined)?.items ?? []) as AgeingItem[];
+  const escalationRows = (escalations.data ?? []) as Escalation[];
+  const periodRows = (periods.data ?? []) as ReconciliationPeriod[];
 
   if (!branchId) return <div className="feature-page"><h1>Bank reconciliation</h1><div className="notice">Select an Operations-enabled branch first.</div></div>;
 
