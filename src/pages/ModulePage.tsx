@@ -8,7 +8,7 @@ import { HrmsEmployeesPage } from '../features/hrms/pages/HrmsEmployeesPage';
 import { HrmsAttendancePage } from '../features/hrms/pages/HrmsAttendancePage';
 import { HrmsPayrollPage } from '../features/hrms/pages/HrmsPayrollPage';
 import { KitchenBoardPage } from '../features/kitchen/pages/KitchenBoardPage';
-import { OrderEntryPage } from './OrderEntryPage';
+import { OrderEntryPage } from '../features/pos/pages/OrderEntryPage';
 import { TokenDisplayPage } from '../features/token-display/pages/TokenDisplayPage';
 import { InventoryOperationsPage } from '../features/operations/pages/InventoryOperationsPage';
 import { ProcurementPage } from '../features/operations/pages/ProcurementPage';
