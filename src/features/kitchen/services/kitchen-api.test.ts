@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../../../lib/api';
 import { kitchenService } from './kitchen-api';
 
-vi.mock('../../../lib/api', () => ({ api: { get: vi.fn(), patch: vi.fn() } }));
+vi.mock('../../../lib/api', () => ({ api: { get: vi.fn(), patch: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }));
 
 describe('kitchen API service', () => {
   beforeEach(() => vi.clearAllMocks());
@@ -17,5 +17,28 @@ describe('kitchen API service', () => {
     vi.mocked(api.patch).mockResolvedValue({ data: { id: 'ticket-1', status: 'Preparing' } } as never);
     await kitchenService.setStatus('branch-1', 'ticket-1', 'Preparing');
     expect(api.patch).toHaveBeenCalledWith('/branches/branch-1/kitchen/tickets/ticket-1/status', { status: 'Preparing' });
+  });
+
+  it('loads stations and product routes for the selected branch', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: [] } as never);
+    await kitchenService.stations('branch-1');
+    await kitchenService.productRoutes('branch-1');
+    expect(api.get).toHaveBeenNthCalledWith(1, '/branches/branch-1/kitchen/stations');
+    expect(api.get).toHaveBeenNthCalledWith(2, '/branches/branch-1/kitchen/product-routes');
+  });
+
+  it('creates a station and assigns a product to it', async () => {
+    vi.mocked(api.post).mockResolvedValue({ data: { id: 'station-1' } } as never);
+    vi.mocked(api.put).mockResolvedValue({ data: { productId: 'product-1', stationId: 'station-1' } } as never);
+    await kitchenService.createStation('branch-1', { code: 'GRILL', name: 'Grill', displayOrder: 1 });
+    await kitchenService.setProductStation('branch-1', 'product-1', 'station-1');
+    expect(api.post).toHaveBeenCalledWith('/branches/branch-1/kitchen/stations', { code: 'GRILL', name: 'Grill', displayOrder: 1 });
+    expect(api.put).toHaveBeenCalledWith('/branches/branch-1/kitchen/products/product-1/station', { stationId: 'station-1' });
+  });
+
+  it('removes a product station route', async () => {
+    vi.mocked(api.delete).mockResolvedValue({ data: undefined } as never);
+    await kitchenService.removeProductStation('branch-1', 'product-1');
+    expect(api.delete).toHaveBeenCalledWith('/branches/branch-1/kitchen/products/product-1/station');
   });
 });
