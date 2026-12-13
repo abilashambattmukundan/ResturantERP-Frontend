@@ -1,12 +1,44 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../../../lib/api';
 import { tokenDisplayService } from './token-display-api';
-vi.mock('../../../lib/api', () => ({ api: { get: vi.fn() } }));
+
+vi.mock('../../../lib/api', () => ({
+  api: { get: vi.fn(), post: vi.fn(), patch: vi.fn() },
+}));
+
 describe('token display API service', () => {
   beforeEach(() => vi.clearAllMocks());
+
   it('requests active orders from the selected branch', async () => {
     vi.mocked(api.get).mockResolvedValue({ data: { orders: [] } } as never);
     await tokenDisplayService.tokenDisplayOrders('branch-2');
     expect(api.get).toHaveBeenCalledWith('/branches/branch-2/token-display/active-orders');
+  });
+
+  it('provisions a named display device', async () => {
+    vi.mocked(api.post).mockResolvedValue({ data: { id: 'device-1', credential: 'one-time' } } as never);
+    await tokenDisplayService.provisionDevice('branch-2', 'Front display');
+    expect(api.post).toHaveBeenCalledWith('/branches/branch-2/token-display/devices', { name: 'Front display' });
+  });
+
+  it('rotates a device credential through the authenticated management endpoint', async () => {
+    vi.mocked(api.post).mockResolvedValue({ data: { id: 'device-1', credential: 'rotated-once' } } as never);
+    await tokenDisplayService.rotateDeviceCredential('branch-2', 'device-1');
+    expect(api.post).toHaveBeenCalledWith('/branches/branch-2/token-display/devices/device-1/rotate');
+  });
+
+  it('revokes a device through the authenticated management endpoint', async () => {
+    vi.mocked(api.patch).mockResolvedValue({} as never);
+    await tokenDisplayService.revokeDevice('branch-2', 'device-1');
+    expect(api.patch).toHaveBeenCalledWith('/branches/branch-2/token-display/devices/device-1/revoke');
+  });
+
+  it('sends the device credential only in the public kiosk request header', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: { orders: [] } } as never);
+    await tokenDisplayService.publicOrders('branch-2', 'secret-key');
+    expect(api.get).toHaveBeenCalledWith(
+      '/public/branches/branch-2/token-display/orders',
+      { headers: { 'X-Token-Display-Key': 'secret-key' } },
+    );
   });
 });
