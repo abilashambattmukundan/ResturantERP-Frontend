@@ -3,7 +3,7 @@ import { api } from '../../../lib/api';
 export type HrmsEmployee = { id: string; employeeCode: string; firstName: string; lastName: string; status: string; departmentName?: string; designationName?: string };
 
 export const hrmsService = {
-  myProfile: async () => (await api.get('/hrms/my/profile')).data,
+  myProfile: async (branchId: string) => (await api.get('/hrms/my/profile', { params: { branchId } })).data,
   leaveTypes: async (branchId:string) => (await api.get('/hrms/leave-types',{params:{branchId}})).data,
   myLeaveBalances: async (branchId:string, year?:number) => (await api.get('/hrms/my/leave-balances',{params:{branchId,year}})).data,
   branches: async () => (await api.get('/hrms/branches')).data,
