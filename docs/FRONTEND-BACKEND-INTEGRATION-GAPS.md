@@ -79,3 +79,12 @@ These frontend integrations remain gated on backend PR #42 being merged and depl
 - Backend API routes are under `/branches/{branchId}/waiter/floor`: GET floor, POST `tables/{tableId}/assign-to-me`, DELETE `tables/{tableId}/assignment`, POST `tables/{tableId}/transfer`, and POST `tables/merge`.
 - Transfer and merge actions are server-authoritative and update order table/area references. Closed orders are not moved.
 - Limitations still open: manager assignment to another waiter via staff directory, physical merged-table layout metadata, split bills/item-level bill allocation, and end-to-end acceptance against a deployed backend.
+
+
+## Amount-based split settlement
+
+- POS and Waiter order workspaces now allow staff to enter a partial payment amount or leave it blank to collect the full outstanding balance.
+- The UI displays the captured balance and outstanding amount, allows multiple partial collections, and blocks duplicate checkout while a gateway payment is pending.
+- Waiter dine-in payment collection uses the Waiter `table-service` entitlement; POS payment collection remains behind the POS `payments` feature.
+- Backend request: `StartPaymentRequest` accepts optional `amount`; server validates the amount against the outstanding order balance and keeps payment idempotency.
+- Not yet included: item/seat-based allocation, named guest bill splits, separate printable bill receipts and payment refund/reversal workflows.
