@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { hrmsRecruitmentService } from '../../../lib/services/restaurant';
+import { hrmsRecruitmentService } from '../services/hrms-api';
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { apiErrorMessage } from '../../../lib/api';
 type Requisition={id:string;requisitionNumber:string;jobTitle:string;headcount:number;requiredBy:string;justification:string;status:string;createdAtUtc:string;requestedByName?:string};
