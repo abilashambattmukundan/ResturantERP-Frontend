@@ -19,6 +19,14 @@ export const hrmsService = {
 
 export const hrmsAdminService = {
   leaveBalances: async (branchId:string,employeeId:string,year?:number) => (await api.get('/hrms/leave-balances/'+employeeId,{params:{branchId,year}})).data,
+  departments: async (branchId:string) => (await api.get('/hrms/departments',{params:{branchId}})).data,
+  createDepartment: async (branchId:string, body:unknown) => (await api.post('/hrms/departments',body,{params:{branchId}})).data,
+  updateDepartment: async (branchId:string, id:string, body:unknown) => (await api.put('/hrms/departments/'+id,body,{params:{branchId}})).data,
+  setDepartmentStatus: async (branchId:string, id:string, isActive:boolean) => (await api.patch('/hrms/departments/'+id+'/status',{isActive},{params:{branchId}})).data,
+  designations: async (branchId:string) => (await api.get('/hrms/designations',{params:{branchId}})).data,
+  createDesignation: async (branchId:string, body:unknown) => (await api.post('/hrms/designations',body,{params:{branchId}})).data,
+  updateDesignation: async (branchId:string, id:string, body:unknown) => (await api.put('/hrms/designations/'+id,body,{params:{branchId}})).data,
+  setDesignationStatus: async (branchId:string, id:string, isActive:boolean) => (await api.patch('/hrms/designations/'+id+'/status',{isActive},{params:{branchId}})).data,
   createEmployee: async (branchId:string, body:unknown) => (await api.post('/hrms/employees',body,{params:{branchId}})).data,
   updateEmployee: async (branchId:string, employeeId:string, body:unknown) => (await api.put('/hrms/employees/'+employeeId,body,{params:{branchId}})).data,
   setEmployeeStatus: async (branchId:string, employeeId:string, status:string, effectiveDate?:string) => (await api.patch('/hrms/employees/'+employeeId+'/status',{status,effectiveDate},{params:{branchId}})).data,
