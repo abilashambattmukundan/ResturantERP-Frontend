@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useHrmsEmployees } from '../hooks/use-hrms-employees';
 import { z } from 'zod';
-import { hrmsService, hrmsAdminService } from '../services/hrms-api';
+import { hrmsAdminService } from '../services/hrms-api';
 import { apiErrorMessage } from '../../../lib/api';
 
 const employeeSchema=z.object({
