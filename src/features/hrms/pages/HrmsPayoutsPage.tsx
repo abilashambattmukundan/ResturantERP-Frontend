@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { hrmsPaymentService, hrmsService } from '../../../lib/services/restaurant';
+import { hrmsPaymentService, hrmsService } from '../services/hrms-api';
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { apiErrorMessage } from '../../../lib/api';
 type PayrollRun={id:string;year:number;month:number;status:string};
