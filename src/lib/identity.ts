@@ -1,4 +1,5 @@
 import { api } from './api';
+import { endpoints } from './endpoints';
 
 export type IdentityMe = {
   tenantId: string;
@@ -22,9 +23,15 @@ export type BranchChoice = {
 
 export type ApplicationAccess = {
   applicationCode: string;
-  licenseStatus: string;
-  isAccessEffective: boolean;
+  subscriptionStatus: string;
+  isSubscriptionEffective: boolean;
   features: string[];
+  branches: Array<{
+    branchId: string;
+    isEnabled: boolean;
+    role: string | null;
+    features: string[];
+  }>;
 };
 
 export type OrganizationLicense = {
@@ -34,6 +41,13 @@ export type OrganizationLicense = {
   capabilities: string[];
 };
 
+export type InstallationApplicationAccess = {
+  applicationCode: string;
+  licenseStatus: string;
+  isAccessEffective: boolean;
+  features: string[];
+};
+
 const applicationRequirements: Record<string, { interfaces: string[]; capabilities: string[] }> = {
   management: { interfaces: ['management'], capabilities: [] },
   pos: { interfaces: ['pos'], capabilities: [] },
@@ -41,7 +55,7 @@ const applicationRequirements: Record<string, { interfaces: string[]; capabiliti
   kitchen: { interfaces: ['kitchen'], capabilities: ['kitchenOperations'] },
   'token-display': { interfaces: ['tokenDisplay'], capabilities: ['orderTokenDisplay'] },
   'online-ordering': { interfaces: ['customerOrdering'], capabilities: ['onlineOrdering'] },
-  operations: { interfaces: ['management'], capabilities: ['inventoryManagement', 'procurement', 'financeAccounting'] },
+  operations: { interfaces: ['operations'], capabilities: ['inventoryManagement', 'procurement', 'financeAccounting'] },
   hrms: { interfaces: ['hrms'], capabilities: ['staffManagement'] },
 };
 
@@ -53,7 +67,11 @@ function normalizeCodes(values: string[]): Set<string> {
   return new Set(values.map(normalizeCode));
 }
 
-export function mapLicenseToApplicationAccess(license: OrganizationLicense): ApplicationAccess[] {
+/**
+ * Legacy installation-envelope projection. This is useful for diagnostics only;
+ * it is not a substitute for the commercial subscription and branch-role API.
+ */
+export function mapLicenseToApplicationAccess(license: OrganizationLicense): InstallationApplicationAccess[] {
   const interfaces = normalizeCodes(license.interfaces);
   const capabilities = normalizeCodes(license.capabilities);
   return Object.entries(applicationRequirements).map(([applicationCode, requirement]) => {
@@ -70,30 +88,49 @@ export function mapLicenseToApplicationAccess(license: OrganizationLicense): App
 }
 
 export async function getIdentityMe(): Promise<IdentityMe> {
-  const { data } = await api.get<IdentityMe>('/identity/me');
+  const { data } = await api.get<IdentityMe>(endpoints.identity.me);
   return data;
 }
 
 export async function getApplicationAccess(): Promise<ApplicationAccess[]> {
-  // The backend's signed installation-license endpoint is the authoritative source.
-  // Do not call the unimplemented /me/applications subscription alias.
-  const { data } = await api.get<OrganizationLicense>('/organizations/current/license');
-  return mapLicenseToApplicationAccess(data);
+  // Commercial app subscriptions and their feature entitlements are authoritative here.
+  // The signed installation license remains a separate deployment-level trust envelope.
+  const { data } = await api.get<ApplicationAccess[]>('/me/applications');
+  return data;
 }
+
+type ApplicationBranchesResponse = {
+  application: string;
+  organizationId: string;
+  branches: Array<{
+    id: string;
+    name: string;
+    code: string;
+    timeZoneId: string;
+    role: string | null;
+    isEnabled: boolean;
+    features: string[];
+  }>;
+};
 
 export async function getApplicationBranches(applicationCode: string): Promise<BranchChoice[]> {
   const access = (await getApplicationAccess()).find((item) => item.applicationCode === applicationCode);
-  if (!access?.isAccessEffective) return [];
-  // BranchService returns only active branches in the current membership's permitted scope.
-  const { data } = await api.get<Array<{ id: string; name: string; code: string; timeZoneId: string; isActive: boolean }>>('/branches/');
-  return data.filter((branch) => branch.isActive).map((branch) => ({
-    id: branch.id,
-    name: branch.name,
-    code: branch.code,
-    timeZoneId: branch.timeZoneId,
-    isEnabled: true,
-    features: access.features,
-  }));
+  if (!access?.isSubscriptionEffective) return [];
+
+  // This endpoint applies the current user's app-specific branch entitlement and role.
+  // The legacy /branches endpoint is Management-licensed and must not be used here.
+  const { data } = await api.get<ApplicationBranchesResponse>(endpoints.applicationBranches(applicationCode));
+  return data.branches
+    .filter((branch) => branch.isEnabled)
+    .map((branch) => ({
+      id: branch.id,
+      name: branch.name,
+      code: branch.code,
+      timeZoneId: branch.timeZoneId,
+      role: branch.role ?? undefined,
+      isEnabled: branch.isEnabled,
+      features: branch.features,
+    }));
 }
 
 export async function getBranches(): Promise<BranchChoice[]> {
