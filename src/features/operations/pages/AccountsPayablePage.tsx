@@ -1,6 +1,7 @@
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useAccountsPayableWorkspace } from '../hooks/use-accounts-payable-workspace';
 import { accountsPayableService, procurementService } from '../services/operations-api';
 import { apiErrorMessage } from '../../../lib/api';
 type Invoice={id:string;invoiceNumber:string;supplierId:string;currencyCode:string;invoiceDate:string;dueDate:string;status:string;subtotal:number;taxAmount:number;freightAmount:number;discountAmount:number;totalAmount:number;amountPaid:number;outstandingAmount:number};
@@ -8,8 +9,7 @@ type PurchaseOrder={id:string;orderNumber:string;supplierName:string;currencyCod
 export function AccountsPayablePage(){
  const qc=useQueryClient();const branchId=useCurrentBranchId();const [error,setError]=useState('');
  const [form,setForm]=useState({purchaseOrderId:'',lineId:'',invoiceNumber:'',invoiceDate:new Date().toISOString().slice(0,10),dueDate:new Date().toISOString().slice(0,10),quantity:'',unitCost:'',taxAmount:'0',freightAmount:'0',discountAmount:'0',notes:''});
- const invoices=useQuery({queryKey:['operations','ap-invoices',branchId],queryFn:()=>accountsPayableService.invoices(branchId),enabled:Boolean(branchId)});
- const orders=useQuery({queryKey:['operations','purchase-orders',branchId],queryFn:()=>procurementService.purchaseOrders(branchId),enabled:Boolean(branchId)});
+ const { invoices, purchaseOrders: orders } = useAccountsPayableWorkspace(branchId);
  const orderRows=(orders.data??[]) as PurchaseOrder[];const selected=orderRows.find(x=>x.id===form.purchaseOrderId);
  const create=useMutation({mutationFn:()=>accountsPayableService.createInvoice(branchId,form.purchaseOrderId,{idempotencyKey:crypto.randomUUID(),invoiceNumber:form.invoiceNumber,invoiceDate:form.invoiceDate,dueDate:form.dueDate,taxAmount:Number(form.taxAmount),freightAmount:Number(form.freightAmount),discountAmount:Number(form.discountAmount),notes:form.notes||null,items:[{purchaseOrderLineId:form.lineId,quantity:Number(form.quantity),unitCost:Number(form.unitCost)}]}),onSuccess:async()=>{setError('');setForm(v=>({...v,invoiceNumber:'',quantity:'',unitCost:''}));await qc.invalidateQueries({queryKey:['operations','ap-invoices',branchId]});},onError:e=>setError(apiErrorMessage(e))});
  const approve=useMutation({mutationFn:(id:string)=>accountsPayableService.approveInvoice(branchId,id),onSuccess:()=>qc.invalidateQueries({queryKey:['operations','ap-invoices',branchId]}),onError:e=>setError(apiErrorMessage(e))});
