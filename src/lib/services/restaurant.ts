@@ -70,6 +70,8 @@ export const financeService = {
     (await api.get(endpoints.accounting.trialBalance(branchId), { params: { from, to, currencyCode } })).data,
 };
 export const hrmsService = {
+  myProfile: async () => (await api.get('/hrms/my/profile')).data,
+  leaveTypes: async (branchId:string) => (await api.get('/hrms/leave-types',{params:{branchId}})).data,
   branches: async () => (await api.get('/hrms/branches')).data,
   access: async (branchId: string) => (await api.get('/hrms/access', { params: { branchId } })).data,
   overview: async (branchId: string) => (await api.get('/hrms/overview', { params: { branchId } })).data,
@@ -112,6 +114,7 @@ export const guestOrderingService = {
 };
 
 export const hrmsAdminService = {
+  leaveBalances: async (branchId:string,employeeId:string,year?:number) => (await api.get('/hrms/leave-balances/'+employeeId,{params:{branchId,year}})).data,
   createEmployee: async (branchId:string, body:unknown) => (await api.post('/hrms/employees',body,{params:{branchId}})).data,
   updateEmployee: async (branchId:string, employeeId:string, body:unknown) => (await api.put('/hrms/employees/'+employeeId,body,{params:{branchId}})).data,
   setEmployeeStatus: async (branchId:string, employeeId:string, status:string, effectiveDate?:string) => (await api.patch('/hrms/employees/'+employeeId+'/status',{status,effectiveDate},{params:{branchId}})).data,
