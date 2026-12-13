@@ -1,4 +1,4 @@
-import { api from '../../../lib/api';
+import { api } from '../../../lib/api';
 import { endpoints } from '../../../lib/endpoints';
 
 export type CatalogProduct = { id: string; sku: string; name: string; description?: string; status: string; categoryId?: string; fulfilmentType?: string };
