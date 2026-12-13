@@ -5,6 +5,7 @@ import { ProcurementPage } from '../../features/operations/pages/ProcurementPage
 import { AccountsPayablePage } from '../../features/operations/pages/AccountsPayablePage';
 import { AccountingPage } from '../../features/operations/pages/AccountingPage';
 import { OperationsPulsePage } from '../../features/operations/pages/OperationsPulsePage';
+import { BankReconciliationPage } from '../../features/operations/pages/BankReconciliationPage';
 export default function OperationsApp() {
   return <AppFrame app={currentApp} renderModule={(id) => {
     if (id === 'pulse') return <OperationsPulsePage />;
@@ -12,6 +13,7 @@ export default function OperationsApp() {
     if (id === 'procurement') return <ProcurementPage />;
     if (id === 'accounts-payable') return <AccountsPayablePage />;
     if (id === 'accounting') return <AccountingPage />;
+    if (id === 'bank-reconciliation') return <BankReconciliationPage />;
     return null;
   }} />;
 }
