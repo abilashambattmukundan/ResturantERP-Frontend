@@ -20,12 +20,12 @@ The backend `Program.cs`, `HrmsEndpointExtensions.cs`, and `DiningEndpoints.cs` 
 
 ## Frontend calls with no matching backend route at the audit baseline
 
-These are release blockers; a successful frontend build does not make them operational.
+These are release blockers; a successful frontend build does not make them operational. Two identity dependencies have been removed from the frontend by using existing verified routes; the remaining gaps still require backend implementation.
 
 | Frontend call | Finding | Required backend work |
 |---|---|---|
-| `GET /api/v1/me/applications` | Not mapped. `ProtectedRoute` depends on it, so authenticated app access cannot complete. | Add server-authoritative effective application access response derived from signed license and membership. |
-| `GET /api/v1/applications/{applicationCode}/branches` | Not mapped. | Add application-scoped branch discovery with license and membership/branch-grant enforcement. |
+| `GET /api/v1/me/applications` | Not mapped in backend. The frontend no longer calls it: app access is now derived from the mapped, signature-validated `GET /api/v1/organizations/current/license` response. | Keep the signed licence as source of truth; add a dedicated app-access endpoint only if a server-side aggregate is needed. |
+| `GET /api/v1/applications/{applicationCode}/branches` | Not mapped. The frontend branch selector now uses mapped `GET /api/v1/branches/`, which returns the active membership's permitted branch scope; it filters the selector by the signed application licence. | Implement app-specific branch enablement/roles before claiming branch-level app entitlements. |
 | `GET /api/v1/branches/{branchId}/operations/menu` | Not mapped. POS and Waiter order composer currently call it. | Add branch/channel-aware operational menu, with server-side effective price, tax, variant, modifier and assortment resolution. |
 | `GET /api/v1/public/branches/{branchId}/menu` | Not mapped. Guest storefront currently calls it. | Add anonymous menu read constrained to active branch, online assortment, public ordering license and effective price. |
 | `GET /api/v1/public/branches/{branchId}/orders/{orderId}/status` | Not mapped. Guest status polling currently calls it. | Add token-hash-verified guest order status; expose only safe customer-facing fields. |
