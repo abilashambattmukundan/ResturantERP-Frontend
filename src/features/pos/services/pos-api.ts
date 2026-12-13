@@ -1,4 +1,4 @@
-import { api from '../../../lib/api';
+import { api } from '../../../lib/api';
 import { endpoints } from '../../../lib/endpoints';
 
 export type OrderSummary = { id: string; orderNumber?: string; status: string; totalAmount?: number; currencyCode?: string; createdAtUtc?: string };
