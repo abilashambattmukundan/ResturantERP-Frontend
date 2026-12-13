@@ -5,6 +5,7 @@ export type HrmsEmployee = { id: string; employeeCode: string; firstName: string
 export const hrmsService = {
   myProfile: async () => (await api.get('/hrms/my/profile')).data,
   leaveTypes: async (branchId:string) => (await api.get('/hrms/leave-types',{params:{branchId}})).data,
+  myLeaveBalances: async (branchId:string, year?:number) => (await api.get('/hrms/my/leave-balances',{params:{branchId,year}})).data,
   branches: async () => (await api.get('/hrms/branches')).data,
   access: async (branchId: string) => (await api.get('/hrms/access', { params: { branchId } })).data,
   overview: async (branchId: string) => (await api.get('/hrms/overview', { params: { branchId } })).data,
