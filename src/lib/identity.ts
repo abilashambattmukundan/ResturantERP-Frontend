@@ -10,6 +10,7 @@ export async function getIdentityMe(): Promise<IdentityMe> {
 export async function getApplicationAccess(): Promise<unknown> {
   const { data } = await api.get('/me/applications'); return data;
 }
-export async function getBranches(): Promise<BranchChoice[]> {
-  const { data } = await api.get<BranchChoice[]>('/branches/'); return data;
+export async function getApplicationBranches(applicationCode: string): Promise<BranchChoice[]> {
+  const { data } = await api.get<BranchChoice[]>('/applications/' + applicationCode + '/branches'); return data;
 }
+export async function getBranches(): Promise<BranchChoice[]> { return getApplicationBranches('management'); }
