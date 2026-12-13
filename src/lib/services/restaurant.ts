@@ -164,3 +164,14 @@ export const applicationRoleService = {
   revoke: async (membershipId:string,applicationCode:string,branchId:string) =>
     (await api.delete('/subscriptions/users/'+membershipId+'/applications/'+applicationCode+'/branches/'+branchId+'/role')).data,
 };
+
+export const subscriptionService = {
+  subscriptions: async () => (await api.get('/subscriptions/applications')).data,
+  auditEvents: async (take=100) => (await api.get('/subscriptions/audit-events',{params:{take}})).data,
+  bundles: async () => (await api.get('/customer/subscription-bundles')).data,
+  configureBranch: async (applicationCode:string,branchId:string,body:{isEnabled:boolean;features:string[]}) =>
+    (await api.put('/subscriptions/applications/'+applicationCode+'/branches/'+branchId,body)).data,
+  createCheckout: async (bundleCode:string,branchIds:string[]) =>
+    (await api.post('/customer/subscription-checkouts',{bundleCode,idempotencyKey:crypto.randomUUID(),branchIds})).data,
+  getCheckout: async (checkoutId:string) => (await api.get('/customer/subscription-checkouts/'+checkoutId)).data,
+};
