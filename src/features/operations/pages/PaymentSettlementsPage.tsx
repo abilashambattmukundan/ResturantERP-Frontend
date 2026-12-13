@@ -17,9 +17,7 @@ export function PaymentSettlementsPage() {
   const [to, setTo] = useState(new Date().toISOString().slice(0, 10));
   const [error, setError] = useState('');
   const [form, setForm] = useState({ providerSettlementId: '', settlementDate: new Date().toISOString().slice(0, 10), currencyCode: 'INR', bankReference: '', reserveAmount: '0', withheldAmount: '0', adjustmentAmount: '0' });
-  const [linesJson, setLinesJson] = useState('[
-  { "gatewayPaymentId": "", "grossAmount": 0, "feeAmount": 0 }
-]');
+  const [linesJson, setLinesJson] = useState('[{"gatewayPaymentId":"","grossAmount":0,"feeAmount":0}]');
 
   const settlements = useQuery({
     queryKey: ['operations', 'payment-settlements', branchId, from, to],
