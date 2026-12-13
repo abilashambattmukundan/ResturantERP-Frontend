@@ -15,6 +15,10 @@ export const kitchenService = {
   stations: async (branchId: string) => (await api.get<KitchenStation[]>(endpoints.kitchen.stations(branchId))).data,
   createStation: async (branchId: string, body: { code: string; name: string; displayOrder: number }) =>
     (await api.post<KitchenStation>(endpoints.kitchen.stations(branchId), body)).data,
+  updateStation: async (branchId: string, stationId: string, body: { code: string; name: string; displayOrder: number }) =>
+    (await api.put<KitchenStation>(endpoints.kitchen.stations(branchId) + '/' + stationId, body)).data,
+  setStationActive: async (branchId: string, stationId: string, isActive: boolean) =>
+    (await api.patch<KitchenStation>(endpoints.kitchen.stations(branchId) + '/' + stationId + '/status', { isActive })).data,
   productRoutes: async (branchId: string) => (await api.get<KitchenProductRoute[]>(endpoints.kitchen.productRoutes(branchId))).data,
   setProductStation: async (branchId: string, productId: string, stationId: string) =>
     (await api.put<KitchenProductRoute>(endpoints.kitchen.productStation(branchId, productId), { stationId })).data,
