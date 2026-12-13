@@ -1,0 +1,93 @@
+import { api, publicApi } from '../api';
+import { endpoints } from '../endpoints';
+
+export type CatalogProduct = { id: string; sku: string; name: string; description?: string; status: string; categoryId?: string; fulfilmentType?: string };
+export type OrderSummary = { id: string; orderNumber?: string; status: string; totalAmount?: number; currencyCode?: string; createdAtUtc?: string };
+export type KitchenTicket = { id: string; orderId: string; productName?: string; quantity?: number; status: string; createdAtUtc?: string; notes?: string };
+export type InventoryBalance = { productId: string; productName?: string; batchId: string; availableQuantity: number; unitCode?: string; expiryDate?: string };
+export type Supplier = { id: string; code: string; name: string; isActive: boolean };
+export type HrmsEmployee = { id: string; employeeCode: string; firstName: string; lastName: string; status: string; departmentName?: string; designationName?: string };
+
+export const organizationService = {
+  current: async () => (await api.get('/organizations/current')).data,
+  license: async () => (await api.get('/organizations/current/license')).data,
+  branches: async () => (await api.get(endpoints.branches)).data,
+  users: async () => (await api.get(endpoints.identity.users)).data,
+  createUser: async (body: unknown) => (await api.post(endpoints.identity.users, body)).data,
+  updateUserStatus: async (id: string, isActive: boolean) => (await api.patch(endpoints.identity.users + id + '/status', { isActive })).data,
+  changeUserRole: async (id: string, body: unknown) => (await api.put(endpoints.identity.users + id + '/role', body)).data,
+  replaceUserBranches: async (id: string, branchIds: string[]) => (await api.put(endpoints.identity.users + id + '/branch-access', { branchIds })).data,
+};
+export const catalogService = {
+  categories: async () => (await api.get('/catalog/categories')).data,
+  units: async () => (await api.get('/catalog/units')).data,
+  taxProfiles: async () => (await api.get('/catalog/tax-profiles')).data,
+  products: async (params?: Record<string, unknown>) => (await api.get<CatalogProduct[]>('/catalog/products', { params })).data,
+  product: async (id: string) => (await api.get('/catalog/products/' + id)).data,
+  createProduct: async (body: unknown) => (await api.post('/catalog/products', body)).data,
+  updateProduct: async (id: string, body: unknown) => (await api.put('/catalog/products/' + id, body)).data,
+  setProductStatus: async (id: string, status: string) => (await api.patch('/catalog/products/' + id + '/status', { status })).data,
+  addPrice: async (id: string, body: unknown) => (await api.post('/catalog/products/' + id + '/prices', body)).data,
+  assortment: async (branchId: string) => (await api.get(endpoints.catalog.assortment(branchId))).data,
+  batches: async (branchId: string) => (await api.get(endpoints.catalog.batches(branchId))).data,
+};
+export const orderService = {
+  create: async (branchId: string, body: unknown) => (await api.post(endpoints.orders.create(branchId), body)).data,
+  get: async (id: string) => (await api.get<OrderSummary>(endpoints.orders.order(id))).data,
+  confirm: async (id: string) => (await api.post(endpoints.orders.confirm(id))).data,
+  cancel: async (id: string, body?: unknown) => (await api.post(endpoints.orders.cancel(id), body ?? {})).data,
+  startPayment: async (id: string, body: unknown) => (await api.post(endpoints.orders.payments(id), body)).data,
+};
+export const kitchenService = {
+  tickets: async (branchId: string) => (await api.get<KitchenTicket[]>(endpoints.kitchen.tickets(branchId))).data,
+  setStatus: async (branchId: string, ticketId: string, status: string) => (await api.patch(endpoints.kitchen.status(branchId, ticketId), { status })).data,
+};
+export const inventoryService = {
+  balances: async (branchId: string) => (await api.get<InventoryBalance[]>(endpoints.inventory.balances(branchId))).data,
+  adjust: async (branchId: string, body: unknown) => (await api.post(endpoints.inventory.adjustments(branchId), body)).data,
+  transfers: async (branchId: string) => (await api.get(endpoints.inventory.transfers(branchId))).data,
+  createTransfer: async (branchId: string, body: unknown) => (await api.post(endpoints.inventory.transfers(branchId), body)).data,
+  dispatchTransfer: async (branchId: string, transferId: string) => (await api.post(endpoints.inventory.transfers(branchId) + '/' + transferId + '/dispatch')).data,
+  receiveTransfer: async (branchId: string, transferId: string, body: unknown) => (await api.post(endpoints.inventory.transfers(branchId) + '/' + transferId + '/receipts', body)).data,
+  createStockCount: async (branchId: string, body: unknown) => (await api.post(endpoints.inventory.counts(branchId), body)).data,
+  createWaste: async (branchId: string, body: unknown) => (await api.post(endpoints.inventory.waste(branchId), body)).data,
+};
+export const procurementService = {
+  suppliers: async () => (await api.get<Supplier[]>(endpoints.procurement.suppliers)).data,
+  createSupplier: async (body: unknown) => (await api.post(endpoints.procurement.suppliers, body)).data,
+  purchaseOrders: async (branchId: string) => (await api.get(endpoints.procurement.purchaseOrders(branchId))).data,
+  createPurchaseOrder: async (branchId: string, body: unknown) => (await api.post(endpoints.procurement.purchaseOrders(branchId), body)).data,
+  submitPurchaseOrder: async (branchId: string, id: string) => (await api.post(endpoints.procurement.purchaseOrders(branchId) + id + '/submit')).data,
+  receivePurchaseOrder: async (branchId: string, id: string, body: unknown) => (await api.post(endpoints.procurement.purchaseOrders(branchId) + id + '/receipts', body)).data,
+};
+export const financeService = {
+  invoices: async (branchId: string) => (await api.get(endpoints.accountsPayable.invoices(branchId))).data,
+  approveInvoice: async (branchId: string, id: string) => (await api.post(endpoints.accountsPayable.invoices(branchId) + '/' + id + '/approve')).data,
+  supplierPayments: async (branchId: string) => (await api.get(endpoints.accountsPayable.payments(branchId))).data,
+  accounts: async (branchId: string) => (await api.get(endpoints.accounting.accounts(branchId))).data,
+  journals: async (branchId: string) => (await api.get(endpoints.accounting.journals(branchId))).data,
+  trialBalance: async (branchId: string, from: string, to: string, currencyCode: string) =>
+    (await api.get(endpoints.accounting.trialBalance(branchId), { params: { from, to, currencyCode } })).data,
+};
+export const hrmsService = {
+  branches: async () => (await api.get('/hrms/branches')).data,
+  access: async (branchId: string) => (await api.get('/hrms/access', { params: { branchId } })).data,
+  overview: async (branchId: string) => (await api.get('/hrms/overview', { params: { branchId } })).data,
+  employees: async (branchId: string, search?: string) => (await api.get<HrmsEmployee[]>('/hrms/employees', { params: { branchId, search } })).data,
+  employee: async (branchId: string, employeeId: string) => (await api.get('/hrms/employees/' + employeeId, { params: { branchId } })).data,
+  attendance: async (branchId: string, from: string, to: string) => (await api.get('/hrms/my/attendance', { params: { branchId, from, to } })).data,
+  shifts: async (branchId: string, from: string, to: string) => (await api.get('/hrms/my/shifts', { params: { branchId, from, to } })).data,
+  leaveRequests: async (branchId: string) => (await api.get('/hrms/my/leave-requests', { params: { branchId } })).data,
+  payroll: async (branchId: string) => (await api.get('/hrms/payroll-runs', { params: { branchId } })).data,
+};
+export type GuestOrderInput = { idempotencyKey: string; guestAccessToken: string; channel: 'online'; lines: unknown[]; [key: string]: unknown };
+export function createGuestAccessToken(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return btoa(Array.from(bytes, (value) => String.fromCharCode(value)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+export const guestOrderingService = {
+  create: async (branchId: string, body: GuestOrderInput) =>
+    (await publicApi.post(endpoints.onlineOrdering.create(branchId), body)).data,
+  startPayment: async (branchId: string, orderId: string, guestToken: string, body: unknown) =>
+    (await publicApi.post(endpoints.onlineOrdering.payment(branchId, orderId), body, { headers: { 'X-Guest-Order-Token': guestToken } })).data,
+};
