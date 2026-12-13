@@ -1,7 +1,7 @@
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { hrmsAdminService, hrmsService } from '../../../lib/services/restaurant';
+import { hrmsAdminService, hrmsService } from '../services/hrms-api';
 import { apiErrorMessage } from '../../../lib/api';
 type PayrollRun={id:string;year:number;month:number;status:string;grossTotal?:number;deductionsTotal?:number;netTotal?:number;createdAtUtc?:string};
 export function HrmsPayrollPage(){
