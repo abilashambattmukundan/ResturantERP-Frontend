@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiErrorMessage } from '../../../lib/api';
 import { getApplicationAccess } from '../../../lib/identity';
+import { organizationService } from '../services/management-api';
 
 type License = {
   id: string;
@@ -29,7 +30,7 @@ const applicationLabels: Record<string, string> = {
 export function ApplicationLicensingPage() {
   const license = useQuery({
     queryKey: ['management', 'installation-license'],
-    queryFn: async () => (await import('../services/management-api')).organizationService.license() as Promise<License>,
+    queryFn: () => organizationService.license() as Promise<License>,
   });
   const applications = useQuery({
     queryKey: ['management', 'effective-application-access'],
