@@ -186,3 +186,22 @@ export const branchAdminService={
   update:async(id:string,body:unknown)=>(await api.put('/branches/'+id,body)).data,
   setStatus:async(id:string,isActive:boolean)=>(await api.patch('/branches/'+id+'/status',{isActive})).data,
 };
+
+export const hrmsRecruitmentService={
+  candidates:async(branchId:string)=>(await api.get('/hrms/candidates',{params:{branchId}})).data,
+  createCandidate:async(branchId:string,body:unknown)=>(await api.post('/hrms/candidates',body,{params:{branchId}})).data,
+  setCandidateStatus:async(branchId:string,id:string,status:string)=>(await api.patch('/hrms/candidates/'+id+'/status',{status},{params:{branchId}})).data,
+  interviews:async(branchId:string)=>(await api.get('/hrms/interviews',{params:{branchId}})).data,
+  createInterview:async(branchId:string,body:unknown)=>(await api.post('/hrms/interviews',body,{params:{branchId}})).data,
+  completeInterview:async(branchId:string,id:string,body:unknown)=>(await api.post('/hrms/interviews/'+id+'/complete',body,{params:{branchId}})).data,
+  offers:async(branchId:string)=>(await api.get('/hrms/offers',{params:{branchId}})).data,
+  createOffer:async(branchId:string,body:unknown)=>(await api.post('/hrms/offers',body,{params:{branchId}})).data,
+  sendOffer:async(branchId:string,id:string)=>(await api.post('/hrms/offers/'+id+'/send',{}, {params:{branchId}})).data,
+  acceptOffer:async(branchId:string,id:string)=>(await api.post('/hrms/offers/'+id+'/accept',{}, {params:{branchId}})).data,
+  declineOffer:async(branchId:string,id:string)=>(await api.post('/hrms/offers/'+id+'/decline',{}, {params:{branchId}})).data,
+  convertCandidate:async(branchId:string,id:string,body:unknown)=>(await api.post('/hrms/candidates/'+id+'/convert-to-employee',body,{params:{branchId}})).data,
+  requisitions:async(branchId:string)=>(await api.get('/hrms/manpower-requisitions',{params:{branchId}})).data,
+  createRequisition:async(branchId:string,body:unknown)=>(await api.post('/hrms/manpower-requisitions',body,{params:{branchId}})).data,
+  approveRequisition:async(branchId:string,id:string)=>(await api.post('/hrms/manpower-requisitions/'+id+'/approve',{}, {params:{branchId}})).data,
+  rejectRequisition:async(branchId:string,id:string,note:string)=>(await api.post('/hrms/manpower-requisitions/'+id+'/reject',{note},{params:{branchId}})).data,
+};
