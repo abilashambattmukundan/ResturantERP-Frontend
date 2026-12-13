@@ -1,4 +1,4 @@
-import { api from '../../../lib/api';
+import { api } from '../../../lib/api';
 import { endpoints } from '../../../lib/endpoints';
 
 export type KitchenTicket = { id: string; orderId: string; orderNumber: string; productName?: string; quantity?: number; status: string; queuedAtUtc?: string; notes?: string };
