@@ -69,3 +69,13 @@ These frontend integrations remain gated on backend PR #42 being merged and depl
 - Backend routes: `GET/POST /api/v1/branches/{branchId}/pos/cashier-session`, with `/open`, `/movements`, and `/close` actions.
 - Authorization: POS client binding, POS application entitlement, `cash-management` feature, and BranchManager/Cashier branch role.
 - Scope limitation: one open session per branch, not per physical register/device. Multi-till isolation, cash refund/reversal accounting, receipt/reprint, cash drawer hardware and approval thresholds remain separate release work.
+
+
+## Waiter live table-service integration
+
+- Waiter Floor now refreshes the backend floor snapshot every 15 seconds and displays occupied/free status derived from active orders, active-order count/IDs, and waiter assignment.
+- Waiters can assign a table to themselves and release their assignment.
+- Staff can transfer active orders from one table to another or merge active orders from multiple source tables into a target table.
+- Backend API routes are under `/branches/{branchId}/waiter/floor`: GET floor, POST `tables/{tableId}/assign-to-me`, DELETE `tables/{tableId}/assignment`, POST `tables/{tableId}/transfer`, and POST `tables/merge`.
+- Transfer and merge actions are server-authoritative and update order table/area references. Closed orders are not moved.
+- Limitations still open: manager assignment to another waiter via staff directory, physical merged-table layout metadata, split bills/item-level bill allocation, and end-to-end acceptance against a deployed backend.
