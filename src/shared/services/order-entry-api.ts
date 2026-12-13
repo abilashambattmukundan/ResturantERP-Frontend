@@ -10,6 +10,8 @@ export const orderEntryService = {
   confirm: async (id: string) => (await api.post(endpoints.orders.confirm(id))).data,
   cancel: async (id: string, body?: unknown) => (await api.post(endpoints.orders.cancel(id), body ?? {})).data,
   startPayment: async (id: string, body: unknown) => (await api.post(endpoints.orders.payments(id), body)).data,
+  printReceipt: async (id: string) => (await api.post('/orders/' + id + '/receipt/print')).data,
+  receiptPrintHistory: async (id: string) => (await api.get('/orders/' + id + '/receipt/print-history')).data,
   operationalMenu: async (branchId: string, channel: 'DineIn' | 'Takeaway' | 'Delivery') =>
     (await api.get<OperationalMenu>('/branches/' + branchId + '/operations/menu', { params: { channel } })).data,
 };
