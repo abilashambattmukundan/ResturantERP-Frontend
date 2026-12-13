@@ -23,7 +23,7 @@ export type BranchChoice = {
 export type ApplicationAccess = {
   applicationCode: string;
   subscriptionStatus: string;
-  isSubscriptionEffective: boolean;
+  isAccessEffective: boolean;
   features: string[];
   branches: Array<{ branchId: string; isEnabled: boolean; role: string | null; features: string[] }>;
 };
@@ -60,7 +60,7 @@ export function mapLicenseToApplicationAccess(license: OrganizationLicense): App
     return {
       applicationCode,
       subscriptionStatus: license.status,
-      isSubscriptionEffective: license.isEffectiveNow && requiredInterfaces && hasCapabilities,
+      isAccessEffective: license.isEffectiveNow && requiredInterfaces && hasCapabilities,
       features,
       branches: [],
     };
@@ -81,7 +81,7 @@ export async function getApplicationAccess(): Promise<ApplicationAccess[]> {
 
 export async function getApplicationBranches(applicationCode: string): Promise<BranchChoice[]> {
   const access = (await getApplicationAccess()).find((item) => item.applicationCode === applicationCode);
-  if (!access?.isSubscriptionEffective) return [];
+  if (!access?.isAccessEffective) return [];
   // BranchService returns only active branches in the current membership's permitted scope.
   const { data } = await api.get<Array<{ id: string; name: string; code: string; timeZoneId: string; isActive: boolean }>>('/branches/');
   return data.filter((branch) => branch.isActive).map((branch) => ({
