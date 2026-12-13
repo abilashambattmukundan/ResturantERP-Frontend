@@ -1,7 +1,7 @@
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { hrmsAdminService } from '../../../lib/services/restaurant';
+import { hrmsAdminService } from '../services/hrms-api';
 import { apiErrorMessage } from '../../../lib/api';
 type Attendance={id:string;employeeCode:string;firstName:string;lastName:string;workDate:string;punchInUtc?:string|null;punchOutUtc?:string|null;lateMinutes:number;earlyDepartureMinutes:number;overtimeMinutes:number;status:string;isManual:boolean};
 export function HrmsAttendancePage(){
