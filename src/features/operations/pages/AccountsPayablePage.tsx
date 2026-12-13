@@ -2,7 +2,7 @@ import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAccountsPayableWorkspace } from '../hooks/use-accounts-payable-workspace';
-import { accountsPayableService, procurementService } from '../services/operations-api';
+import { accountsPayableService } from '../services/operations-api';
 import { apiErrorMessage } from '../../../lib/api';
 type Invoice={id:string;invoiceNumber:string;supplierId:string;currencyCode:string;invoiceDate:string;dueDate:string;status:string;subtotal:number;taxAmount:number;freightAmount:number;discountAmount:number;totalAmount:number;amountPaid:number;outstandingAmount:number};
 type PurchaseOrder={id:string;orderNumber:string;supplierName:string;currencyCode:string;items:Array<{id:string;productName:string;sku:string;orderedQuantity:number;remainingQuantity:number;unitCost:number}>};
