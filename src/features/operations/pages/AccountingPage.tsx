@@ -7,7 +7,6 @@ import { apiErrorMessage } from '../../../lib/api';
 type Account={id:string;code:string;name:string;type:string;normalBalance:string;isSystemAccount:boolean;isActive:boolean};
 type Period={id:string;name:string;startsOn:string;endsOn:string;status:string};
 type Journal={id:string;entryNumber:string;entryDate:string;currencyCode:string;description:string;status:string;totalDebits:number;totalCredits:number};
-type Trial={totalDebits:number;totalCredits:number;accounts:Array<{accountCode:string;accountName:string;debitBalance:number;creditBalance:number}>};
 export function AccountingPage(){
  const qc=useQueryClient();const branchId=useCurrentBranchId();const today=new Date().toISOString().slice(0,10);const [error,setError]=useState('');
  const [account,setAccount]=useState({code:'',name:'',type:'Expense',description:''});
