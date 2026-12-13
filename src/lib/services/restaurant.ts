@@ -3,7 +3,7 @@ import { endpoints } from '../endpoints';
 
 export type CatalogProduct = { id: string; sku: string; name: string; description?: string; status: string; categoryId?: string; fulfilmentType?: string };
 export type OrderSummary = { id: string; orderNumber?: string; status: string; totalAmount?: number; currencyCode?: string; createdAtUtc?: string };
-export type KitchenTicket = { id: string; orderId: string; productName?: string; quantity?: number; status: string; createdAtUtc?: string; notes?: string };
+export type KitchenTicket = { id: string; orderId: string; productName?: string; quantity?: number; status: string; queuedAtUtc?: string; notes?: string };
 export type InventoryBalance = { productId: string; productName?: string; batchId: string; availableQuantity: number; unitCode?: string; expiryDate?: string };
 export type Supplier = { id: string; code: string; name: string; isActive: boolean };
 export type HrmsEmployee = { id: string; employeeCode: string; firstName: string; lastName: string; status: string; departmentName?: string; designationName?: string };
