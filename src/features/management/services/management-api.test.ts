@@ -1,0 +1,58 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { api } from '../../../lib/api';
+import { organizationService } from './management-api';
+
+vi.mock('../../../lib/api', () => ({ api: {
+  get: vi.fn(),
+  post: vi.fn(),
+  put: vi.fn(),
+  patch: vi.fn(),
+  delete: vi.fn(),
+} }));
+
+describe('management commercial entitlement API', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('lists app-specific branch roles for a selected membership', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: [] } as never);
+    await organizationService.applicationRoles('membership-1');
+    expect(api.get).toHaveBeenCalledWith('/subscriptions/users/membership-1/applications/roles');
+  });
+
+  it('assigns and revokes a role using the membership, app and branch scope', async () => {
+    vi.mocked(api.put).mockResolvedValue({ data: { isActive: true } } as never);
+    vi.mocked(api.delete).mockResolvedValue({ data: { isActive: false } } as never);
+
+    await organizationService.assignApplicationBranchRole('membership-1', 'pos', 'branch-2', 'Cashier');
+    await organizationService.revokeApplicationBranchRole('membership-1', 'pos', 'branch-2');
+
+    expect(api.put).toHaveBeenCalledWith(
+      '/subscriptions/users/membership-1/applications/pos/branches/branch-2/role',
+      { role: 'Cashier' },
+    );
+    expect(api.delete).toHaveBeenCalledWith(
+      '/subscriptions/users/membership-1/applications/pos/branches/branch-2/role',
+    );
+  });
+
+  it('creates checkout from the selected server-priced bundle and branch set', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: [] } as never);
+    vi.mocked(api.post).mockResolvedValue({ data: { id: 'checkout-1', status: 'creatingOrder' } } as never);
+
+    await organizationService.subscriptionBundles();
+    await organizationService.createSubscriptionCheckout({
+      bundleCode: 'PRO-SUITE',
+      idempotencyKey: 'checkout-attempt-1',
+      branchIds: ['branch-1'],
+    });
+    await organizationService.subscriptionCheckout('checkout-1');
+
+    expect(api.get).toHaveBeenNthCalledWith(1, '/customer/subscription-bundles');
+    expect(api.post).toHaveBeenCalledWith('/customer/subscription-checkouts', {
+      bundleCode: 'PRO-SUITE',
+      idempotencyKey: 'checkout-attempt-1',
+      branchIds: ['branch-1'],
+    });
+    expect(api.get).toHaveBeenNthCalledWith(2, '/customer/subscription-checkouts/checkout-1');
+  });
+});
