@@ -1,8 +1,8 @@
 # Frontend ↔ Backend integration audit
 
 **Audit status:** source-contract audit, not a staging or production end-to-end test.
-**Frontend baseline:** `feat/frontend-foundation` at `87bb7e3e090831a6ef911ebad0caa3a537902ee6`.
-**Backend integration target:** PR #42 head `b1d72763f2f9211516918dfc46adb176f4434338`, based on `phase13/backend-public-ordering-token-display`. PR #42 is a draft and is not released on backend `main`.
+**Frontend baseline:** `feat/frontend-foundation` at `ba082862190492025a9cdbbd5c2f629d1eba324b`.
+**Backend integration target:** PR #42 head `0a1096164d1a6eca9afbd4e805d8a3eb9d431448`, based on `phase13/backend-public-ordering-token-display`. PR #42 is a draft and is not released on backend `main`.
 
 ## Corrected integration behavior
 
@@ -98,7 +98,7 @@ Cashier session access uses the POS `payments` entitlement. Backend also rejects
 - Backend routes: `GET/POST /branches/{branchId}/kitchen/stations`, `GET /branches/{branchId}/kitchen/product-routes`, `PUT/DELETE /branches/{branchId}/kitchen/products/{productId}/station`.
 - Branch managers configure stations and product routing. Kitchen staff can view the configuration and operate tickets.
 - On order confirmation, the backend resolves the branch-specific product route and snapshots station name, product preparation instructions and estimated preparation minutes onto the ticket. Later recipe/routing changes do not rewrite existing tickets.
-- Kitchen CI for this new screen and API client is pending; production deployment and real kitchen hardware/display acceptance are still required.
+- All eight frontend application CI jobs, including Kitchen, passed for the current integration baseline. Production deployment and real kitchen hardware/display acceptance are still required.
 
 
 ## POS receipt printing (2026-12-13)
