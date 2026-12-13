@@ -90,3 +90,12 @@ These frontend integrations remain gated on backend PR #42 being merged and depl
 - Not yet included: item/seat-based allocation, named guest bill splits, separate printable bill receipts and payment refund/reversal workflows.
 
 Cashier session access uses the POS `payments` entitlement. Backend also rejects paid-out movements above the expected drawer balance and persists signed closing variance. The cashier session is still branch-level, not per physical till/device.
+
+
+## Kitchen station routing and preparation snapshots
+
+- Kitchen board includes station setup, product-to-station routing, station filters, and station/preparation details on each ticket.
+- Backend routes: `GET/POST /branches/{branchId}/kitchen/stations`, `GET /branches/{branchId}/kitchen/product-routes`, `PUT/DELETE /branches/{branchId}/kitchen/products/{productId}/station`.
+- Branch managers configure stations and product routing. Kitchen staff can view the configuration and operate tickets.
+- On order confirmation, the backend resolves the branch-specific product route and snapshots station name, product preparation instructions and estimated preparation minutes onto the ticket. Later recipe/routing changes do not rewrite existing tickets.
+- Kitchen CI for this new screen and API client is pending; production deployment and real kitchen hardware/display acceptance are still required.
