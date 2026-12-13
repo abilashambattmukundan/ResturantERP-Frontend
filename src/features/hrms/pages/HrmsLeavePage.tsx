@@ -8,7 +8,7 @@ type LeaveType={id:string;code:string;name:string;annualAllowance:number;isPaid:
 type LeaveRequest={id:string;employeeId:string;employeeCode:string;employeeName:string;leaveTypeName:string;fromDate:string;toDate:string;days:number;reason:string;status:string;createdAtUtc:string};
 export function HrmsLeavePage(){
  const qc=useQueryClient();const branchId=useCurrentBranchId();const [form,setForm]=useState({employeeId:'',leaveTypeId:'',fromDate:new Date().toISOString().slice(0,10),toDate:new Date().toISOString().slice(0,10),days:'1',reason:''});const [error,setError]=useState('');
- const profile=useQuery({queryKey:['hrms','my-profile',branchId],queryFn:hrmsService.myProfile,enabled:Boolean(branchId)});
+ const profile=useQuery({queryKey:['hrms','my-profile',branchId],queryFn:()=>hrmsService.myProfile(branchId),enabled:Boolean(branchId)});
  const employees=useQuery({queryKey:['hrms','employees',branchId],queryFn:()=>hrmsService.employees(branchId),enabled:Boolean(branchId)});
  const types=useQuery({queryKey:['hrms','leave-types',branchId],queryFn:()=>hrmsService.leaveTypes(branchId),enabled:Boolean(branchId)});
  const managerRequests=useQuery({queryKey:['hrms','leave-requests',branchId],queryFn:()=>hrmsAdminService.leaveRequests(branchId),enabled:Boolean(branchId)});
