@@ -1,4 +1,4 @@
-import { api from '../../../lib/api';
+import { api } from '../../../lib/api';
 import { endpoints } from '../../../lib/endpoints';
 
 export type HrmsEmployee = { id: string; employeeCode: string; firstName: string; lastName: string; status: string; departmentName?: string; designationName?: string };
