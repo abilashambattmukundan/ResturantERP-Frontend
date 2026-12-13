@@ -26,7 +26,7 @@ These are target contracts only until PR #42 merges and is deployed. Frontend re
 - Waiter Floor now reads areas and tables from the Waiter-bound `/api/v1/branches/{branchId}/waiter/floor` endpoint instead of calling Management-only dining configuration endpoints. Backend branch claims now include active app-specific branch role grants.
 
 - Management user administration now lists, assigns and revokes app-specific branch roles through the backend PR #42 role-assignment contract.
-- Management application licensing now lists server-priced bundles, creates idempotent Razorpay checkouts and polls server checkout state. Browser success callbacks never activate subscriptions; backend webhook verification and provisioning remain authoritative.
+- Management application licensing now lists server-priced bundles, creates idempotent Razorpay checkouts, polls server checkout state, manages independent app subscriptions, configures per-branch feature entitlements and displays the access audit. Browser success callbacks never activate subscriptions; backend webhook verification and provisioning remain authoritative.
 
 These frontend integrations remain gated on backend PR #42 being merged and deployed.
 
