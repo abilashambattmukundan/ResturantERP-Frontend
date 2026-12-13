@@ -21,6 +21,7 @@ The frontend branch integrates with these contracts from backend commit `b1d7276
 - `GET /api/v1/me/applications` — `CurrentApplicationAccessResponse[]`; each record includes `applicationCode`, `subscriptionStatus`, `isSubscriptionEffective`, `features` and branch access summary.
 - `GET /api/v1/applications/{applicationCode}/branches` — object containing `application`, `organizationId` and `branches[]`; each branch has `id`, `name`, `code`, `timeZoneId`, `role`, `isEnabled`, `features`.
 - `GET /api/v1/branches/{branchId}/operations/menu?channel=DineIn|Takeaway|Delivery` — staff menu; POS and Waiter client binding and application role determine access.
+- `GET /api/v1/branches/{branchId}/waiter/floor` — Waiter-only floor configuration read; does not use Management-only dining administration routes.
 - `GET /api/v1/public/branches/{branchId}/menu` — anonymous Online Ordering menu.
 - `GET /api/v1/public/branches/{branchId}/orders/{orderId}/status` — anonymous guest status, protected by `X-Guest-Order-Token`.
 - `GET /api/v1/branches/{branchId}/token-display/active-orders` — Token Display app binding, role and commercial feature protected.
