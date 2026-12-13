@@ -1,6 +1,7 @@
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useProcurementWorkspace } from '../hooks/use-procurement-workspace';
 import { procurementService } from '../services/operations-api';
 import { apiErrorMessage } from '../../../lib/api';
 type Supplier={id:string;code:string;name:string;email?:string;phone?:string;isActive:boolean};
@@ -9,8 +10,7 @@ export function ProcurementPage(){
  const qc=useQueryClient();const branchId=useCurrentBranchId();const [error,setError]=useState('');
  const [supplier,setSupplier]=useState({code:'',name:'',contactName:'',email:'',phone:'',taxRegistrationNumber:'',address:''});
  const [po,setPo]=useState({supplierId:'',currencyCode:'INR',expectedDeliveryOn:'',notes:'',productId:'',purchaseUnitId:'',quantity:'',unitCost:''});
- const suppliers=useQuery({queryKey:['operations','suppliers'],queryFn:procurementService.suppliers});
- const orders=useQuery({queryKey:['operations','purchase-orders',branchId],queryFn:()=>procurementService.purchaseOrders(branchId),enabled:Boolean(branchId)});
+ const { suppliers, purchaseOrders: orders } = useProcurementWorkspace(branchId);
  const createSupplier=useMutation({mutationFn:()=>procurementService.createSupplier({...supplier,contactName:supplier.contactName||null,email:supplier.email||null,phone:supplier.phone||null,taxRegistrationNumber:supplier.taxRegistrationNumber||null,address:supplier.address||null}),onSuccess:async()=>{setSupplier({code:'',name:'',contactName:'',email:'',phone:'',taxRegistrationNumber:'',address:''});setError('');await qc.invalidateQueries({queryKey:['operations','suppliers']});},onError:e=>setError(apiErrorMessage(e))});
  const createPo=useMutation({mutationFn:()=>procurementService.createPurchaseOrder(branchId,{idempotencyKey:crypto.randomUUID(),supplierId:po.supplierId,currencyCode:po.currencyCode.toUpperCase(),expectedDeliveryOn:po.expectedDeliveryOn||null,notes:po.notes||null,items:[{productId:po.productId,variantId:null,purchaseUnitId:po.purchaseUnitId,orderedQuantity:Number(po.quantity),unitCost:Number(po.unitCost)}]}),onSuccess:async()=>{setPo(v=>({...v,productId:'',purchaseUnitId:'',quantity:'',unitCost:''}));setError('');await qc.invalidateQueries({queryKey:['operations','purchase-orders',branchId]});},onError:e=>setError(apiErrorMessage(e))});
  const submit=useMutation({mutationFn:(id:string)=>procurementService.submitPurchaseOrder(branchId,id),onSuccess:()=>qc.invalidateQueries({queryKey:['operations','purchase-orders',branchId]}),onError:e=>setError(apiErrorMessage(e))});
