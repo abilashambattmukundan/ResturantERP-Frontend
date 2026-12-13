@@ -1,3 +1,4 @@
+import { useCurrentBranchId } from '../lib/use-branch';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
@@ -15,7 +16,7 @@ const employeeSchema=z.object({
 }).refine(v=>(v.emergencyContactName===null)===(v.emergencyContactPhone===null),{message:'Emergency contact name and phone must be provided together.'});
 type Employee={id:string;employeeCode:string;firstName:string;lastName:string;email?:string;phone?:string;joiningDate:string;status:string;departmentId?:string;designationId?:string;hasLinkedIdentity?:boolean};
 export function HrmsEmployeesPage(){
- const qc=useQueryClient();const branchId=sessionStorage.getItem('restaurant_branch_id')??'';
+ const qc=useQueryClient();const branchId=useCurrentBranchId();
  const [search,setSearch]=useState('');const [showForm,setShowForm]=useState(false);const [error,setError]=useState('');
  const [form,setForm]=useState({employeeCode:'',firstName:'',lastName:'',email:'',phone:'',joiningDate:new Date().toISOString().slice(0,10),dateOfBirth:'',addressLine1:'',addressLine2:'',city:'',state:'',postalCode:'',countryCode:'IN',emergencyContactName:'',emergencyContactPhone:'',employmentType:'FullTime'});
  const employees=useQuery({queryKey:['hrms','employees',branchId,search],queryFn:()=>hrmsService.employees(branchId,search),enabled:Boolean(branchId)});
