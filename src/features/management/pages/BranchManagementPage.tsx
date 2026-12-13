@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { z } from 'zod';
 import { branchAdminService, type BranchRecord } from '../services/management-api';
+import { branchSchema } from '../schemas/management-schemas';
 import { apiErrorMessage } from '../../../lib/api';
-const branchSchema=z.object({name:z.string().trim().min(1).max(160),code:z.string().trim().min(1).max(32),address:z.object({addressLine1:z.string().trim().min(1),addressLine2:z.string().nullable(),city:z.string().trim().min(1),state:z.string().trim().min(1),postalCode:z.string().trim().min(1),countryCode:z.string().length(2)}),timeZoneId:z.string().trim().min(1),businessHours:z.array(z.unknown()).nullable()});
 const empty={name:'',code:'',addressLine1:'',addressLine2:'',city:'',state:'',postalCode:'',countryCode:'IN',timeZoneId:'Asia/Kolkata'};
 export function BranchManagementPage(){
  const qc=useQueryClient();const [form,setForm]=useState(empty);const [editing,setEditing]=useState<string|null>(null);const [error,setError]=useState('');
