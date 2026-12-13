@@ -1,7 +1,7 @@
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { accountingService } from '../../../lib/services/restaurant';
+import { accountingService } from '../services/operations-api';
 import { apiErrorMessage } from '../../../lib/api';
 type Account={id:string;code:string;name:string;type:string;normalBalance:string;isSystemAccount:boolean;isActive:boolean};
 type Period={id:string;name:string;startsOn:string;endsOn:string;status:string};
