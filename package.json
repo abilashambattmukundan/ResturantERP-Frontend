@@ -9,7 +9,16 @@
     "typecheck": "tsc -b --pretty false",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "build:all": "npm run build:management && npm run build:pos && npm run build:waiter && npm run build:kitchen && npm run build:token-display && npm run build:online-ordering && npm run build:operations && npm run build:hrms",
+    "build:management": "tsc -b && vite build --outDir dist/management",
+    "build:pos": "tsc -b && vite build --outDir dist/pos",
+    "build:waiter": "tsc -b && vite build --outDir dist/waiter",
+    "build:kitchen": "tsc -b && vite build --outDir dist/kitchen",
+    "build:token-display": "tsc -b && vite build --outDir dist/token-display",
+    "build:online-ordering": "tsc -b && vite build --outDir dist/online-ordering",
+    "build:operations": "tsc -b && vite build --outDir dist/operations",
+    "build:hrms": "tsc -b && vite build --outDir dist/hrms"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.0",
@@ -19,7 +28,8 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.11.0",
-    "zod": "^4.1.12"
+    "zod": "^4.1.12",
+    "@azure/msal-browser": "^4.27.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
