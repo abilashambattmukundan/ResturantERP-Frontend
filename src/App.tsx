@@ -5,6 +5,7 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { DashboardPage } from './pages/DashboardPage';
 import { ModulePage } from './pages/ModulePage';
 import { SignInPage } from './pages/SignInPage';
+import { OnlineOrderingPage } from './pages/OnlineOrderingPage';
 export default function App() {
   return <Routes>
     <Route path="/signin" element={<SignInPage />} />
