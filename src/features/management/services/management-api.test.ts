@@ -35,6 +35,30 @@ describe('management commercial entitlement API', () => {
     );
   });
 
+  it('configures and cancels independent application subscriptions', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: [] } as never);
+    vi.mocked(api.put).mockResolvedValue({ data: { isEnabled: true } } as never);
+    vi.mocked(api.post).mockResolvedValue({ data: { status: 'cancelled' } } as never);
+
+    await organizationService.applicationSubscriptions();
+    await organizationService.applicationBranchEntitlements('pos');
+    await organizationService.configureApplicationBranch('pos', 'branch-1', {
+      isEnabled: true,
+      features: ['order-checkout'],
+    });
+    await organizationService.cancelApplicationSubscription('pos');
+    await organizationService.applicationAccessAuditEvents(25);
+
+    expect(api.get).toHaveBeenNthCalledWith(1, '/subscriptions/applications');
+    expect(api.get).toHaveBeenNthCalledWith(2, '/subscriptions/applications/pos/branches');
+    expect(api.put).toHaveBeenCalledWith('/subscriptions/applications/pos/branches/branch-1', {
+      isEnabled: true,
+      features: ['order-checkout'],
+    });
+    expect(api.post).toHaveBeenCalledWith('/subscriptions/applications/pos/cancel');
+    expect(api.get).toHaveBeenNthCalledWith(3, '/subscriptions/audit-events', { params: { take: 25 } });
+  });
+
   it('creates checkout from the selected server-priced bundle and branch set', async () => {
     vi.mocked(api.get).mockResolvedValue({ data: [] } as never);
     vi.mocked(api.post).mockResolvedValue({ data: { id: 'checkout-1', status: 'creatingOrder' } } as never);
