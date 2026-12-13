@@ -1,13 +1,10 @@
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { z } from 'zod';
 import { diningService } from '../../../lib/services/dining';
+import { diningAreaSchema, diningTableSchema, diningAreaPriceSchema } from '../schemas/management-schemas';
 import { apiErrorMessage } from '../../../lib/api';
 
-const areaSchema=z.object({code:z.string().trim().min(1).max(32),name:z.string().trim().min(1).max(120),description:z.string().nullable(),floorOrSection:z.string().nullable(),displayOrder:z.number().int().min(0)});
-const tableSchema=z.object({diningAreaId:z.string().uuid(),tableCode:z.string().trim().min(1).max(32),seatingCapacity:z.number().int().min(1).max(100),displayOrder:z.number().int().min(0),qrIdentifier:z.string().nullable()});
-const priceSchema=z.object({productId:z.string().uuid(),variantId:z.string().uuid().nullable(),currencyCode:z.string().length(3),amount:z.number().positive(),effectiveFromUtc:z.string(),effectiveToUtc:z.string().nullable()});
 type Area={id:string;code:string;name:string;isActive:boolean;floorOrSection?:string};
 type Table={id:string;diningAreaId:string;diningAreaName:string;tableCode:string;seatingCapacity:number;isActive:boolean;qrIdentifier?:string};
 export function DiningConfigurationPage(){
@@ -18,9 +15,9 @@ export function DiningConfigurationPage(){
  const [error,setError]=useState('');
  const areas=useQuery({queryKey:['dining','areas',branchId],queryFn:()=>diningService.areas(branchId),enabled:Boolean(branchId)});
  const tables=useQuery({queryKey:['dining','tables',branchId],queryFn:()=>diningService.tables(branchId),enabled:Boolean(branchId)});
- const createArea=useMutation({mutationFn:()=>diningService.createArea(branchId,areaSchema.parse({...area,description:area.description||null,floorOrSection:area.floorOrSection||null,displayOrder:Number(area.displayOrder)})),onSuccess:async()=>{setArea({code:'',name:'',description:'',floorOrSection:'',displayOrder:'0'});setError('');await qc.invalidateQueries({queryKey:['dining','areas',branchId]});},onError:e=>setError(apiErrorMessage(e))});
- const createTable=useMutation({mutationFn:()=>diningService.createTable(branchId,tableSchema.parse({...table,seatingCapacity:Number(table.seatingCapacity),displayOrder:Number(table.displayOrder),qrIdentifier:table.qrIdentifier||null})),onSuccess:async()=>{setTable(v=>({...v,tableCode:'',qrIdentifier:''}));setError('');await qc.invalidateQueries({queryKey:['dining','tables',branchId]});},onError:e=>setError(apiErrorMessage(e))});
- const addPrice=useMutation({mutationFn:()=>diningService.addPrice(branchId,price.areaId,priceSchema.parse({productId:price.productId,variantId:price.variantId||null,currencyCode:price.currencyCode.toUpperCase(),amount:Number(price.amount),effectiveFromUtc:new Date().toISOString(),effectiveToUtc:price.effectiveToUtc?new Date(price.effectiveToUtc).toISOString():null})),onSuccess:()=>setError(''),onError:e=>setError(apiErrorMessage(e))});
+ const createArea=useMutation({mutationFn:()=>diningService.createArea(branchId,diningAreaSchema.parse({...area,description:area.description||null,floorOrSection:area.floorOrSection||null,displayOrder:Number(area.displayOrder)})),onSuccess:async()=>{setArea({code:'',name:'',description:'',floorOrSection:'',displayOrder:'0'});setError('');await qc.invalidateQueries({queryKey:['dining','areas',branchId]});},onError:e=>setError(apiErrorMessage(e))});
+ const createTable=useMutation({mutationFn:()=>diningService.createTable(branchId,diningTableSchema.parse({...table,seatingCapacity:Number(table.seatingCapacity),displayOrder:Number(table.displayOrder),qrIdentifier:table.qrIdentifier||null})),onSuccess:async()=>{setTable(v=>({...v,tableCode:'',qrIdentifier:''}));setError('');await qc.invalidateQueries({queryKey:['dining','tables',branchId]});},onError:e=>setError(apiErrorMessage(e))});
+ const addPrice=useMutation({mutationFn:()=>diningService.addPrice(branchId,price.areaId,diningAreaPriceSchema.parse({productId:price.productId,variantId:price.variantId||null,currencyCode:price.currencyCode.toUpperCase(),amount:Number(price.amount),effectiveFromUtc:new Date().toISOString(),effectiveToUtc:price.effectiveToUtc?new Date(price.effectiveToUtc).toISOString():null})),onSuccess:()=>setError(''),onError:e=>setError(apiErrorMessage(e))});
  const areaRows=(areas.data??[]) as Area[];const tableRows=(tables.data??[]) as Table[];
  if(!branchId)return <div className="feature-page"><h1>Dining configuration</h1><div className="notice">Select a branch from the workspace header before configuring its dining areas and tables.</div></div>;
  return <div className="feature-page"><div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line"/>BRANCH SERVICE SETUP</div><h1>Dining areas & tables</h1><p>Configure AC, non-AC and family dining zones, table capacity and area-specific menu prices.</p></div><span className="status-pill">Branch scoped</span></div>
