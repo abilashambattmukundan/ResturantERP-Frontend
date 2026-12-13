@@ -1,6 +1,6 @@
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useQuery } from '@tanstack/react-query';
-import { hrmsService } from '../../../lib/services/restaurant';
+import { hrmsService } from '../services/hrms-api';
 import { apiErrorMessage } from '../../../lib/api';
 import { Users, UserCheck, Clock3, UserX, CalendarDays, Wallet } from 'lucide-react';
 export function HrmsDashboardPage(){
