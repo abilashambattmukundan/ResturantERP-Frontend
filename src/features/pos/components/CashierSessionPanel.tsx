@@ -27,7 +27,7 @@ export function CashierSessionPanel() {
   const session = useQuery({
     queryKey: key,
     enabled: Boolean(branchId),
-    queryFn: async () => (await api.get<Session | null>(base + '/')).data,
+    queryFn: async () => (await api.get<Session | null>(base + '/')).data ?? null,
     refetchInterval: 30000,
   });
   const refresh = () => client.invalidateQueries({ queryKey: key });
