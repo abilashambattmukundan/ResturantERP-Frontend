@@ -12,7 +12,7 @@ export function ProtectedRoute() {
     if (!authConfigured || !activeAccount()) { setLoading(false); return () => { alive = false; }; }
     Promise.all([getIdentityMe(), getApplicationAccess()]).then(([me, applications]) => {
       const app = applications.find((item) => item.applicationCode === currentApp.code);
-      if (!app?.isSubscriptionEffective) throw new Error('This application does not have an active subscription for your organization.');
+      if (!app?.isAccessEffective) throw new Error('This application is not included in the active installation licence or its required capabilities.');
       if (alive) setIdentity(me);
     }).catch((reason: unknown) => {
       if (alive) setError(reason instanceof Error ? reason.message : 'Organization and application access could not be verified.');
