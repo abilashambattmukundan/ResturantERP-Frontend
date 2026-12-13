@@ -19,6 +19,9 @@ export const endpoints = {
   },
   cashierSession: (branchId: string) => '/branches/' + branchId + '/pos/cashier-session',
   kitchen: {
+    stations: (branchId: string) => '/branches/' + branchId + '/kitchen/stations',
+    productRoutes: (branchId: string) => '/branches/' + branchId + '/kitchen/product-routes',
+    productStation: (branchId: string, productId: string) => '/branches/' + branchId + '/kitchen/products/' + productId + '/station',
     tickets: (branchId: string) => '/branches/' + branchId + '/kitchen/tickets',
     status: (branchId: string, ticketId: string) => '/branches/' + branchId + '/kitchen/tickets/' + ticketId + '/status',
   },
