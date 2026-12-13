@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { z } from 'zod';
 import { organizationService, applicationRoleService } from '../services/management-api';
+import { createUserSchema } from '../schemas/management-schemas';
 import { getBranches } from '../../../lib/identity';
 import { apiErrorMessage } from '../../../lib/api';
 
-const createSchema = z.object({ objectId: z.string().uuid('Enter a valid Microsoft Entra object ID.'), role: z.string().min(1), branchIds: z.array(z.string().uuid()) });
+const createUserSchema = z.object({ objectId: z.string().uuid('Enter a valid Microsoft Entra object ID.'), role: z.string().min(1), branchIds: z.array(z.string().uuid()) });
 const roles = ['OrganizationAdmin','BranchManager','Cashier','Waiter','KitchenStaff','InventoryManager','Accountant','HrManager','PayrollManager'];
 type UserRecord = { id: string; tenantId: string; objectId: string; role: string; isActive: boolean; branchIds: string[]; createdAtUtc: string };
 export function IdentityUsersPage() {
@@ -23,7 +23,7 @@ export function IdentityUsersPage() {
   const branches = useQuery({ queryKey: ['identity','branches'], queryFn: getBranches });
   const appEntitlements = useQuery({ queryKey: ['management','app-branch-entitlements',appCode], queryFn: () => applicationRoleService.branchEntitlements(appCode) });
   const create = useMutation({ mutationFn: () => {
-    const payload = createSchema.parse({ objectId, role, branchIds: role === 'OrganizationAdmin' ? [] : branchIds });
+    const payload = createUserSchema.parse({ objectId, role, branchIds: role === 'OrganizationAdmin' ? [] : branchIds });
     return organizationService.createUser(payload);
   }, onSuccess: async () => { setObjectId(''); setBranchIds([]); setError(''); await queryClient.invalidateQueries({ queryKey: ['management','identity','users'] }); }, onError: (reason) => setError(apiErrorMessage(reason)) });
   const assignAppRole = useMutation({ mutationFn: () => applicationRoleService.assign(targetUser,appCode,appBranch,appRole), onSuccess: () => { setRoleMessage('Application role assigned.'); setError(''); }, onError: (reason) => setError(apiErrorMessage(reason)) });
