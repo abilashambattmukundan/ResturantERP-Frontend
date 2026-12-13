@@ -14,12 +14,12 @@ function ModuleRoute({ app, renderModule }: { app: AppDefinition; renderModule: 
   return <>{renderModule(moduleId ?? '') ?? <GenericModulePage app={app} module={module} />}</>;
 }
 
-export function AppFrame({ app, renderModule }: { app: AppDefinition; renderModule: (moduleId: string) => ReactNode }) {
+export function AppFrame({ app, renderModule, dashboard }: { app: AppDefinition; renderModule: (moduleId: string) => ReactNode; dashboard?: ReactNode }) {
   return <Routes>
     <Route path="/signin" element={<SignInPage />} />
     <Route element={<ProtectedRoute />}>
       <Route element={<AppShell app={app} />}>
-        <Route index element={<WorkspaceDashboard app={app} />} />
+        <Route index element={dashboard ?? <WorkspaceDashboard app={app} />} />
         <Route path="modules/:moduleId" element={<ModuleRoute app={app} renderModule={renderModule} />} />
       </Route>
     </Route>
