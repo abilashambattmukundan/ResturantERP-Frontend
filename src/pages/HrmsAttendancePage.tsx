@@ -1,10 +1,11 @@
+import { useCurrentBranchId } from '../lib/use-branch';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { hrmsAdminService } from '../lib/services/restaurant';
 import { apiErrorMessage } from '../lib/api';
 type Attendance={id:string;employeeCode:string;firstName:string;lastName:string;workDate:string;punchInUtc?:string|null;punchOutUtc?:string|null;lateMinutes:number;earlyDepartureMinutes:number;overtimeMinutes:number;status:string;isManual:boolean};
 export function HrmsAttendancePage(){
- const qc=useQueryClient();const branchId=sessionStorage.getItem('restaurant_branch_id')??'';const [date,setDate]=useState(new Date().toISOString().slice(0,10));const [message,setMessage]=useState('');
+ const qc=useQueryClient();const branchId=useCurrentBranchId();const [date,setDate]=useState(new Date().toISOString().slice(0,10));const [message,setMessage]=useState('');
  const rows=useQuery({queryKey:['hrms','attendance',branchId,date],queryFn:()=>hrmsAdminService.branchAttendance(branchId,date),enabled:Boolean(branchId)});
  const punch=useMutation({mutationFn:(kind:'in'|'out')=>kind==='in'?hrmsAdminService.punchIn(branchId):hrmsAdminService.punchOut(branchId),onSuccess:async()=>{setMessage('Attendance punch accepted.');await qc.invalidateQueries({queryKey:['hrms','attendance',branchId]});},onError:e=>setMessage(apiErrorMessage(e))});
  const items=(rows.data??[]) as Attendance[];
