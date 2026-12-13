@@ -207,12 +207,12 @@ export const hrmsRecruitmentService={
 };
 
 export const hrmsPaymentService={
-  payrollLines:async(branchId:string,runId:string)=>(await api.get('/hrms/payroll-runs/'+runId+'/lines',{params:{branchId}})).data,
+  payrollPayslips:async(branchId:string,runId:string)=>(await api.get('/hrms/payroll-runs/'+runId+'/payslips',{params:{branchId}})).data,
   payments:async(branchId:string,runId?:string)=>(await api.get('/hrms/employee-payments',{params:{branchId,payrollRunId:runId}})).data,
   createPayment:async(branchId:string,body:unknown)=>(await api.post('/hrms/employee-payments',body,{params:{branchId}})).data,
-  markPaid:async(branchId:string,id:string,reference?:string)=>(await api.post('/hrms/employee-payments/'+id+'/mark-paid',{reference:reference||null},{params:{branchId}})).data,
+  confirmPayment:async(branchId:string,id:string)=>(await api.post('/hrms/employee-payments/'+id+'/confirm',{}, {params:{branchId}})).data,\n  initiatePayout:async(branchId:string,id:string,mode='IMPS')=>(await api.post('/hrms/employee-payments/'+id+'/initiate',{mode},{params:{branchId}})).data,
   fail:async(branchId:string,id:string,reason:string)=>(await api.post('/hrms/employee-payments/'+id+'/fail',{reason},{params:{branchId}})).data,
   retry:async(branchId:string,id:string,reference?:string)=>(await api.post('/hrms/employee-payments/'+id+'/retry',{reference:reference||null},{params:{branchId}})).data,
   reverse:async(branchId:string,id:string,reversalReference:string,note?:string)=>(await api.post('/hrms/employee-payments/'+id+'/reverse',{reversalReference,note},{params:{branchId}})).data,
-  payslip:async(branchId:string,lineId:string)=>(await api.get('/hrms/payslips/'+lineId,{params:{branchId}})).data,
+
 };
