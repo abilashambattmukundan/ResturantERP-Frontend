@@ -11,14 +11,14 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "build:all": "npm run build:management && npm run build:pos && npm run build:waiter && npm run build:kitchen && npm run build:token-display && npm run build:online-ordering && npm run build:operations && npm run build:hrms",
-    "build:management": "tsc -b && vite build --outDir dist/management",
-    "build:pos": "tsc -b && vite build --outDir dist/pos",
-    "build:waiter": "tsc -b && vite build --outDir dist/waiter",
-    "build:kitchen": "tsc -b && vite build --outDir dist/kitchen",
-    "build:token-display": "tsc -b && vite build --outDir dist/token-display",
-    "build:online-ordering": "tsc -b && vite build --outDir dist/online-ordering",
-    "build:operations": "tsc -b && vite build --outDir dist/operations",
-    "build:hrms": "tsc -b && vite build --outDir dist/hrms"
+    "build:management": "tsc -b && cross-env VITE_APP_CODE=management vite build --outDir dist/management",
+    "build:pos": "tsc -b && cross-env VITE_APP_CODE=pos vite build --outDir dist/pos",
+    "build:waiter": "tsc -b && cross-env VITE_APP_CODE=waiter vite build --outDir dist/waiter",
+    "build:kitchen": "tsc -b && cross-env VITE_APP_CODE=kitchen vite build --outDir dist/kitchen",
+    "build:token-display": "tsc -b && cross-env VITE_APP_CODE=token-display vite build --outDir dist/token-display",
+    "build:online-ordering": "tsc -b && cross-env VITE_APP_CODE=online-ordering vite build --outDir dist/online-ordering",
+    "build:operations": "tsc -b && cross-env VITE_APP_CODE=operations vite build --outDir dist/operations",
+    "build:hrms": "tsc -b && cross-env VITE_APP_CODE=hrms vite build --outDir dist/hrms"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.0",
@@ -42,6 +42,7 @@
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.48.1",
     "vite": "^7.2.2",
-    "vitest": "^4.0.8"
+    "vitest": "^4.0.8",
+    "cross-env": "^10.1.0"
   }
 }
