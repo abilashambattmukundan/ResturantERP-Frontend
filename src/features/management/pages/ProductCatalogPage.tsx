@@ -1,16 +1,9 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { z } from 'zod';
 import { catalogService } from '../services/management-api';
+import { productSchema } from '../schemas/management-schemas';
 import { apiErrorMessage } from '../../../lib/api';
 
-const productSchema = z.object({
-  categoryId: z.string().uuid(), baseUnitId: z.string().uuid(), taxProfileId: z.string().uuid().nullable(),
-  sku: z.string().trim().min(1).max(64), name: z.string().trim().min(1).max(160), description: z.string().max(2000).nullable(),
-  fulfilmentType: z.enum(['Packaged','ReadyToServe','Prepared','KitchenPrepared']),
-  kind: z.enum(['Standard','Combo']), trackBatch: z.boolean(), trackExpiry: z.boolean(),
-  preparationInstructions: z.string().max(2000).nullable(), estimatedPreparationMinutes: z.number().int().min(1).max(1440).nullable(),
-});
 type CatalogOption = { id: string; code?: string; name: string; dimension?: string; ratePercent?: number };
 type ProductRow = { id: string; sku: string; name: string; categoryName: string; baseUnitCode: string; fulfilmentType: string; kind: string; status: string; trackBatch: boolean; trackExpiry: boolean };
 export function ProductCatalogPage() {
