@@ -4,7 +4,9 @@ export interface TokenDisplayDevice {
   id: string;
   branchId: string;
   name: string;
-  createdAtUtc?: string;
+  isActive: boolean;
+  createdAtUtc: string;
+  revokedAtUtc?: string | null;
 }
 
 export interface ProvisionTokenDisplayDeviceResponse extends TokenDisplayDevice {
@@ -25,6 +27,11 @@ export const tokenDisplayService = {
 
   tokenDisplayOrders: async (branchId: string) =>
     (await api.get('/branches/' + branchId + '/token-display/active-orders')).data,
+
+  listDevices: async (branchId: string) =>
+    (await api.get<{ branchId: string; devices: TokenDisplayDevice[] }>(
+      '/branches/' + branchId + '/token-display/devices',
+    )).data,
 
   provisionDevice: async (branchId: string, name: string) =>
     (await api.post<ProvisionTokenDisplayDeviceResponse>(
