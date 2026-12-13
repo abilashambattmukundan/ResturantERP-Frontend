@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { orderEntryService as orderService } from '../services/order-entry-api';
 import type { OperationalMenu } from '../contracts/operational-menu';
 import { useOperationalMenu } from '../hooks/use-operational-menu';
-import { diningService } from '../../lib/services/dining';
+import { diningService } from '../services/dining-service';
 import { apiErrorMessage } from '../../lib/api';
 type CartLine={productId:string;productName:string;variantId:string|null;variantName:string|null;quantity:number;modifierOptionIds:string[];unitAmount:number;modifierTotal:number};
 type OrderResult={id:string;orderNumber:string;status:string;grandTotal:number;currencyCode:string};
