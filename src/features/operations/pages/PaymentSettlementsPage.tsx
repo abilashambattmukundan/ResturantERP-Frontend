@@ -5,7 +5,10 @@ import { paymentSettlementService } from '../services/operations-api';
 import { apiErrorMessage } from '../../../lib/api';
 
 type Settlement = { id: string; provider: string; providerSettlementId: string; settlementDate: string; currencyCode: string; bankReference?: string; grossAmount: number; feeAmount: number; netAmount: number; paymentCount: number; accountingStatus: string; reserveAmount?: number; withheldAmount?: number; adjustmentAmount?: number };
-type ReserveRelease = { id: string; provider: string; currencyCode: string; amount: number; accountingStatus: string; releaseDate: string; providerReleaseId: string; bankReference?: string };\ntype PaymentDebit = { id: string; providerEventId: string; gatewayPaymentId: string; debitType: string; eventDate: string; currencyCode: string; amount: number; accountingStatus: string; bankReference?: string };\ntype FxConversion = { id: string; providerEventId: string; gatewayPaymentId: string; eventDate: string; sourceCurrencyCode: string; sourceAmount: number; baseCurrencyCode: string; netBankAmount: number; fxRate: number; realizedFxDifference: number; accountingStatus: string };\ntype PayoutOffset = { id: string; providerEventId: string; gatewayPaymentId: string; providerSettlementId: string; eventDate: string; currencyCode: string; amount: number; accountingStatus: string; debitType: string };
+type ReserveRelease = { id: string; provider: string; currencyCode: string; amount: number; accountingStatus: string; releaseDate: string; providerReleaseId: string; bankReference?: string };
+type PaymentDebit = { id: string; providerEventId: string; gatewayPaymentId: string; debitType: string; eventDate: string; currencyCode: string; amount: number; accountingStatus: string; bankReference?: string };
+type FxConversion = { id: string; providerEventId: string; gatewayPaymentId: string; eventDate: string; sourceCurrencyCode: string; sourceAmount: number; baseCurrencyCode: string; netBankAmount: number; fxRate: number; realizedFxDifference: number; accountingStatus: string };
+type PayoutOffset = { id: string; providerEventId: string; gatewayPaymentId: string; providerSettlementId: string; eventDate: string; currencyCode: string; amount: number; accountingStatus: string; debitType: string };
 
 export function PaymentSettlementsPage() {
   const qc = useQueryClient();
@@ -14,14 +17,19 @@ export function PaymentSettlementsPage() {
   const [to, setTo] = useState(new Date().toISOString().slice(0, 10));
   const [error, setError] = useState('');
   const [form, setForm] = useState({ providerSettlementId: '', settlementDate: new Date().toISOString().slice(0, 10), currencyCode: 'INR', bankReference: '', reserveAmount: '0', withheldAmount: '0', adjustmentAmount: '0' });
-  const [linesJson, setLinesJson] = useState('[\n  { "gatewayPaymentId": "", "grossAmount": 0, "feeAmount": 0 }\n]');
+  const [linesJson, setLinesJson] = useState('[
+  { "gatewayPaymentId": "", "grossAmount": 0, "feeAmount": 0 }
+]');
 
   const settlements = useQuery({
     queryKey: ['operations', 'payment-settlements', branchId, from, to],
     queryFn: () => paymentSettlementService.settlements(branchId, from, to),
     enabled: Boolean(branchId && from <= to),
   });
-  const debits = useQuery({ queryKey: ['operations', 'payment-debits', branchId, from, to], queryFn: () => paymentSettlementService.paymentDebits(branchId, from, to), enabled: Boolean(branchId && from <= to) });\n  const conversions = useQuery({ queryKey: ['operations', 'fx-conversions', branchId, from, to], queryFn: () => paymentSettlementService.fxConversions(branchId, from, to), enabled: Boolean(branchId && from <= to) });\n  const offsets = useQuery({ queryKey: ['operations', 'payout-offsets', branchId, from, to], queryFn: () => paymentSettlementService.payoutOffsets(branchId, from, to), enabled: Boolean(branchId && from <= to) });\n  const reserves = useQuery({
+  const debits = useQuery({ queryKey: ['operations', 'payment-debits', branchId, from, to], queryFn: () => paymentSettlementService.paymentDebits(branchId, from, to), enabled: Boolean(branchId && from <= to) });
+  const conversions = useQuery({ queryKey: ['operations', 'fx-conversions', branchId, from, to], queryFn: () => paymentSettlementService.fxConversions(branchId, from, to), enabled: Boolean(branchId && from <= to) });
+  const offsets = useQuery({ queryKey: ['operations', 'payout-offsets', branchId, from, to], queryFn: () => paymentSettlementService.payoutOffsets(branchId, from, to), enabled: Boolean(branchId && from <= to) });
+  const reserves = useQuery({
     queryKey: ['operations', 'reserve-releases', branchId, from, to],
     queryFn: () => paymentSettlementService.reserveReleases(branchId, from, to),
     enabled: Boolean(branchId && from <= to),
@@ -29,7 +37,10 @@ export function PaymentSettlementsPage() {
   const refresh = async () => {
     await Promise.all([
       qc.invalidateQueries({ queryKey: ['operations', 'payment-settlements', branchId] }),
-      qc.invalidateQueries({ queryKey: ['operations', 'reserve-releases', branchId] }),\n      qc.invalidateQueries({ queryKey: ['operations', 'payment-debits', branchId] }),\n      qc.invalidateQueries({ queryKey: ['operations', 'fx-conversions', branchId] }),\n      qc.invalidateQueries({ queryKey: ['operations', 'payout-offsets', branchId] }),
+      qc.invalidateQueries({ queryKey: ['operations', 'reserve-releases', branchId] }),
+      qc.invalidateQueries({ queryKey: ['operations', 'payment-debits', branchId] }),
+      qc.invalidateQueries({ queryKey: ['operations', 'fx-conversions', branchId] }),
+      qc.invalidateQueries({ queryKey: ['operations', 'payout-offsets', branchId] }),
     ]);
   };
   const importSettlement = useMutation({
@@ -55,7 +66,10 @@ export function PaymentSettlementsPage() {
   });
 
   const settlementRows = (settlements.data ?? []) as Settlement[];
-  const reserveRows = (reserves.data ?? []) as ReserveRelease[];\n  const debitRows = (debits.data ?? []) as PaymentDebit[];\n  const conversionRows = (conversions.data ?? []) as FxConversion[];\n  const offsetRows = (offsets.data ?? []) as PayoutOffset[];
+  const reserveRows = (reserves.data ?? []) as ReserveRelease[];
+  const debitRows = (debits.data ?? []) as PaymentDebit[];
+  const conversionRows = (conversions.data ?? []) as FxConversion[];
+  const offsetRows = (offsets.data ?? []) as PayoutOffset[];
   if (!branchId) return <div className="feature-page"><h1>Payment settlements</h1><div className="notice">Select an Operations-enabled branch first.</div></div>;
 
   return <div className="feature-page">
