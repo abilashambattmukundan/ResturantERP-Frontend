@@ -15,12 +15,14 @@ import { ProcurementPage } from './ProcurementPage';
 import { AccountsPayablePage } from './AccountsPayablePage';
 import { AccountingPage } from './AccountingPage';
 import { ApplicationLicensingPage } from './ApplicationLicensingPage';
+import { BranchManagementPage } from './BranchManagementPage';
 
 export function ModulePage({ app }: { app: AppDefinition }) {
   const { moduleId } = useParams();
   const module = app.modules.find((item) => item.id === moduleId);
   if (!module) return <section className="work-panel"><h2>Module not found</h2><Link to="/">Return to workspace</Link></section>;
   if (app.code === 'management' && moduleId === 'users') return <IdentityUsersPage />;
+  if (app.code === 'management' && moduleId === 'branches') return <BranchManagementPage />;
   if (app.code === 'management' && moduleId === 'catalogue') return <ProductCatalogPage />;
   if (app.code === 'management' && moduleId === 'dining') return <DiningConfigurationPage />;
   if (app.code === 'management' && (moduleId === 'applications' || moduleId === 'subscriptions')) return <ApplicationLicensingPage />;
