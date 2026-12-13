@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getBranches } from '../../../lib/identity';
-import { applicationRoleService, subscriptionService } from '../../../lib/services/restaurant';
+import { applicationRoleService, subscriptionService } from '../services/management-api';
 import { openRazorpayCheckout } from '../../../lib/razorpay';
 import { apiErrorMessage } from '../../../lib/api';
 const featureMap:Record<string,string[]>={management:['organization-admin','branch-admin','user-admin','menu-admin','pricing-admin'],pos:['order-checkout','payments'],waiter:['table-service','order-entry'],kitchen:['kitchen-orders','preparation-status'],'token-display':['customer-token-display'],'online-ordering':['public-menu','guest-checkout','online-payments','guest-order-tracking'],operations:['inventory','procurement','receiving','stock-transfers','waste','accounts-payable','finance-accounting','bank-reconciliation','payment-settlements'],hrms:['employee-management','recruitment','attendance','leave','overtime','payroll','employee-self-service']};
