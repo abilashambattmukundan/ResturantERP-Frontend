@@ -19,3 +19,9 @@ export function apiErrorMessage(error: unknown): string {
   }
   return error instanceof Error ? error.message : 'An unexpected error occurred.';
 }
+
+export const publicApi = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
+  timeout: 25000,
+  headers: { 'Content-Type': 'application/json' },
+});
