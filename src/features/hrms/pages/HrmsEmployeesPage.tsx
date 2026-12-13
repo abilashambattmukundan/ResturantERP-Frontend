@@ -1,6 +1,6 @@
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useHrmsEmployees } from '../hooks/use-hrms-employees';
 import { z } from 'zod';
 import { hrmsAdminService } from '../services/hrms-api';
@@ -16,12 +16,16 @@ const employeeSchema=z.object({
  employmentType:z.enum(['FullTime','PartTime','Contract','Temporary','Intern']),
 }).refine(v=>(v.emergencyContactName===null)===(v.emergencyContactPhone===null),{message:'Emergency contact name and phone must be provided together.'});
 type Employee={id:string;employeeCode:string;firstName:string;lastName:string;email?:string;phone?:string;joiningDate:string;status:string;departmentId?:string;designationId?:string;hasLinkedIdentity?:boolean};
+type Department={id:string;code:string;name:string;isActive:boolean};
+type Designation={id:string;code:string;name:string;departmentId?:string|null;isActive:boolean};
 export function HrmsEmployeesPage(){
  const qc=useQueryClient();const branchId=useCurrentBranchId();
  const [search,setSearch]=useState('');const [showForm,setShowForm]=useState(false);const [error,setError]=useState('');
- const [form,setForm]=useState({employeeCode:'',firstName:'',lastName:'',email:'',phone:'',joiningDate:new Date().toISOString().slice(0,10),dateOfBirth:'',addressLine1:'',addressLine2:'',city:'',state:'',postalCode:'',countryCode:'IN',emergencyContactName:'',emergencyContactPhone:'',employmentType:'FullTime'});
+ const [form,setForm]=useState({employeeCode:'',firstName:'',lastName:'',email:'',phone:'',joiningDate:new Date().toISOString().slice(0,10),dateOfBirth:'',addressLine1:'',addressLine2:'',city:'',state:'',postalCode:'',countryCode:'IN',departmentId:'',designationId:'',emergencyContactName:'',emergencyContactPhone:'',employmentType:'FullTime'});
  const employees=useHrmsEmployees(branchId, search);
- const create=useMutation({mutationFn:()=>hrmsAdminService.createEmployee(branchId,employeeSchema.parse({...form,email:form.email||null,phone:form.phone||null,departmentId:null,designationId:null,dateOfBirth:form.dateOfBirth||null,addressLine1:form.addressLine1||null,addressLine2:form.addressLine2||null,city:form.city||null,state:form.state||null,postalCode:form.postalCode||null,countryCode:form.countryCode||null,emergencyContactName:form.emergencyContactName||null,emergencyContactPhone:form.emergencyContactPhone||null})),onSuccess:async()=>{setShowForm(false);setError('');setForm(v=>({...v,employeeCode:'',firstName:'',lastName:'',email:'',phone:''}));await qc.invalidateQueries({queryKey:['hrms','employees',branchId]});},onError:e=>setError(apiErrorMessage(e))});
+ const departments=useQuery({queryKey:['hrms','departments',branchId],queryFn:()=>hrmsAdminService.departments(branchId),enabled:Boolean(branchId)});
+ const designations=useQuery({queryKey:['hrms','designations',branchId],queryFn:()=>hrmsAdminService.designations(branchId),enabled:Boolean(branchId)});
+ const create=useMutation({mutationFn:()=>hrmsAdminService.createEmployee(branchId,employeeSchema.parse({...form,email:form.email||null,phone:form.phone||null,departmentId:form.departmentId||null,designationId:form.designationId||null,dateOfBirth:form.dateOfBirth||null,addressLine1:form.addressLine1||null,addressLine2:form.addressLine2||null,city:form.city||null,state:form.state||null,postalCode:form.postalCode||null,countryCode:form.countryCode||null,emergencyContactName:form.emergencyContactName||null,emergencyContactPhone:form.emergencyContactPhone||null})),onSuccess:async()=>{setShowForm(false);setError('');setForm(v=>({...v,employeeCode:'',firstName:'',lastName:'',email:'',phone:''}));await qc.invalidateQueries({queryKey:['hrms','employees',branchId]});},onError:e=>setError(apiErrorMessage(e))});
  const status=useMutation({mutationFn:(v:{id:string;status:string})=>hrmsAdminService.setEmployeeStatus(branchId,v.id,v.status),onSuccess:()=>qc.invalidateQueries({queryKey:['hrms','employees',branchId]}),onError:e=>setError(apiErrorMessage(e))});
  const rows=(employees.data??[]) as Employee[];
  if(!branchId)return <div className="feature-page"><h1>Employees</h1><div className="notice">Choose an HRMS-enabled branch to view employee records.</div></div>;
