@@ -1,7 +1,7 @@
 # Frontend ↔ Backend integration audit
 
 **Audit status:** source-contract audit, not a staging or production end-to-end test.
-**Frontend baseline:** `feat/frontend-foundation` at `ba082862190492025a9cdbbd5c2f629d1eba324b`.
+**Frontend baseline:** `feat/frontend-foundation` at `9bb1bae6000ad9a506dcd219de8bf72c9aeb8dea`.
 **Backend integration target:** PR #42 head `0a1096164d1a6eca9afbd4e805d8a3eb9d431448`, based on `phase13/backend-public-ordering-token-display`. PR #42 is a draft and is not released on backend `main`.
 
 ## Corrected integration behavior
@@ -35,7 +35,7 @@ These frontend integrations remain gated on backend PR #42 being merged and depl
 - POS cashier sessions, cash float, paid-in/paid-out, cash variance, receipts/reprint and discount approval.
 - Waiter table transfer, merge, split bill and assigned-table workload.
 - Kitchen station routing/configuration and recipe/instructions presentation.
-- Token Display public display provisioning and a customer-safe access mechanism.
+- Token Display device-administration UI, secure kiosk enrollment/configuration UI and unattended-device operational telemetry. Backend device APIs and frontend API service methods are implemented in draft PR #44; they are not released until PR #44 passes CI and merges.
 - Operations analytics, operational pulse aggregate and shift operations beyond currently mapped inventory, procurement and finance APIs.
 - Subscription recurring mandate/autodebit, refunds/credit notes, dunning, automated renewal and proration.
 - A separate billing/control-plane portal for organizations without an active Management subscription, so a Management-free customer can purchase/renew apps and a customer cannot lose subscription administration when Management expires. The frontend prevents cancelling Management from inside its own control plane. PR #42 explicitly limits checkout to one-time payment/manual renewal.
@@ -100,6 +100,14 @@ Cashier session access uses the POS `payments` entitlement. Backend also rejects
 - On order confirmation, the backend resolves the branch-specific product route and snapshots station name, product preparation instructions and estimated preparation minutes onto the ticket. Later recipe/routing changes do not rewrite existing tickets.
 - All eight frontend application CI jobs, including Kitchen, passed for the current integration baseline. Production deployment and real kitchen hardware/display acceptance are still required.
 
+
+## Token Display device API integration (2026-12-13)
+
+- The Token Display frontend service exposes BranchManager device provisioning, credential rotation, revocation and the anonymous kiosk feed.
+- Provisioning and rotation return a one-time device credential. The frontend API service sends it only in the `X-Token-Display-Key` request header when requesting the kiosk feed; it does not put credentials in route/query parameters.
+- Backend implementation and contract: draft backend PR #44, stacked on PR #42. The backend stores only a SHA-256 hash and scopes each device to one organization/branch.
+- Frontend service tests cover all four API operations. All eight frontend app CI jobs passed for the API-service update.
+- Remaining: build the device-management UI, implement a secure kiosk enrollment flow and verify unattended kiosk behavior on physical hardware. Do not store credentials in analytics, logs or URL state.
 
 ## POS receipt printing (2026-12-13)
 
