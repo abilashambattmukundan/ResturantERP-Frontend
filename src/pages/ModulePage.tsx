@@ -8,6 +8,7 @@ import { HrmsEmployeesPage } from './HrmsEmployeesPage';
 import { HrmsAttendancePage } from './HrmsAttendancePage';
 import { HrmsPayrollPage } from './HrmsPayrollPage';
 import { KitchenBoardPage } from './KitchenBoardPage';
+import { OrderEntryPage } from './OrderEntryPage';
 
 export function ModulePage({ app }: { app: AppDefinition }) {
   const { moduleId } = useParams();
@@ -20,6 +21,8 @@ export function ModulePage({ app }: { app: AppDefinition }) {
   if (app.code === 'hrms' && moduleId === 'attendance') return <HrmsAttendancePage />;
   if (app.code === 'hrms' && moduleId === 'payroll') return <HrmsPayrollPage />;
   if (app.code === 'kitchen' && (moduleId === 'queue' || moduleId === 'completed')) return <KitchenBoardPage />;
+  if (app.code === 'pos' && moduleId === 'register') return <OrderEntryPage mode='pos' />;
+  if (app.code === 'waiter' && (moduleId === 'take-order' || moduleId === 'floor')) return <OrderEntryPage mode='waiter' />;
   return (
     <div>
       <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" />{module.group.toUpperCase()}</div><h1>{module.label}</h1><p>{module.description}</p></div><span className="status-pill">Implementation in progress</span></div>
