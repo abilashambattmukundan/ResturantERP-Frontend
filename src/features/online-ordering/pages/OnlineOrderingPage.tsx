@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ArrowRight, ShoppingBag, UtensilsCrossed } from 'lucide-react';
-import { createGuestAccessToken, guestOrderingService, type GuestOrderInput, type OperationalMenu } from '../../../lib/services/restaurant';
+import { createGuestAccessToken, guestOrderingService, type GuestOrderInput, type OperationalMenu } from '../services/guest-ordering-api';
 import { apiErrorMessage } from '../../../lib/api';
 
 declare global { interface Window { Razorpay?: new (options: Record<string, unknown>) => { open: () => void } } }
