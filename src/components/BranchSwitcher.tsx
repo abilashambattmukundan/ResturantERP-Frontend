@@ -7,7 +7,7 @@ export function BranchSwitcher() {
   const [selected, setSelected] = useState(() => sessionStorage.getItem('restaurant_branch_id') ?? '');
   const query = useQuery({ queryKey: ['identity', 'branches'], queryFn: () => getApplicationBranches(currentApp.code), enabled: Boolean(activeAccount()), staleTime: 60000 });
   useEffect(() => {
-    if (!selected && query.data?.length) {
+    if (query.data?.length && !query.data.some((item) => item.id === selected)) {
       setSelected(query.data[0].id);
       sessionStorage.setItem('restaurant_branch_id', query.data[0].id);
     }
