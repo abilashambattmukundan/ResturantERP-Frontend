@@ -171,7 +171,7 @@ export const subscriptionService = {
   bundles: async () => (await api.get('/customer/subscription-bundles')).data,
   configureBranch: async (applicationCode:string,branchId:string,body:{isEnabled:boolean;features:string[]}) =>
     (await api.put('/subscriptions/applications/'+applicationCode+'/branches/'+branchId,body)).data,
-  createCheckout: async (bundleCode:string,branchIds:string[]) =>
-    (await api.post('/customer/subscription-checkouts',{bundleCode,idempotencyKey:crypto.randomUUID(),branchIds})).data,
+  createCheckout: async (bundleCode:string,branchIds:string[],idempotencyKey:string) =>
+    (await api.post('/customer/subscription-checkouts',{bundleCode,idempotencyKey,branchIds})).data,
   getCheckout: async (checkoutId:string) => (await api.get('/customer/subscription-checkouts/'+checkoutId)).data,
 };
