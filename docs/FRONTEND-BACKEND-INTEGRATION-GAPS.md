@@ -37,7 +37,8 @@ These frontend integrations remain gated on backend PR #42 being merged and depl
 - Kitchen station routing/configuration and recipe/instructions presentation.
 - Token Display public display provisioning and a customer-safe access mechanism.
 - Operations analytics, operational pulse aggregate and shift operations beyond currently mapped inventory, procurement and finance APIs.
-- Subscription recurring mandate/autodebit, refunds/credit notes, dunning, automated renewal and proration. PR #42 explicitly limits checkout to one-time payment/manual renewal.
+- Subscription recurring mandate/autodebit, refunds/credit notes, dunning, automated renewal and proration.
+- A separate billing/control-plane portal for organizations without an active Management subscription, so a Management-free customer can purchase/renew apps and a customer cannot lose subscription administration when Management expires. The frontend prevents cancelling Management from inside its own control plane. PR #42 explicitly limits checkout to one-time payment/manual renewal.
 - Production rollout evidence for eight unique Entra client registrations, redirect URIs, CORS, per-app configuration, secret manager and dedicated-installation sync.
 
 ## Required paired release gates
