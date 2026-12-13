@@ -85,7 +85,24 @@ export function createGuestAccessToken(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   return btoa(Array.from(bytes, (value) => String.fromCharCode(value)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
-export const guestOrderingService = {
+export type OperationalMenu = {
+  branch: { id: string; name: string; code: string; defaultCurrencyCode: string };
+  generatedAtUtc: string;
+  categories: Array<{ id: string; code: string; name: string }>;
+  products: Array<{ id: string; sku: string; name: string; description?: string; fulfilmentType: string; kind: string;
+    category: { id: string; code: string; name: string }; tax?: { ratePercent: number; isTaxInclusive: boolean };
+    price?: { amount: number; currencyCode: string };
+    variants: Array<{ id: string; sku: string; name: string; price: { amount: number; currencyCode: string } }>;
+    modifierGroups: Array<{ id: string; name: string; minimumSelections: number; maximumSelections: number; isRequired: boolean;
+      options: Array<{ id: string; name: string; priceDelta: number; isDefault: boolean }> }> }>;
+};
+export const applicationService = {
+  branches: async (applicationCode: string) => (await api.get('/applications/' + applicationCode + '/branches')).data,
+  operationalMenu: async (branchId: string, channel: 'DineIn' | 'Takeaway' | 'Delivery') =>
+    (await api.get<OperationalMenu>('/branches/' + branchId + '/operations/menu', { params: { channel } })).data,
+  tokenDisplayOrders: async (branchId: string) => (await api.get('/branches/' + branchId + '/token-display/active-orders')).data,
+};
+export const guestOrderingService = {\n  menu: async (branchId: string) => (await publicApi.get<OperationalMenu>(endpoints.onlineOrdering.menu(branchId))).data,\n  status: async (branchId: string, orderId: string, guestToken: string) => (await publicApi.get(endpoints.onlineOrdering.status(branchId, orderId), { headers: { 'X-Guest-Order-Token': guestToken } })).data,
   create: async (branchId: string, body: GuestOrderInput) =>
     (await publicApi.post(endpoints.onlineOrdering.create(branchId), body)).data,
   startPayment: async (branchId: string, orderId: string, guestToken: string, body: unknown) =>
