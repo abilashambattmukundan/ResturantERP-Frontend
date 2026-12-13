@@ -1,4 +1,4 @@
-import { api, publicApi } from '../../../lib/api';
+import { publicApi from '../../../lib/api';
 import { endpoints } from '../../../lib/endpoints';
 
 export type GuestOrderInput = { idempotencyKey: string; guestAccessToken: string; channel: 'Online' | 'online'; customerName?: string | null; customerPhone?: string | null; tableLabel?: string | null; items: Array<{productId:string;variantId?:string|null;quantity:number;modifierOptionIds?:string[]|null}>; diningTableId?: string | null };
