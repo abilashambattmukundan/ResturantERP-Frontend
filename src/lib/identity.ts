@@ -22,10 +22,9 @@ export type BranchChoice = {
 
 export type ApplicationAccess = {
   applicationCode: string;
-  subscriptionStatus: string;
+  licenseStatus: string;
   isAccessEffective: boolean;
   features: string[];
-  branches: Array<{ branchId: string; isEnabled: boolean; role: string | null; features: string[] }>;
 };
 
 export type OrganizationLicense = {
@@ -63,10 +62,9 @@ export function mapLicenseToApplicationAccess(license: OrganizationLicense): App
     const hasCapabilities = requirement.capabilities.length === 0 || features.length === requirement.capabilities.length;
     return {
       applicationCode,
-      subscriptionStatus: license.status,
+      licenseStatus: license.status,
       isAccessEffective: license.isEffectiveNow && requiredInterfaces && hasCapabilities,
       features,
-      branches: [],
     };
   });
 }
