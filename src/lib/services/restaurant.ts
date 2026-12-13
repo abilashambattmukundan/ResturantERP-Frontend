@@ -175,3 +175,11 @@ export const subscriptionService = {
     (await api.post('/customer/subscription-checkouts',{bundleCode,idempotencyKey,branchIds})).data,
   getCheckout: async (checkoutId:string) => (await api.get('/customer/subscription-checkouts/'+checkoutId)).data,
 };
+
+export type BranchRecord={id:string;name:string;code:string;address:{addressLine1:string;addressLine2?:string|null;city:string;state:string;postalCode:string;countryCode:string};timeZoneId:string;isActive:boolean;businessHours:Array<{dayOfWeek:number;isClosed:boolean;opensAt?:string|null;closesAt?:string|null;closesNextDay:boolean}>};
+export const branchAdminService={
+  list:async()=>(await api.get<BranchRecord[]>('/branches/')).data,
+  create:async(body:unknown)=>(await api.post('/branches/',body)).data,
+  update:async(id:string,body:unknown)=>(await api.put('/branches/'+id,body)).data,
+  setStatus:async(id:string,isActive:boolean)=>(await api.patch('/branches/'+id+'/status',{isActive})).data,
+};
