@@ -24,17 +24,16 @@ for (const file of walk(sourceRoot)) {
   const source = fs.readFileSync(file, 'utf8');
   if (source.includes('lib/services/restaurant')) errors.push(`Legacy monolithic service import: ${path.relative(process.cwd(), file)}`);
 
-  const imports = [...source.matchAll(/(?:from\\s*|import\\s*)['"]([^'"]+)['"]/g)].map((match) => match[1]);
+  const imports = [...source.matchAll(/(?:from\s*|import\s*)['"]([^'"]+)['"]/g)].map((match) => match[1]);
   for (const specifier of imports) {
     if (!specifier.startsWith('.')) continue;
     const target = path.resolve(path.dirname(file), specifier);
-    const targetRelative = path.relative(featureRoot, target);
-    if (targetRelative.startsWith('..') || path.isAbsolute(targetRelative)) continue;
-    const targetFeature = targetRelative.split(path.sep)[0];
-    if (owner && targetFeature && targetFeature !== owner) {
+    const targetRelative = path.relative(sourceRoot, target);
+    const targetParts = targetRelative.split(path.sep);
+    if (owner && targetParts[0] === 'features' && targetParts[1] && targetParts[1] !== owner) {
       errors.push(`Cross-feature dependency: ${path.relative(process.cwd(), file)} -> ${specifier}`);
     }
-    if (relative[0] === 'shared' && targetRelative && !targetRelative.startsWith('..')) {
+    if (relative[0] === 'shared' && targetParts[0] === 'features') {
       errors.push(`Shared code must not depend on a feature: ${path.relative(process.cwd(), file)} -> ${specifier}`);
     }
   }
