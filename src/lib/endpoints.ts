@@ -3,7 +3,6 @@ export const endpoints = {
   identity: { me: '/identity/me', users: '/identity/users/' },
   organization: { current: '/organizations/current', license: '/organizations/current/license' },
   branches: '/branches/',
-  applications: '/me/applications',
   applicationBranches: (app: string) => '/applications/' + app + '/branches',
   catalog: {
     categories: '/catalog/categories', units: '/catalog/units', taxProfiles: '/catalog/tax-profiles',
