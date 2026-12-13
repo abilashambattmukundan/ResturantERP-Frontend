@@ -1,6 +1,7 @@
 import { api } from '../../lib/api';
 export const diningService = {
   resolveQr: async (branchId:string,qrIdentifier:string) => (await api.get('/branches/'+branchId+'/dining-tables/qr/'+encodeURIComponent(qrIdentifier))).data,
+  waiterFloor: async (branchId:string) => (await api.get('/branches/'+branchId+'/waiter/floor')).data,
   areas: async (branchId:string) => (await api.get('/branches/'+branchId+'/dining-areas/')).data,
   createArea: async (branchId:string,body:unknown) => (await api.post('/branches/'+branchId+'/dining-areas/',body)).data,
   updateArea: async (branchId:string,areaId:string,body:unknown) => (await api.put('/branches/'+branchId+'/dining-areas/'+areaId,body)).data,
