@@ -1,7 +1,7 @@
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { kitchenService, type KitchenTicket } from '../../../lib/services/restaurant';
+import { kitchenService, type KitchenTicket } from '../services/kitchen-api';
 import { connectOrderHub } from '../../../lib/realtime/order-hub';
 import { apiErrorMessage } from '../../../lib/api';
 export function KitchenBoardPage(){
