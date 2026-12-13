@@ -46,16 +46,20 @@ const applicationRequirements: Record<string, { interfaces: string[]; capabiliti
   hrms: { interfaces: ['hrms'], capabilities: ['staffManagement'] },
 };
 
+function normalizeCode(value: string): string {
+  return value.replace(/[^a-z0-9]/gi, '').toLowerCase();
+}
+
 function normalizeCodes(values: string[]): Set<string> {
-  return new Set(values.map((value) => value.replace(/[^a-z0-9]/gi, '').toLowerCase()));
+  return new Set(values.map(normalizeCode));
 }
 
 export function mapLicenseToApplicationAccess(license: OrganizationLicense): ApplicationAccess[] {
   const interfaces = normalizeCodes(license.interfaces);
   const capabilities = normalizeCodes(license.capabilities);
   return Object.entries(applicationRequirements).map(([applicationCode, requirement]) => {
-    const requiredInterfaces = requirement.interfaces.every((value) => interfaces.has(normalizeCodes([value]).values().next().value!));
-    const features = requirement.capabilities.filter((value) => capabilities.has(normalizeCodes([value]).values().next().value!));
+    const requiredInterfaces = requirement.interfaces.every((value) => interfaces.has(normalizeCode(value)));
+    const features = requirement.capabilities.filter((value) => capabilities.has(normalizeCode(value)));
     const hasCapabilities = requirement.capabilities.length === 0 || features.length === requirement.capabilities.length;
     return {
       applicationCode,
