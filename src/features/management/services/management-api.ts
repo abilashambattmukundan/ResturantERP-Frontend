@@ -3,6 +3,14 @@ import { endpoints } from '../../../lib/endpoints';
 
 export type CatalogProduct = { id: string; sku: string; name: string; description?: string; status: string; categoryId?: string; fulfilmentType?: string };
 
+export type UserApplicationBranchRole = {
+  membershipId: string;
+  branchId: string;
+  applicationCode: string;
+  role: string;
+  isActive: boolean;
+};
+
 export const organizationService = {
   current: async () => (await api.get('/organizations/current')).data,
   license: async () => (await api.get('/organizations/current/license')).data,
@@ -12,6 +20,12 @@ export const organizationService = {
   updateUserStatus: async (id: string, isActive: boolean) => (await api.patch(endpoints.identity.users + id + '/status', { isActive })).data,
   changeUserRole: async (id: string, body: unknown) => (await api.put(endpoints.identity.users + id + '/role', body)).data,
   replaceUserBranches: async (id: string, branchIds: string[]) => (await api.put(endpoints.identity.users + id + '/branch-access', { branchIds })).data,
+  applicationRoles: async (membershipId: string) =>
+    (await api.get<UserApplicationBranchRole[]>('/subscriptions/users/' + membershipId + '/applications/roles')).data,
+  assignApplicationBranchRole: async (membershipId: string, applicationCode: string, branchId: string, role: string) =>
+    (await api.put('/subscriptions/users/' + membershipId + '/applications/' + applicationCode + '/branches/' + branchId + '/role', { role })).data,
+  revokeApplicationBranchRole: async (membershipId: string, applicationCode: string, branchId: string) =>
+    (await api.delete('/subscriptions/users/' + membershipId + '/applications/' + applicationCode + '/branches/' + branchId + '/role')).data,
 };
 
 export const catalogService = {
