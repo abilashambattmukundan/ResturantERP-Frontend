@@ -1,25 +1,22 @@
 import { Link, useParams } from 'react-router-dom';
-import { AppDefinition } from '../config/apps';
+import type { AppDefinition } from '../config/apps';
 import { ArrowLeft, Construction, ShieldCheck } from 'lucide-react';
+import { IdentityUsersPage } from './IdentityUsersPage';
+import { ProductCatalogPage } from './ProductCatalogPage';
+import { DiningConfigurationPage } from './DiningConfigurationPage';
 
 export function ModulePage({ app }: { app: AppDefinition }) {
   const { moduleId } = useParams();
   const module = app.modules.find((item) => item.id === moduleId);
   if (!module) return <section className="work-panel"><h2>Module not found</h2><Link to="/">Return to workspace</Link></section>;
+  if (app.code === 'management' && moduleId === 'users') return <IdentityUsersPage />;
+  if (app.code === 'management' && moduleId === 'catalogue') return <ProductCatalogPage />;
+  if (app.code === 'management' && moduleId === 'dining') return <DiningConfigurationPage />;
   return (
     <div>
-      <div className="page-heading">
-        <div><div className="eyebrow"><span className="eyebrow-line" />{module.group.toUpperCase()}</div><h1>{module.label}</h1><p>{module.description}</p></div>
-        <span className="status-pill">Implementation in progress</span>
-      </div>
+      <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" />{module.group.toUpperCase()}</div><h1>{module.label}</h1><p>{module.description}</p></div><span className="status-pill">Implementation in progress</span></div>
       <div className="notice">This module becomes operational only after its real backend routes, DTOs, authorization and app entitlement have been verified.</div>
-      <section className="work-panel">
-        <div className="panel-icon"><Construction size={20} /></div>
-        <h2>{module.label} workspace</h2>
-        <p>The feature-specific UI and workflows are being built against the RestaurantERP backend contract. This page intentionally avoids fabricated data and simulated successful transactions.</p>
-        <div className="panel-meta"><span><ShieldCheck size={14} /> Security model: <b>server-authoritative</b></span><span>App: <b>{app.code}</b></span></div>
-        <p><Link to="/"><ArrowLeft size={13} /> Back to overview</Link></p>
-      </section>
+      <section className="work-panel"><div className="panel-icon"><Construction size={20} /></div><h2>{module.label} workspace</h2><p>The feature-specific UI and workflows are being built against the RestaurantERP backend contract. This page intentionally avoids fabricated data and simulated successful transactions.</p><div className="panel-meta"><span><ShieldCheck size={14} /> Security model: <b>server-authoritative</b></span><span>App: <b>{app.code}</b></span></div><p><Link to="/"><ArrowLeft size={13} /> Back to overview</Link></p></section>
     </div>
   );
 }
