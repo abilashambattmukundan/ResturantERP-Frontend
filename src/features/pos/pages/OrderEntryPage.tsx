@@ -1,8 +1,8 @@
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useMemo, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { orderService, type OperationalMenu } from '../services/pos-api';
-import { posMenuService } from '../services/menu-service';
+import { useOperationalMenu } from '../hooks/use-operational-menu';
 import { diningService } from '../../../lib/services/dining';
 import { apiErrorMessage } from '../../../lib/api';
 type CartLine={productId:string;productName:string;variantId:string|null;variantName:string|null;quantity:number;modifierOptionIds:string[];unitAmount:number;modifierTotal:number};
@@ -15,7 +15,7 @@ export function OrderEntryPage({mode}:{mode:'pos'|'waiter'}){
  const [customerName,setCustomerName]=useState('');const [customerPhone,setCustomerPhone]=useState('');
  const [variants,setVariants]=useState<Record<string,string>>({});const [modifiers,setModifiers]=useState<Record<string,string[]>>({});
  const [cart,setCart]=useState<CartLine[]>([]);const [order,setOrder]=useState<OrderResult|null>(null);const [message,setMessage]=useState('');const [orderIdempotencyKey,setOrderIdempotencyKey]=useState(()=>crypto.randomUUID());const [paymentIdempotencyKey,setPaymentIdempotencyKey]=useState(()=>crypto.randomUUID());
- const menu=useQuery({queryKey:['operations','menu',branchId,channel],queryFn:()=>posMenuService.operationalMenu(branchId,channel),enabled:Boolean(branchId)});
+ const menu=useOperationalMenu(branchId,channel);
  const data=menu.data as OperationalMenu|undefined;
  const products=data?.products??[];
  const tableLookup=useMutation({mutationFn:()=>diningService.resolveQr(branchId,qr.trim()),onSuccess:(value)=>{setTable(value as TableLookup);setTableError('');},onError:e=>{setTable(null);setTableError(apiErrorMessage(e));}});
