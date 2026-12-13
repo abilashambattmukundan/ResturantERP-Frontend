@@ -11,6 +11,31 @@ export type UserApplicationBranchRole = {
   isActive: boolean;
 };
 
+export type SubscriptionBundle = {
+  code: string;
+  name: string;
+  priceAmount: number;
+  currencyCode: string;
+  billingCycle: string;
+  applications: Array<{ applicationCode: string; features: Array<{ featureCode: string }> }>;
+};
+
+export type SubscriptionCheckout = {
+  id: string;
+  bundleCode: string;
+  branchIds: string[];
+  amount: number;
+  currencyCode: string;
+  billingCycle: string;
+  status: string;
+  providerOrderId?: string | null;
+  gatewayKeyId?: string | null;
+  providerPaymentId?: string | null;
+  createdAtUtc: string;
+  paidAtUtc?: string | null;
+  provisionedAtUtc?: string | null;
+};
+
 export const organizationService = {
   current: async () => (await api.get('/organizations/current')).data,
   license: async () => (await api.get('/organizations/current/license')).data,
@@ -26,6 +51,11 @@ export const organizationService = {
     (await api.put('/subscriptions/users/' + membershipId + '/applications/' + applicationCode + '/branches/' + branchId + '/role', { role })).data,
   revokeApplicationBranchRole: async (membershipId: string, applicationCode: string, branchId: string) =>
     (await api.delete('/subscriptions/users/' + membershipId + '/applications/' + applicationCode + '/branches/' + branchId + '/role')).data,
+  subscriptionBundles: async () => (await api.get<SubscriptionBundle[]>('/customer/subscription-bundles')).data,
+  createSubscriptionCheckout: async (body: { bundleCode: string; idempotencyKey: string; branchIds: string[] }) =>
+    (await api.post<SubscriptionCheckout>('/customer/subscription-checkouts', body)).data,
+  subscriptionCheckout: async (checkoutId: string) =>
+    (await api.get<SubscriptionCheckout>('/customer/subscription-checkouts/' + checkoutId)).data,
 };
 
 export const catalogService = {
