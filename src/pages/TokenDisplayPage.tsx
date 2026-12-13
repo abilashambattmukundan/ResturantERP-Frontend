@@ -1,10 +1,11 @@
+import { useCurrentBranchId } from '../lib/use-branch';
 import { useQuery } from '@tanstack/react-query';
 import { applicationService } from '../lib/services/restaurant';
 import { apiErrorMessage } from '../lib/api';
 type TokenOrder={id:string;orderNumber:string;channel:string;status:string;tableCodeSnapshot?:string|null;createdAtUtc:string;updatedAtUtc:string};
 type TokenResponse={branchId:string;generatedAtUtc:string;orders:TokenOrder[]};
 export function TokenDisplayPage(){
- const branchId=sessionStorage.getItem('restaurant_branch_id')??'';
+ const branchId=useCurrentBranchId();
  const query=useQuery({queryKey:['token-display','active-orders',branchId],queryFn:()=>applicationService.tokenDisplayOrders(branchId) as Promise<TokenResponse>,enabled:Boolean(branchId),refetchInterval:4000});
  const orders=query.data?.orders??[];
  const preparing=orders.filter(x=>['placed','confirmed','inpreparation'].includes(x.status.toLowerCase()));
