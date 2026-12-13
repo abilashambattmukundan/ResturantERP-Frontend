@@ -8,6 +8,10 @@ permissions:
   contents: read
 jobs:
   validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [management, pos, waiter, kitchen, token-display, online-ordering, operations, hrms]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,5 +20,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --force --legacy-peer-deps --no-audit --no-fund
-      - run: npm run typecheck
-      - run: npm run build
+      - name: TypeScript validation
+        run: npm run typecheck
+      - name: Build application
+        run: npm run build:${{ matrix.app }}
