@@ -27,6 +27,15 @@ The frontend branch integrates with these contracts from backend commit `b1d7276
 
 Do not release the frontend entitlement integration until backend PR #42 is merged, deployed and its production CI gates pass. Do not substitute the Management-scoped `/branches/` route when application branch access is needed.
 
+### Commercial administration and checkout — backend PR #42 target
+
+- `GET /api/v1/subscriptions/users/{membershipId}/applications/roles` — list active and revoked app/branch role assignments for one membership.
+- `PUT /api/v1/subscriptions/users/{membershipId}/applications/{applicationCode}/branches/{branchId}/role` — assign or replace one app/branch role.
+- `DELETE /api/v1/subscriptions/users/{membershipId}/applications/{applicationCode}/branches/{branchId}/role` — revoke the assignment without deleting its audit history.
+- `GET /api/v1/customer/subscription-bundles` — active server-priced bundle catalogue.
+- `POST /api/v1/customer/subscription-checkouts` — create an idempotent one-time checkout for selected organization-owned branches.
+- `GET /api/v1/customer/subscription-checkouts/{checkoutId}` — poll payment/provisioning state. Frontend must not activate entitlements from the browser callback; the signed Razorpay webhook is authoritative.
+
 ## Authorization constraints
 
 Staff tokens are Microsoft Entra API access tokens. Production API access must validate issuer, tenant, audience, lifetime, signature and the approved calling client ID (`azp`). The backend resolves active membership and application-specific branch roles from PostgreSQL using the immutable tenant/object ID pair. Never trust client-supplied organization IDs, emails or token-provided RestaurantERP roles.
