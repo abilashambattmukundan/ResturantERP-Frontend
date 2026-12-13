@@ -1,7 +1,7 @@
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { procurementService } from '../../../lib/services/restaurant';
+import { procurementService } from '../services/operations-api';
 import { apiErrorMessage } from '../../../lib/api';
 type Supplier={id:string;code:string;name:string;email?:string;phone?:string;isActive:boolean};
 type PurchaseOrder={id:string;orderNumber:string;supplierName:string;currencyCode:string;status:string;expectedDeliveryOn?:string;items:Array<{id:string;productName:string;sku:string;orderedQuantity:number;receivedQuantity:number;remainingQuantity:number;unitCost:number}>};
