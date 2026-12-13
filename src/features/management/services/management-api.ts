@@ -20,6 +20,28 @@ export type SubscriptionBundle = {
   applications: Array<{ applicationCode: string; features: Array<{ featureCode: string }> }>;
 };
 
+export type ApplicationSubscription = {
+  id: string;
+  organizationId: string;
+  applicationCode: string;
+  subscriptionReference: string;
+  status: string;
+  startsAtUtc: string;
+  currentPeriodStartsAtUtc: string;
+  currentPeriodEndsAtUtc: string;
+  trialEndsAtUtc?: string | null;
+  autoRenew: boolean;
+  isEffectiveNow: boolean;
+  features: string[];
+};
+
+export type BranchApplicationEntitlement = {
+  branchId: string;
+  applicationCode: string;
+  isEnabled: boolean;
+  features: string[];
+};
+
 export type SubscriptionCheckout = {
   id: string;
   bundleCode: string;
@@ -51,6 +73,15 @@ export const organizationService = {
     (await api.put('/subscriptions/users/' + membershipId + '/applications/' + applicationCode + '/branches/' + branchId + '/role', { role })).data,
   revokeApplicationBranchRole: async (membershipId: string, applicationCode: string, branchId: string) =>
     (await api.delete('/subscriptions/users/' + membershipId + '/applications/' + applicationCode + '/branches/' + branchId + '/role')).data,
+  applicationSubscriptions: async () => (await api.get<ApplicationSubscription[]>('/subscriptions/applications')).data,
+  applicationBranchEntitlements: async (applicationCode: string) =>
+    (await api.get<BranchApplicationEntitlement[]>('/subscriptions/applications/' + applicationCode + '/branches')).data,
+  configureApplicationBranch: async (applicationCode: string, branchId: string, body: { isEnabled: boolean; features: string[] }) =>
+    (await api.put('/subscriptions/applications/' + applicationCode + '/branches/' + branchId, body)).data,
+  cancelApplicationSubscription: async (applicationCode: string) =>
+    (await api.post('/subscriptions/applications/' + applicationCode + '/cancel')).data,
+  applicationAccessAuditEvents: async (take = 100) =>
+    (await api.get('/subscriptions/audit-events', { params: { take } })).data,
   subscriptionBundles: async () => (await api.get<SubscriptionBundle[]>('/customer/subscription-bundles')).data,
   createSubscriptionCheckout: async (body: { bundleCode: string; idempotencyKey: string; branchIds: string[] }) =>
     (await api.post<SubscriptionCheckout>('/customer/subscription-checkouts', body)).data,
