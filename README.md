@@ -18,36 +18,38 @@ Eight independently deliverable hospitality applications in one React + TypeScri
 ## Stack
 React, TypeScript, Vite, React Router, TanStack Query/Table, Zod, Axios, Tailwind-compatible design tokens, PWA and app-specific build configuration.
 
-## Visual direction
-Plasmorphism: deep-space surfaces, layered glass, luminous plasma gradients, subtle ambient movement, orbit animations and deliberate motion. Respect reduced-motion preferences. Kitchen and Token Display use high-contrast display layouts; Online Ordering uses a customer storefront; HRMS remains visually and operationally separate.
-
 ## Backend contract
 Backend: [RestaurantERP-Backend](https://github.com/abilashambattmukundan/RestaurantERP-Backend)
 
-The API base path is `/api/v1`. Staff authentication uses Microsoft Entra access tokens and database-backed membership keyed by tenant/object ID. Organization context is resolved server-side. Never trust client-supplied organization IDs, role claims or emails for authorization. Guest online ordering is anonymous and uses the guest order token contract.
+The API base path is `/api/v1`. Staff authentication uses Microsoft Entra access tokens. The API resolves the authenticated tenant/object identity to an active RestaurantERP membership; authorization must never trust client-supplied organization IDs, email addresses or Entra role claims.
 
-Verified API references currently include:
-- `GET /api/v1/identity/me` — effective staff identity and permissions.
-- `GET /api/v1/me/applications` — licensed application access.
-- `/api/v1/catalog` — catalog, prices, assortment and tax profiles.
-- `/api/v1/branches/{branchId}/orders`, `/api/v1/orders/{orderId}` — staff order workflow.
-- `/api/v1/branches/{branchId}/kitchen/tickets` — kitchen queue and state transitions.
-- `/api/v1/public/branches/{branchId}/orders` — anonymous online ordering.
-- `/api/v1/branches/{branchId}/dining-areas` and `dining-tables` — branch dining setup and table-specific menu pricing.
-- `/api/v1/hrms` — separately licensed HRMS APIs; all branch scoped except branch discovery.
+### Commercial application access
+The frontend integration targets the backend's eight-application entitlement contract currently developed in backend PR [#42](https://github.com/abilashambattmukundan/RestaurantERP-Backend/pull/42). These endpoints must be merged and deployed together with this frontend change before release:
 
-Important: Do not invent endpoints. Before implementing each feature, inspect the backend endpoint mapping and API documentation, record the exact request/response schema, authorization and entitlement, then add contract tests. If a required backend capability is missing, track it as a blocker rather than simulating success.
+- `GET /api/v1/identity/me` — authenticated staff identity and effective permissions.
+- `GET /api/v1/me/applications` — active application subscriptions, feature entitlements and branch access summary.
+- `GET /api/v1/applications/{applicationCode}/branches` — active branches and app-specific role/features for the current user.
+- `GET /api/v1/organizations/current/license` — signed installation/deployment license; this is not the commercial subscription source.
+- `GET /api/v1/applications/catalog` — application catalogue.
 
-## Build configuration
-Each app is selected by `VITE_APP_CODE`. Each app should be built and deployed independently, with independent Entra client binding, app URL, environment and CI deployment target.
+Application-specific branch discovery is required. The legacy `GET /api/v1/branches/` route is Management-licensed and must not be used as the branch selector for POS, Waiter, Kitchen, Token Display, Online Ordering, Operations or HRMS.
+
+### Operational APIs
+The backend PR #42 also adds the route groups for:
+- `GET /api/v1/branches/{branchId}/operations/menu?channel=DineIn|Takeaway|Delivery` — role- and entitlement-checked staff menu.
+- `GET /api/v1/public/branches/{branchId}/menu` and `GET /api/v1/public/branches/{branchId}/orders/{orderId}/status` — guest-safe public reads.
+- `GET /api/v1/branches/{branchId}/token-display/active-orders` — Token Display entitlement and role protected queue.
+
+Other implemented API families include catalog, orders, kitchen, dining, inventory, procurement, accounting and HRMS. Exact methods and DTOs must be taken from the backend endpoint mappings and API docs, not inferred from UI code.
 
 ## Security rules
-- No secrets in frontend source or `.env` committed to Git.
-- Access tokens kept in memory where possible; do not persist bearer tokens in localStorage.
-- Public guest routes remain separate from staff-authenticated route groups.
-- Apply permission checks for navigation and UI affordances, but treat backend authorization as authoritative.
-- Use idempotency keys for retried mutations where the backend contract requires them.
+- No secrets in frontend source or committed `.env` files.
+- Keep staff access tokens in memory where possible; never persist bearer tokens in localStorage.
+- Keep anonymous guest routes separate from staff-authenticated routes. Guests do not need to sign in.
+- UI permissions improve navigation only; backend authorization is authoritative.
+- Use idempotency keys for retryable mutations where required by the backend.
 - Never display fabricated operational, financial, payroll or inventory metrics as real data.
+- Every independently deployed app must use its own Entra client registration and API base configuration.
 
-## Delivery approach
-Feature branches and PRs only. Commit completed, validated increments. Keep PRs unmerged until all eight applications, backend integrations, security checks, responsive audits, and production CI gates are complete.
+## Delivery status
+The frontend foundation has passing app-specific CI. The application-entitlement integration in this branch depends on backend PR #42, which is still a draft and must pass its own review and production CI before the two PRs can be released together. Do not merge either side on the strength of frontend build success alone.
