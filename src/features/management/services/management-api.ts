@@ -28,25 +28,6 @@ export const catalogService = {
   batches: async (branchId: string) => (await api.get(endpoints.catalog.batches(branchId))).data,
 };
 
-export const applicationRoleService = {
-  branchEntitlements: async (applicationCode:string) => (await api.get('/subscriptions/applications/'+applicationCode+'/branches')).data,
-  assign: async (membershipId:string,applicationCode:string,branchId:string,role:string) =>
-    (await api.put('/subscriptions/users/'+membershipId+'/applications/'+applicationCode+'/branches/'+branchId+'/role',{role})).data,
-  revoke: async (membershipId:string,applicationCode:string,branchId:string) =>
-    (await api.delete('/subscriptions/users/'+membershipId+'/applications/'+applicationCode+'/branches/'+branchId+'/role')).data,
-};
-
-export const subscriptionService = {
-  subscriptions: async () => (await api.get('/subscriptions/applications')).data,
-  auditEvents: async (take=100) => (await api.get('/subscriptions/audit-events',{params:{take}})).data,
-  bundles: async () => (await api.get('/customer/subscription-bundles')).data,
-  configureBranch: async (applicationCode:string,branchId:string,body:{isEnabled:boolean;features:string[]}) =>
-    (await api.put('/subscriptions/applications/'+applicationCode+'/branches/'+branchId,body)).data,
-  createCheckout: async (bundleCode:string,branchIds:string[],idempotencyKey:string) =>
-    (await api.post('/customer/subscription-checkouts',{bundleCode,idempotencyKey,branchIds})).data,
-  getCheckout: async (checkoutId:string) => (await api.get('/customer/subscription-checkouts/'+checkoutId)).data,
-};
-
 export type BranchRecord={id:string;name:string;code:string;address:{addressLine1:string;addressLine2?:string|null;city:string;state:string;postalCode:string;countryCode:string};timeZoneId:string;isActive:boolean;businessHours:Array<{dayOfWeek:number;isClosed:boolean;opensAt?:string|null;closesAt?:string|null;closesNextDay:boolean}>};
 
 export const branchAdminService={
