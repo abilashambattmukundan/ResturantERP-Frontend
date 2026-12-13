@@ -57,3 +57,18 @@ export const accountingService = {
   reverseJournal: async (branchId:string,id:string,body:unknown) => (await api.post('/branches/'+branchId+'/accounting/journal-entries/'+id+'/reverse',body)).data,
   trialBalance: async (branchId:string,from:string,to:string,currencyCode:string) => (await api.get('/branches/'+branchId+'/accounting/reports/trial-balance',{params:{from,to,currencyCode}})).data,
 };
+
+export const bankReconciliationService = {
+  statements: async (branchId: string, from?: string, to?: string) =>
+    (await api.get('/branches/' + branchId + '/accounting/bank-statements', { params: { from, to } })).data,
+  unmatched: async (branchId: string, from?: string, to?: string) =>
+    (await api.get('/branches/' + branchId + '/accounting/bank-reconciliation/unmatched', { params: { from, to } })).data,
+  matches: async (branchId: string, from?: string, to?: string) =>
+    (await api.get('/branches/' + branchId + '/accounting/bank-reconciliation/matches', { params: { from, to } })).data,
+  importStatement: async (branchId: string, body: unknown) =>
+    (await api.post('/branches/' + branchId + '/accounting/bank-statements/import', body)).data,
+  matchSettlement: async (branchId: string, body: unknown) =>
+    (await api.post('/branches/' + branchId + '/accounting/bank-reconciliation/matches', body)).data,
+  unmatch: async (branchId: string, matchId: string, body: { idempotencyKey: string; reason: string }) =>
+    (await api.post('/branches/' + branchId + '/accounting/bank-reconciliation/matches/' + matchId + '/unmatch', body)).data,
+};
