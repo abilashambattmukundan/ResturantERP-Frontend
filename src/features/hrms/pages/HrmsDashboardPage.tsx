@@ -1,11 +1,10 @@
 import { useCurrentBranchId } from '../../../lib/use-branch';
-import { useQuery } from '@tanstack/react-query';
-import { hrmsService } from '../services/hrms-api';
+import { useHrmsOverview } from '../hooks/use-hrms-overview';
 import { apiErrorMessage } from '../../../lib/api';
 import { Users, UserCheck, Clock3, UserX, CalendarDays, Wallet } from 'lucide-react';
 export function HrmsDashboardPage(){
  const branchId=useCurrentBranchId();
- const overview=useQuery({queryKey:['hrms','overview',branchId],queryFn:()=>hrmsService.overview(branchId),enabled:Boolean(branchId)});
+ const overview=useHrmsOverview(branchId);
  const data=(overview.data??{}) as {activeEmployees?:number|null;presentToday?:number|null;lateToday?:number|null;absentToday?:number|null;pendingLeaveRequests?:number|null;payroll?:{year:number;month:number;status:string;netTotal:number}|null};
  const cards:Array<{label:string;value:number|null|undefined;Icon:typeof Users}>=[{label:'Active employees',value:data.activeEmployees,Icon:Users},{label:'Present today',value:data.presentToday,Icon:UserCheck},{label:'Late today',value:data.lateToday,Icon:Clock3},{label:'Absent today',value:data.absentToday,Icon:UserX},{label:'Pending leave',value:data.pendingLeaveRequests,Icon:CalendarDays}];
  if(!branchId)return <div className="feature-page"><h1>People operations</h1><div className="notice">Select a branch with HRMS entitlement to load its workforce workspace.</div></div>;
