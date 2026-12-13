@@ -156,3 +156,11 @@ export const accountingService = {
   reverseJournal: async (branchId:string,id:string,body:unknown) => (await api.post('/branches/'+branchId+'/accounting/journal-entries/'+id+'/reverse',body)).data,
   trialBalance: async (branchId:string,from:string,to:string,currencyCode:string) => (await api.get('/branches/'+branchId+'/accounting/reports/trial-balance',{params:{from,to,currencyCode}})).data,
 };
+
+export const applicationRoleService = {
+  branchEntitlements: async (applicationCode:string) => (await api.get('/subscriptions/applications/'+applicationCode+'/branches')).data,
+  assign: async (membershipId:string,applicationCode:string,branchId:string,role:string) =>
+    (await api.put('/subscriptions/users/'+membershipId+'/applications/'+applicationCode+'/branches/'+branchId+'/role',{role})).data,
+  revoke: async (membershipId:string,applicationCode:string,branchId:string) =>
+    (await api.delete('/subscriptions/users/'+membershipId+'/applications/'+applicationCode+'/branches/'+branchId+'/role')).data,
+};
