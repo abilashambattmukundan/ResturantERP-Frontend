@@ -99,3 +99,11 @@ Cashier session access uses the POS `payments` entitlement. Backend also rejects
 - Branch managers configure stations and product routing. Kitchen staff can view the configuration and operate tickets.
 - On order confirmation, the backend resolves the branch-specific product route and snapshots station name, product preparation instructions and estimated preparation minutes onto the ticket. Later recipe/routing changes do not rewrite existing tickets.
 - Kitchen CI for this new screen and API client is pending; production deployment and real kitchen hardware/display acceptance are still required.
+
+
+## POS receipt printing (2026-12-13)
+
+- POS order workspace now offers a browser-printable payment receipt with order number, branch name, channel/table, item lines, subtotal, tax, total and payment status lines.
+- The action supports printing again from the currently loaded order after refreshing its server response.
+- This is a customer-facing order/payment receipt, not a tax invoice or a server-persisted receipt document. A receipt archive/search endpoint, server-side reprint audit trail, sequential fiscal numbering, branch legal/tax identity, and receipt-template configuration remain release gaps.
+- Waiter order entry does not expose this POS print action.
