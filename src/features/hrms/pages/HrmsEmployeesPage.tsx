@@ -2,7 +2,7 @@ import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { hrmsService, hrmsAdminService } from '../../../lib/services/restaurant';
+import { hrmsService, hrmsAdminService } from '../services/hrms-api';
 import { apiErrorMessage } from '../../../lib/api';
 
 const employeeSchema=z.object({
