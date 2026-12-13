@@ -1,10 +1,11 @@
+import { useCurrentBranchId } from '../lib/use-branch';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { hrmsAdminService, hrmsService } from '../lib/services/restaurant';
 import { apiErrorMessage } from '../lib/api';
 type PayrollRun={id:string;year:number;month:number;status:string;grossTotal?:number;deductionsTotal?:number;netTotal?:number;createdAtUtc?:string};
 export function HrmsPayrollPage(){
- const qc=useQueryClient();const branchId=sessionStorage.getItem('restaurant_branch_id')??'';const [year,setYear]=useState(String(new Date().getFullYear()));const [month,setMonth]=useState(String(new Date().getMonth()+1));const [error,setError]=useState('');
+ const qc=useQueryClient();const branchId=useCurrentBranchId();const [year,setYear]=useState(String(new Date().getFullYear()));const [month,setMonth]=useState(String(new Date().getMonth()+1));const [error,setError]=useState('');
  const runs=useQuery({queryKey:['hrms','payroll-runs',branchId],queryFn:()=>hrmsService.payroll(branchId),enabled:Boolean(branchId)});
  const refresh=()=>qc.invalidateQueries({queryKey:['hrms','payroll-runs',branchId]});
  const create=useMutation({mutationFn:()=>hrmsAdminService.createPayrollRun(branchId,Number(year),Number(month)),onSuccess:refresh,onError:e=>setError(apiErrorMessage(e))});
