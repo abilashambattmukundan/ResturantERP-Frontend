@@ -72,3 +72,18 @@ export const bankReconciliationService = {
   unmatch: async (branchId: string, matchId: string, body: { idempotencyKey: string; reason: string }) =>
     (await api.post('/branches/' + branchId + '/accounting/bank-reconciliation/matches/' + matchId + '/unmatch', body)).data,
 };
+
+export const paymentSettlementService = {
+  settlements: async (branchId: string, from?: string, to?: string) =>
+    (await api.get('/branches/' + branchId + '/accounting/payment-settlements', { params: { from, to } })).data,
+  importRazorpay: async (branchId: string, body: unknown) =>
+    (await api.post('/branches/' + branchId + '/accounting/payment-settlements/razorpay', body)).data,
+  reserveReleases: async (branchId: string, from?: string, to?: string) =>
+    (await api.get('/branches/' + branchId + '/accounting/payment-settlements/reserve-releases', { params: { from, to } })).data,
+  paymentDebits: async (branchId: string, from?: string, to?: string) =>
+    (await api.get('/branches/' + branchId + '/accounting/payment-settlements/payment-debits', { params: { from, to } })).data,
+  fxConversions: async (branchId: string, from?: string, to?: string) =>
+    (await api.get('/branches/' + branchId + '/accounting/payment-settlements/fx-conversions', { params: { from, to } })).data,
+  payoutOffsets: async (branchId: string, from?: string, to?: string) =>
+    (await api.get('/branches/' + branchId + '/accounting/payment-settlements/payout-offsets', { params: { from, to } })).data,
+};
