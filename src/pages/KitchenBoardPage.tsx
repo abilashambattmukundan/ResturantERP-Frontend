@@ -1,10 +1,11 @@
+import { useCurrentBranchId } from '../lib/use-branch';
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { kitchenService, type KitchenTicket } from '../lib/services/restaurant';
 import { connectOrderHub } from '../lib/realtime/order-hub';
 import { apiErrorMessage } from '../lib/api';
 export function KitchenBoardPage(){
- const qc=useQueryClient();const branchId=sessionStorage.getItem('restaurant_branch_id')??'';const [live,setLive]=useState('Connecting to live updates…');const [error,setError]=useState('');
+ const qc=useQueryClient();const branchId=useCurrentBranchId();const [live,setLive]=useState('Connecting to live updates…');const [error,setError]=useState('');
  const tickets=useQuery({queryKey:['kitchen','tickets',branchId],queryFn:()=>kitchenService.tickets(branchId),enabled:Boolean(branchId),refetchInterval:15000});
  useEffect(()=>{if(!branchId)return;let dispose:(()=>Promise<void>)|undefined;let alive=true;connectOrderHub(branchId,()=>{void qc.invalidateQueries({queryKey:['kitchen','tickets',branchId]});}).then(stop=>{dispose=stop;if(alive)setLive('Live updates connected');}).catch(reason=>{if(alive)setLive('Live updates unavailable — polling every 15 seconds');setError(apiErrorMessage(reason));});return()=>{alive=false;if(dispose)void dispose();};},[branchId,qc]);
  const update=useMutation({mutationFn:(v:{ticket:KitchenTicket;status:string})=>kitchenService.setStatus(branchId,v.ticket.id,v.status),onSuccess:()=>qc.invalidateQueries({queryKey:['kitchen','tickets',branchId]}),onError:e=>setError(apiErrorMessage(e))});
