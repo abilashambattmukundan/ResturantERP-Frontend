@@ -1,4 +1,4 @@
-import { api from '../../../lib/api';
+import { api } from '../../../lib/api';
 import { endpoints } from '../../../lib/endpoints';
 
 export type InventoryBalance = { batchId: string; productId: string; productName: string; batchNumber: string; expiresOn?: string|null; onHand: number; batchStatus: string };
