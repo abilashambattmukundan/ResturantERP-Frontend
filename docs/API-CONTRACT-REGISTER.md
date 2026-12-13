@@ -30,6 +30,12 @@ Do not release the frontend entitlement integration until backend PR #42 is merg
 
 ### Commercial administration and checkout — backend PR #42 target
 
+- `GET /api/v1/subscriptions/applications` — list organization application subscriptions.
+- `GET /api/v1/subscriptions/applications/{applicationCode}/branches` — list all branch entitlements for one application.
+- `PUT /api/v1/subscriptions/applications/{applicationCode}/branches/{branchId}` — enable/disable a branch and configure a subset of subscribed features.
+- `POST /api/v1/subscriptions/applications/{applicationCode}/cancel` — cancel one application subscription without affecting other applications.
+- `GET /api/v1/subscriptions/audit-events?take=...` — recent subscription and access audit events.
+
 - `GET /api/v1/subscriptions/users/{membershipId}/applications/roles` — list active and revoked app/branch role assignments for one membership.
 - `PUT /api/v1/subscriptions/users/{membershipId}/applications/{applicationCode}/branches/{branchId}/role` — assign or replace one app/branch role.
 - `DELETE /api/v1/subscriptions/users/{membershipId}/applications/{applicationCode}/branches/{branchId}/role` — revoke the assignment without deleting its audit history.
