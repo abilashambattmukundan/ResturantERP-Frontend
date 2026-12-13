@@ -1,7 +1,7 @@
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { diningService } from '../../../lib/services/dining';
+import { diningService } from '../../../shared/services/dining-service';
 import { diningAreaSchema, diningTableSchema, diningAreaPriceSchema } from '../schemas/management-schemas';
 import { apiErrorMessage } from '../../../lib/api';
 
