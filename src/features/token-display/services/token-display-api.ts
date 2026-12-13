@@ -1,5 +1,4 @@
-import { api from '../../../lib/api';
-import { endpoints } from '../../../lib/endpoints';
+import { api } from '../../../lib/api';
 
 export const tokenDisplayService = {
   branches: async (applicationCode: string) => (await api.get('/applications/' + applicationCode + '/branches')).data,
