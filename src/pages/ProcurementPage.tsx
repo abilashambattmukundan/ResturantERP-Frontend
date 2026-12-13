@@ -1,3 +1,4 @@
+import { useCurrentBranchId } from '../lib/use-branch';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { procurementService } from '../lib/services/restaurant';
@@ -5,7 +6,7 @@ import { apiErrorMessage } from '../lib/api';
 type Supplier={id:string;code:string;name:string;email?:string;phone?:string;isActive:boolean};
 type PurchaseOrder={id:string;orderNumber:string;supplierName:string;currencyCode:string;status:string;expectedDeliveryOn?:string;items:Array<{id:string;productName:string;sku:string;orderedQuantity:number;receivedQuantity:number;remainingQuantity:number;unitCost:number}>};
 export function ProcurementPage(){
- const qc=useQueryClient();const branchId=sessionStorage.getItem('restaurant_branch_id')??'';const [error,setError]=useState('');
+ const qc=useQueryClient();const branchId=useCurrentBranchId();const [error,setError]=useState('');
  const [supplier,setSupplier]=useState({code:'',name:'',contactName:'',email:'',phone:'',taxRegistrationNumber:'',address:''});
  const [po,setPo]=useState({supplierId:'',currencyCode:'INR',expectedDeliveryOn:'',notes:'',productId:'',purchaseUnitId:'',quantity:'',unitCost:''});
  const suppliers=useQuery({queryKey:['operations','suppliers'],queryFn:procurementService.suppliers});
