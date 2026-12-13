@@ -20,6 +20,7 @@ import { HrmsLeavePage } from './HrmsLeavePage';
 import { HrmsShiftPage } from './HrmsShiftPage';
 import { HrmsRecruitmentPage } from './HrmsRecruitmentPage';
 import { HrmsManpowerPage } from './HrmsManpowerPage';
+import { HrmsPayoutsPage } from './HrmsPayoutsPage';
 
 export function ModulePage({ app }: { app: AppDefinition }) {
   const { moduleId } = useParams();
@@ -37,6 +38,7 @@ export function ModulePage({ app }: { app: AppDefinition }) {
   if (app.code === 'hrms' && moduleId === 'recruitment') return <HrmsRecruitmentPage />;
   if (app.code === 'hrms' && moduleId === 'manpower') return <HrmsManpowerPage />;
   if (app.code === 'hrms' && moduleId === 'payroll') return <HrmsPayrollPage />;
+  if (app.code === 'hrms' && moduleId === 'payouts') return <HrmsPayoutsPage />;
   if (app.code === 'kitchen' && (moduleId === 'queue' || moduleId === 'completed')) return <KitchenBoardPage />;
   if (app.code === 'pos' && moduleId === 'register') return <OrderEntryPage mode='pos' />;
   if (app.code === 'waiter' && (moduleId === 'take-order' || moduleId === 'floor')) return <OrderEntryPage mode='waiter' />;
