@@ -5,7 +5,7 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { DashboardPage } from './pages/DashboardPage';
 import { ModulePage } from './pages/ModulePage';
 import { SignInPage } from './pages/SignInPage';
-import { OnlineOrderingPage } from './pages/OnlineOrderingPage';
+import { OnlineOrderingPage } from './features/online-ordering/pages/OnlineOrderingPage';
 export default function App() {
   if (currentApp.code === 'online-ordering') return <OnlineOrderingPage />;
   return <Routes>
