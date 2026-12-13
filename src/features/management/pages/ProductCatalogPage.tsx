@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { catalogService } from '../../../lib/services/restaurant';
+import { catalogService } from '../services/management-api';
 import { apiErrorMessage } from '../../../lib/api';
 
 const productSchema = z.object({
