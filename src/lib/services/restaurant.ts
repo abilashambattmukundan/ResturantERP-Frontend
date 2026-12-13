@@ -102,7 +102,9 @@ export const applicationService = {
     (await api.get<OperationalMenu>('/branches/' + branchId + '/operations/menu', { params: { channel } })).data,
   tokenDisplayOrders: async (branchId: string) => (await api.get('/branches/' + branchId + '/token-display/active-orders')).data,
 };
-export const guestOrderingService = {\n  menu: async (branchId: string) => (await publicApi.get<OperationalMenu>(endpoints.onlineOrdering.menu(branchId))).data,\n  status: async (branchId: string, orderId: string, guestToken: string) => (await publicApi.get(endpoints.onlineOrdering.status(branchId, orderId), { headers: { 'X-Guest-Order-Token': guestToken } })).data,
+export const guestOrderingService = {
+  menu: async (branchId: string) => (await publicApi.get<OperationalMenu>(endpoints.onlineOrdering.menu(branchId))).data,
+  status: async (branchId: string, orderId: string, guestToken: string) => (await publicApi.get(endpoints.onlineOrdering.status(branchId, orderId), { headers: { 'X-Guest-Order-Token': guestToken } })).data,
   create: async (branchId: string, body: GuestOrderInput) =>
     (await publicApi.post(endpoints.onlineOrdering.create(branchId), body)).data,
   startPayment: async (branchId: string, orderId: string, guestToken: string, body: unknown) =>
