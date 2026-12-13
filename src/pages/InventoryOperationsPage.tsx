@@ -1,3 +1,4 @@
+import { useCurrentBranchId } from '../lib/use-branch';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { inventoryService } from '../lib/services/restaurant';
@@ -6,7 +7,7 @@ import { apiErrorMessage } from '../lib/api';
 import type { InventoryBalance } from '../lib/services/restaurant';
 type Transfer={id:string;transferNumber:string;status:string;toBranchId:string;createdAtUtc:string;items:Array<{productName:string;quantityRequested:number;quantityShipped:number;quantityReceived:number}>};
 export function InventoryOperationsPage(){
- const qc=useQueryClient();const branchId=sessionStorage.getItem('restaurant_branch_id')??'';const [batchId,setBatchId]=useState('');const [counted,setCounted]=useState('');const [toBranchId,setToBranchId]=useState('');const [transferBatch,setTransferBatch]=useState('');const [transferQty,setTransferQty]=useState('');const [error,setError]=useState('');
+ const qc=useQueryClient();const branchId=useCurrentBranchId();const [batchId,setBatchId]=useState('');const [counted,setCounted]=useState('');const [toBranchId,setToBranchId]=useState('');const [transferBatch,setTransferBatch]=useState('');const [transferQty,setTransferQty]=useState('');const [error,setError]=useState('');
  const balances=useQuery({queryKey:['operations','inventory-balances',branchId],queryFn:()=>inventoryService.balances(branchId),enabled:Boolean(branchId)});
  const transfers=useQuery({queryKey:['operations','inventory-transfers',branchId],queryFn:()=>inventoryService.transfers(branchId),enabled:Boolean(branchId)});
  const branches=useQuery({queryKey:['applications','operations','branches'],queryFn:()=>getApplicationBranches('operations')});
