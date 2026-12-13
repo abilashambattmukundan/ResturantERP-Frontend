@@ -71,6 +71,16 @@ export const bankReconciliationService = {
     (await api.post('/branches/' + branchId + '/accounting/bank-reconciliation/matches', body)).data,
   unmatch: async (branchId: string, matchId: string, body: { idempotencyKey: string; reason: string }) =>
     (await api.post('/branches/' + branchId + '/accounting/bank-reconciliation/matches/' + matchId + '/unmatch', body)).data,
+  ageing: async (branchId: string, asOf?: string) =>
+    (await api.get('/branches/' + branchId + '/accounting/bank-reconciliation/ageing', { params: { asOf } })).data,
+  escalations: async (branchId: string, from?: string, to?: string) =>
+    (await api.get('/branches/' + branchId + '/accounting/bank-reconciliation/ageing/escalations', { params: { from, to } })).data,
+  periods: async (branchId: string) =>
+    (await api.get('/branches/' + branchId + '/accounting/bank-reconciliation/periods')).data,
+  preparePeriod: async (branchId: string, body: unknown) =>
+    (await api.post('/branches/' + branchId + '/accounting/bank-reconciliation/periods', body)).data,
+  lockPeriod: async (branchId: string, periodId: string) =>
+    (await api.post('/branches/' + branchId + '/accounting/bank-reconciliation/periods/' + periodId + '/lock')).data,
 };
 
 export const paymentSettlementService = {
