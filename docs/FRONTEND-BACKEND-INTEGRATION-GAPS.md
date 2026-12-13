@@ -59,3 +59,13 @@ These frontend integrations remain gated on backend PR #42 being merged and depl
 - Backend branch authorization: `src/RestaurantERP.Application/Branches/BranchService.cs`
 - Backend app-specific access filters: `src/RestaurantERP.Api/Security/ApplicationSubscriptionAccessExtensions.cs`
 - Backend app client binding: `src/RestaurantERP.Api/Security/ApplicationClientBindingExtensions.cs`
+
+
+## POS cashier session integration
+
+- POS register now mounts `CashierSessionPanel` above order entry.
+- The panel loads the active branch session, opens a register with opening float, records paid-in/paid-out cash movements with a fresh idempotency key, and closes with counted cash.
+- The displayed expected drawer cash and variance are server-calculated; the frontend does not calculate authoritative cash balances.
+- Backend routes: `GET/POST /api/v1/branches/{branchId}/pos/cashier-session`, with `/open`, `/movements`, and `/close` actions.
+- Authorization: POS client binding, POS application entitlement, `cash-management` feature, and BranchManager/Cashier branch role.
+- Scope limitation: one open session per branch, not per physical register/device. Multi-till isolation, cash refund/reversal accounting, receipt/reprint, cash drawer hardware and approval thresholds remain separate release work.
