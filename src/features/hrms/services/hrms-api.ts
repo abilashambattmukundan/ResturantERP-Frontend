@@ -63,12 +63,16 @@ export const hrmsRecruitmentService={
 
 export const hrmsPaymentService={
   payrollPayslips:async(branchId:string,runId:string)=>(await api.get('/hrms/payroll-runs/'+runId+'/payslips',{params:{branchId}})).data,
+  payoutAccount:async(branchId:string,employeeId:string)=>(await api.get('/hrms/employees/'+employeeId+'/payout-account',{params:{branchId}})).data,
+  setPayoutAccount:async(branchId:string,employeeId:string,body:{accountHolderName:string;accountNumber:string;ifsc:string})=>(await api.post('/hrms/employees/'+employeeId+'/payout-account',body,{params:{branchId}})).data,
+  clearPayoutAccount:async(branchId:string,employeeId:string)=>(await api.delete('/hrms/employees/'+employeeId+'/payout-account',{params:{branchId}})).data,
   payments:async(branchId:string,runId?:string)=>(await api.get('/hrms/employee-payments',{params:{branchId,payrollRunId:runId}})).data,
   createPayment:async(branchId:string,body:unknown)=>(await api.post('/hrms/employee-payments',body,{params:{branchId}})).data,
   confirmPayment:async(branchId:string,id:string)=>(await api.post('/hrms/employee-payments/'+id+'/confirm',{}, {params:{branchId}})).data,
   initiatePayout:async(branchId:string,id:string,mode='IMPS')=>(await api.post('/hrms/employee-payments/'+id+'/initiate',{mode},{params:{branchId}})).data,
   fail:async(branchId:string,id:string,reason:string)=>(await api.post('/hrms/employee-payments/'+id+'/fail',{reason},{params:{branchId}})).data,
   retry:async(branchId:string,id:string,reference?:string)=>(await api.post('/hrms/employee-payments/'+id+'/retry',{reference:reference||null},{params:{branchId}})).data,
+  reissue:async(branchId:string,id:string,reference?:string)=>(await api.post('/hrms/employee-payments/'+id+'/reissue',{reference:reference||null},{params:{branchId}})).data,
   reverse:async(branchId:string,id:string,reversalReference:string,note?:string)=>(await api.post('/hrms/employee-payments/'+id+'/reverse',{reversalReference,note},{params:{branchId}})).data,
 
 };
