@@ -7,6 +7,7 @@ import { ModulePage } from './pages/ModulePage';
 import { SignInPage } from './pages/SignInPage';
 import { OnlineOrderingPage } from './pages/OnlineOrderingPage';
 export default function App() {
+  if (currentApp.code === 'online-ordering') return <OnlineOrderingPage />;
   return <Routes>
     <Route path="/signin" element={<SignInPage />} />
     <Route element={<ProtectedRoute />}><Route element={<AppShell app={currentApp} />}>
