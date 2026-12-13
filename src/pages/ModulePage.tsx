@@ -4,6 +4,9 @@ import { ArrowLeft, Construction, ShieldCheck } from 'lucide-react';
 import { IdentityUsersPage } from './IdentityUsersPage';
 import { ProductCatalogPage } from './ProductCatalogPage';
 import { DiningConfigurationPage } from './DiningConfigurationPage';
+import { HrmsEmployeesPage } from './HrmsEmployeesPage';
+import { HrmsAttendancePage } from './HrmsAttendancePage';
+import { HrmsPayrollPage } from './HrmsPayrollPage';
 
 export function ModulePage({ app }: { app: AppDefinition }) {
   const { moduleId } = useParams();
@@ -12,6 +15,9 @@ export function ModulePage({ app }: { app: AppDefinition }) {
   if (app.code === 'management' && moduleId === 'users') return <IdentityUsersPage />;
   if (app.code === 'management' && moduleId === 'catalogue') return <ProductCatalogPage />;
   if (app.code === 'management' && moduleId === 'dining') return <DiningConfigurationPage />;
+  if (app.code === 'hrms' && moduleId === 'employees') return <HrmsEmployeesPage />;
+  if (app.code === 'hrms' && moduleId === 'attendance') return <HrmsAttendancePage />;
+  if (app.code === 'hrms' && moduleId === 'payroll') return <HrmsPayrollPage />;
   return (
     <div>
       <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line" />{module.group.toUpperCase()}</div><h1>{module.label}</h1><p>{module.description}</p></div><span className="status-pill">Implementation in progress</span></div>
