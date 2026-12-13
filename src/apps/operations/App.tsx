@@ -1,0 +1,15 @@
+import { currentApp } from '../../config/apps';
+import { AppFrame } from '../../shared/components/AppFrame';
+import { InventoryOperationsPage } from '../../features/operations/pages/InventoryOperationsPage';
+import { ProcurementPage } from '../../features/operations/pages/ProcurementPage';
+import { AccountsPayablePage } from '../../features/operations/pages/AccountsPayablePage';
+import { AccountingPage } from '../../features/operations/pages/AccountingPage';
+export default function OperationsApp() {
+  return <AppFrame app={currentApp} renderModule={(id) => {
+    if (id === 'stock') return <InventoryOperationsPage />;
+    if (id === 'procurement') return <ProcurementPage />;
+    if (id === 'accounts-payable') return <AccountsPayablePage />;
+    if (id === 'accounting') return <AccountingPage />;
+    return null;
+  }} />;
+}
