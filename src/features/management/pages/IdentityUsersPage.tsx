@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { organizationService, applicationRoleService } from '../services/management-api';
+import { useManagementApplicationEntitlements, useManagementUsers } from '../hooks/use-management-access';
 import { createUserSchema } from '../schemas/management-schemas';
 import { getBranches } from '../../../lib/identity';
 import { apiErrorMessage } from '../../../lib/api';
@@ -19,9 +20,9 @@ export function IdentityUsersPage() {
   const [appBranch,setAppBranch] = useState('');
   const [appRole,setAppRole] = useState('Cashier');
   const [roleMessage,setRoleMessage] = useState('');
-  const users = useQuery({ queryKey: ['management','identity','users'], queryFn: organizationService.users });
+  const users = useManagementUsers();
   const branches = useQuery({ queryKey: ['identity','branches'], queryFn: getBranches });
-  const appEntitlements = useQuery({ queryKey: ['management','app-branch-entitlements',appCode], queryFn: () => applicationRoleService.branchEntitlements(appCode) });
+  const appEntitlements = useManagementApplicationEntitlements(appCode);
   const create = useMutation({ mutationFn: () => {
     const payload = createUserSchema.parse({ objectId, role, branchIds: role === 'OrganizationAdmin' ? [] : branchIds });
     return organizationService.createUser(payload);
