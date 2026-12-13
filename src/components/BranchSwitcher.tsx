@@ -3,15 +3,43 @@ import { useQuery } from '@tanstack/react-query';
 import { getApplicationBranches } from '../lib/identity';
 import { currentApp } from '../config/apps';
 import { activeAccount } from '../lib/auth';
+import { branchStorageKey } from '../lib/use-branch';
+
 export function BranchSwitcher() {
-  const [selected, setSelected] = useState(() => sessionStorage.getItem('restaurant_branch_id') ?? '');
-  const query = useQuery({ queryKey: ['identity', 'branches'], queryFn: () => getApplicationBranches(currentApp.code), enabled: Boolean(activeAccount()), staleTime: 60000 });
+  const storageKey = branchStorageKey(currentApp.code);
+  const [selected, setSelected] = useState(() => sessionStorage.getItem(storageKey) ?? '');
+  const query = useQuery({
+    queryKey: ['identity', 'branches', currentApp.code],
+    queryFn: () => getApplicationBranches(currentApp.code),
+    enabled: Boolean(activeAccount()),
+    staleTime: 60000,
+  });
+
   useEffect(() => {
     if (query.data?.length && !query.data.some((item) => item.id === selected)) {
       setSelected(query.data[0].id);
-      sessionStorage.setItem('restaurant_branch_id', query.data[0].id);
+      sessionStorage.setItem(storageKey, query.data[0].id);
+      window.dispatchEvent(new CustomEvent('restaurant:branch-changed', { detail: query.data[0].id }));
     }
-  }, [query.data, selected]);
+  }, [query.data, selected, storageKey]);
+
   if (currentApp.code === 'online-ordering' || query.isLoading || !query.data?.length) return null;
-  return <label className="branch-switcher"><span>BRANCH</span><select aria-label="Current branch" value={selected} onChange={(event) => { setSelected(event.target.value); sessionStorage.setItem('restaurant_branch_id', event.target.value); window.dispatchEvent(new CustomEvent('restaurant:branch-changed', { detail: event.target.value })); }}><option value="" disabled>Select branch</option>{query.data.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}</select></label>;
+
+  return (
+    <label className="branch-switcher">
+      <span>BRANCH</span>
+      <select
+        aria-label="Current branch"
+        value={selected}
+        onChange={(event) => {
+          setSelected(event.target.value);
+          sessionStorage.setItem(storageKey, event.target.value);
+          window.dispatchEvent(new CustomEvent('restaurant:branch-changed', { detail: event.target.value }));
+        }}
+      >
+        <option value="" disabled>Select branch</option>
+        {query.data.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
+      </select>
+    </label>
+  );
 }
