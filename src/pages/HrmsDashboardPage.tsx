@@ -1,9 +1,10 @@
+import { useCurrentBranchId } from '../lib/use-branch';
 import { useQuery } from '@tanstack/react-query';
 import { hrmsService } from '../lib/services/restaurant';
 import { apiErrorMessage } from '../lib/api';
 import { Users, UserCheck, Clock3, UserX, CalendarDays, Wallet } from 'lucide-react';
 export function HrmsDashboardPage(){
- const branchId=sessionStorage.getItem('restaurant_branch_id')??'';
+ const branchId=useCurrentBranchId();
  const overview=useQuery({queryKey:['hrms','overview',branchId],queryFn:()=>hrmsService.overview(branchId),enabled:Boolean(branchId)});
  const data=(overview.data??{}) as {activeEmployees?:number|null;presentToday?:number|null;lateToday?:number|null;absentToday?:number|null;pendingLeaveRequests?:number|null;payroll?:{year:number;month:number;status:string;netTotal:number}|null};
  const cards=[['Active employees',data.activeEmployees,Users],['Present today',data.presentToday,UserCheck],['Late today',data.lateToday,Clock3],['Absent today',data.absentToday,UserX],['Pending leave',data.pendingLeaveRequests,CalendarDays]];
