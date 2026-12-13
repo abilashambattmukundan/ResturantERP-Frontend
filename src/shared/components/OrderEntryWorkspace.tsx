@@ -9,7 +9,7 @@ import { apiErrorMessage } from '../../lib/api';
 type CartLine={productId:string;productName:string;variantId:string|null;variantName:string|null;quantity:number;modifierOptionIds:string[];unitAmount:number;modifierTotal:number};
 type OrderResult={id:string;orderNumber:string;status:string;grandTotal:number;currencyCode:string};
 type TableLookup={tableId:string;tableCode:string;diningAreaName:string;seatingCapacity:number};
-export function OrderEntryPage({mode}:{mode:'pos'|'waiter'}){
+export function OrderEntryWorkspace({mode}:{mode:'pos'|'waiter'}){
  const qc=useQueryClient();const branchId=useCurrentBranchId();
  const [channel,setChannel]=useState<'DineIn'|'Takeaway'|'Delivery'>(mode==='waiter'?'DineIn':'Takeaway');
  const [qr,setQr]=useState('');const [table,setTable]=useState<TableLookup|null>(null);const [tableError,setTableError]=useState('');
