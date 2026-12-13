@@ -105,5 +105,5 @@ Cashier session access uses the POS `payments` entitlement. Backend also rejects
 
 - POS order workspace now offers a browser-printable payment receipt with order number, branch name, channel/table, item lines, subtotal, tax, total and payment status lines.
 - The action supports printing again from the currently loaded order after refreshing its server response.
-- This is a customer-facing order/payment receipt, not a tax invoice or a server-persisted receipt document. A receipt archive/search endpoint, server-side reprint audit trail, sequential fiscal numbering, branch legal/tax identity, and receipt-template configuration remain release gaps.
+- The POS client calls the server receipt-print endpoint before opening the browser print dialog. Each print/reprint is recorded against the order and can be retrieved through the print-history endpoint. The receipt remains an operational payment receipt, not a tax invoice or immutable archived snapshot. Sequential fiscal numbering, branch legal/tax identity and receipt-template configuration remain release gaps.
 - Waiter order entry does not expose this POS print action.
