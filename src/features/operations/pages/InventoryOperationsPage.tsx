@@ -1,10 +1,10 @@
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { inventoryService } from '../../../lib/services/restaurant';
+import { inventoryService } from '../services/operations-api';
 import { getApplicationBranches } from '../../../lib/identity';
 import { apiErrorMessage } from '../../../lib/api';
-import type { InventoryBalance } from '../../../lib/services/restaurant';
+import type { InventoryBalance } from '../services/operations-api';
 type Transfer={id:string;transferNumber:string;status:string;toBranchId:string;createdAtUtc:string;items:Array<{productName:string;quantityRequested:number;quantityShipped:number;quantityReceived:number}>};
 export function InventoryOperationsPage(){
  const qc=useQueryClient();const branchId=useCurrentBranchId();const [batchId,setBatchId]=useState('');const [counted,setCounted]=useState('');const [toBranchId,setToBranchId]=useState('');const [transferBatch,setTransferBatch]=useState('');const [transferQty,setTransferQty]=useState('');const [error,setError]=useState('');
