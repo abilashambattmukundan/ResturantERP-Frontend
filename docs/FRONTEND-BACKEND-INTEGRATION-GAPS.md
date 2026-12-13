@@ -88,3 +88,5 @@ These frontend integrations remain gated on backend PR #42 being merged and depl
 - Waiter dine-in payment collection uses the Waiter `table-service` entitlement; POS payment collection remains behind the POS `payments` feature.
 - Backend request: `StartPaymentRequest` accepts optional `amount`; server validates the amount against the outstanding order balance and keeps payment idempotency.
 - Not yet included: item/seat-based allocation, named guest bill splits, separate printable bill receipts and payment refund/reversal workflows.
+
+Cashier session access uses the POS `payments` entitlement. Backend also rejects paid-out movements above the expected drawer balance and persists signed closing variance. The cashier session is still branch-level, not per physical till/device.
