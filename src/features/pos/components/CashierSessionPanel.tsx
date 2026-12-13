@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, apiErrorMessage } from '../../../lib/api';
 import { useCurrentBranchId } from '../../../lib/use-branch';
+import { endpoints } from '../../../lib/endpoints';
 
 type Movement = { id: string; type: 'PaidIn' | 'PaidOut'; amount: number; reason: string; occurredAtUtc: string };
 type Session = {
@@ -22,29 +23,30 @@ export function CashierSessionPanel() {
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const key = ['pos', 'cashier-session', branchId];
+  const base = endpoints.cashierSession(branchId);
   const session = useQuery({
     queryKey: key,
     enabled: Boolean(branchId),
-    queryFn: async () => (await api.get<Session | null>('/branches/' + branchId + '/pos/cashier-session/')).data,
+    queryFn: async () => (await api.get<Session | null>(base + '/')).data,
     refetchInterval: 30000,
   });
   const refresh = () => client.invalidateQueries({ queryKey: key });
   const open = useMutation({
-    mutationFn: async () => (await api.post('/branches/' + branchId + '/pos/cashier-session/open', {
+    mutationFn: async () => (await api.post(base + '/open', {
       openingFloat: Number(openingFloat), currencyCode: 'INR',
     })).data,
     onSuccess: () => { setError(''); refresh(); },
     onError: e => setError(apiErrorMessage(e)),
   });
   const movement = useMutation({
-    mutationFn: async () => (await api.post('/branches/' + branchId + '/pos/cashier-session/movements', {
+    mutationFn: async () => (await api.post(base + '/movements', {
       type: movementType, amount: Number(movementAmount), reason: movementReason.trim(), idempotencyKey: crypto.randomUUID(),
     })).data,
     onSuccess: () => { setMovementAmount(''); setMovementReason(''); setError(''); refresh(); },
     onError: e => setError(apiErrorMessage(e)),
   });
   const close = useMutation({
-    mutationFn: async () => (await api.post('/branches/' + branchId + '/pos/cashier-session/close', {
+    mutationFn: async () => (await api.post(base + '/close', {
       actualClosingCash: Number(actualCash), note: note.trim() || null,
     })).data,
     onSuccess: () => { setError(''); refresh(); },
