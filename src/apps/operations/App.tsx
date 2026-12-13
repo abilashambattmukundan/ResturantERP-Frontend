@@ -4,8 +4,10 @@ import { InventoryOperationsPage } from '../../features/operations/pages/Invento
 import { ProcurementPage } from '../../features/operations/pages/ProcurementPage';
 import { AccountsPayablePage } from '../../features/operations/pages/AccountsPayablePage';
 import { AccountingPage } from '../../features/operations/pages/AccountingPage';
+import { OperationsPulsePage } from '../../features/operations/pages/OperationsPulsePage';
 export default function OperationsApp() {
   return <AppFrame app={currentApp} renderModule={(id) => {
+    if (id === 'pulse') return <OperationsPulsePage />;
     if (id === 'stock') return <InventoryOperationsPage />;
     if (id === 'procurement') return <ProcurementPage />;
     if (id === 'accounts-payable') return <AccountsPayablePage />;
