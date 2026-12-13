@@ -37,7 +37,7 @@ export function ApplicationLicensingPage() {
     queryFn: getApplicationAccess,
   });
 
-  const enabledCodes = new Set((applications.data ?? []).filter((item) => item.isAccessEffective).map((item) => item.applicationCode));
+  const accessByCode = new Map((applications.data ?? []).map((item) => [item.applicationCode, item]));
   const item = license.data;
 
   return (
@@ -46,20 +46,20 @@ export function ApplicationLicensingPage() {
         <div>
           <div className="eyebrow"><span className="eyebrow-line" />COMMERCIAL ACCESS CONTROL</div>
           <h1>Applications & licences</h1>
-          <p>Read-only view of the signed installation licence and effective application interfaces returned by the backend.</p>
+          <p>Read-only view of the signed installation licence and the independently managed commercial application subscriptions.</p>
         </div>
         <button className="subtle-action" onClick={() => { void license.refetch(); void applications.refetch(); }}>Refresh</button>
       </div>
 
       {license.isError && <div className="error-state">{apiErrorMessage(license.error)}</div>}
       {applications.isError && <div className="error-state">{apiErrorMessage(applications.error)}</div>}
-      {license.isLoading || applications.isLoading ? <div className="empty-state">Loading signed licence and effective access…</div> : item && (
+      {license.isLoading || applications.isLoading ? <div className="empty-state">Loading installation licence and application subscriptions…</div> : item && (
         <>
           <section className="feature-panel">
             <div className="feature-panel-heading">
               <div>
                 <h2>Installation licence</h2>
-                <p>Provisioner-issued licence signature is verified by the backend. The browser cannot alter interfaces or capabilities.</p>
+                <p>The provisioner-issued signature is verified by the backend. This is the deployment trust envelope, not the customer subscription ledger.</p>
               </div>
               <span className="status-pill">{item.status}</span>
             </div>
@@ -73,30 +73,34 @@ export function ApplicationLicensingPage() {
           </section>
 
           <section className="feature-panel">
-            <div className="feature-panel-heading"><div><h2>Application access</h2><p>Access is derived from the signed licence interfaces and required capabilities, not a browser-managed subscription flag.</p></div></div>
+            <div className="feature-panel-heading"><div><h2>Application subscriptions</h2><p>Each application has its own commercial lifecycle, effective state, feature entitlements and branch-level role assignments.</p></div></div>
             <div className="bundle-grid">
-              {Object.entries(applicationLabels).map(([code, label]) => (
-                <article className="bundle-card" key={code}>
-                  <b>{label}</b>
-                  <strong>{enabledCodes.has(code) ? 'Licensed & effective' : 'Not entitled'}</strong>
-                  <small>{code}</small>
-                </article>
-              ))}
+              {Object.entries(applicationLabels).map(([code, label]) => {
+                const access = accessByCode.get(code);
+                return (
+                  <article className="bundle-card" key={code}>
+                    <b>{label}</b>
+                    <strong>{access?.isSubscriptionEffective ? 'Active & effective' : access?.subscriptionStatus ?? 'Not subscribed'}</strong>
+                    <small>{code}</small>
+                    {access && <small>{access.features.length} features · {access.branches.filter((branch) => branch.isEnabled).length} enabled branches</small>}
+                  </article>
+                );
+              })}
             </div>
           </section>
 
           <section className="feature-panel">
-            <div className="feature-panel-heading"><div><h2>Signed interfaces</h2><p>Interface identifiers from the verified installation licence.</p></div></div>
+            <div className="feature-panel-heading"><div><h2>Signed installation interfaces</h2><p>Interfaces and capabilities in the verified deployment licence. These do not replace app subscription entitlements.</p></div></div>
             <div className="action-row">{item.interfaces.map(value => <span className="status-pill" key={value}>{value}</span>)}</div>
-            <div className="section-heading"><div><h3>Capabilities</h3></div></div>
+            <div className="section-heading"><div><h3>Installation capabilities</h3></div></div>
             <div className="action-row">{item.capabilities.map(value => <span className="status-pill" key={value}>{value}</span>)}</div>
           </section>
         </>
       )}
 
       <section className="feature-panel">
-        <div className="feature-panel-heading"><div><h2>Subscription billing & branch-specific application roles</h2><p>These controls remain unavailable until their customer subscription lifecycle and app-scoped role APIs are implemented in the backend. Installation licensing is not represented as a recurring subscription, and this page will not simulate checkout or save unsupported entitlements.</p></div></div>
-        <div className="notice">Provisioning, renewal, suspension and revocation are currently handled through the protected installation-licence workflow. No subscription checkout action is exposed here.</div>
+        <div className="feature-panel-heading"><div><h2>Subscription checkout and administration</h2><p>Customer checkout and subscription changes are not enabled in this frontend until the backend subscription APIs are merged, deployed and validated against the live payment gateway.</p></div></div>
+        <div className="notice">No subscription payment, renewal or role change is simulated by this page. Use the protected backend administration workflow until the paired release is available.</div>
       </section>
     </div>
   );
