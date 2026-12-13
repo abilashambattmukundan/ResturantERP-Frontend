@@ -29,6 +29,7 @@ export const hrmsAdminService = {
   setDesignationStatus: async (branchId:string, id:string, isActive:boolean) => (await api.patch('/hrms/designations/'+id+'/status',{isActive},{params:{branchId}})).data,
   createEmployee: async (branchId:string, body:unknown) => (await api.post('/hrms/employees',body,{params:{branchId}})).data,
   updateEmployee: async (branchId:string, employeeId:string, body:unknown) => (await api.put('/hrms/employees/'+employeeId,body,{params:{branchId}})).data,
+  linkEmployeeIdentity: async (branchId:string, employeeId:string, body:{tenantId:string;objectId:string}) => (await api.post('/hrms/employees/'+employeeId+'/link-identity',body,{params:{branchId}})).data,
   setEmployeeStatus: async (branchId:string, employeeId:string, status:string, effectiveDate?:string) => (await api.patch('/hrms/employees/'+employeeId+'/status',{status,effectiveDate},{params:{branchId}})).data,
   branchAttendance: async (branchId:string, date:string) => (await api.get('/hrms/attendance',{params:{branchId,date}})).data,
   punchIn: async (branchId:string) => (await api.post('/hrms/attendance/punch-in',{}, {params:{branchId}})).data,
