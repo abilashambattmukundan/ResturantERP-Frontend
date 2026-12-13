@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { apiErrorMessage } from '../../../lib/api';
 import { getApplicationAccess } from '../../../lib/identity';
@@ -104,10 +104,6 @@ export function ApplicationLicensingPage() {
   }, [branches.data]);
 
   const accessByCode = new Map((applications.data ?? []).map((item) => [item.applicationCode, item]));
-  const enabledCodes = useMemo(
-    () => new Set((applications.data ?? []).filter((item) => item.isSubscriptionEffective).map((item) => item.applicationCode)),
-    [applications.data],
-  );
   const selectedBundle = bundles.data?.find(item => item.code === selectedBundleCode);
   const item = license.data;
 
