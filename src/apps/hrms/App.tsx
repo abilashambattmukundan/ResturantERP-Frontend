@@ -10,8 +10,7 @@ import { HrmsManpowerPage } from '../../features/hrms/pages/HrmsManpowerPage';
 import { HrmsPayrollPage } from '../../features/hrms/pages/HrmsPayrollPage';
 import { HrmsPayoutsPage } from '../../features/hrms/pages/HrmsPayoutsPage';
 export default function HrmsApp() {
-  return <AppFrame app={currentApp} renderModule={(id) => {
-    if (id === 'overview') return <HrmsDashboardPage />;
+  return <AppFrame app={currentApp} dashboard={<HrmsDashboardPage />} renderModule={(id) => {
     if (id === 'employees') return <HrmsEmployeesPage />;
     if (id === 'attendance') return <HrmsAttendancePage />;
     if (id === 'leave') return <HrmsLeavePage />;
