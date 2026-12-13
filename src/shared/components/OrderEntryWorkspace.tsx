@@ -9,7 +9,7 @@ import { apiErrorMessage } from '../../lib/api';
 type CartLine={productId:string;productName:string;variantId:string|null;variantName:string|null;quantity:number;modifierOptionIds:string[];unitAmount:number;modifierTotal:number};
 type OrderResult={id:string;orderNumber:string;status:string;grandTotal:number;currencyCode:string};
 type TableLookup={tableId:string;tableCode:string;diningAreaName:string;seatingCapacity:number};
-export function OrderEntryWorkspace({mode}:{mode:'pos'|'waiter'}){
+export function OrderEntryWorkspace({mode, resolveTableQr = diningService.resolveQr}:{mode:'pos'|'waiter';resolveTableQr?:(branchId:string,qrIdentifier:string)=>Promise<unknown>}){
  const qc=useQueryClient();const branchId=useCurrentBranchId();
  const [channel,setChannel]=useState<'DineIn'|'Takeaway'|'Delivery'>(mode==='waiter'?'DineIn':'Takeaway');
  const [qr,setQr]=useState('');const [table,setTable]=useState<TableLookup|null>(null);const [tableError,setTableError]=useState('');
@@ -19,7 +19,7 @@ export function OrderEntryWorkspace({mode}:{mode:'pos'|'waiter'}){
  const menu=useOperationalMenu(branchId,channel);
  const data=menu.data as OperationalMenu|undefined;
  const products=data?.products??[];
- const tableLookup=useMutation({mutationFn:()=>diningService.resolveQr(branchId,qr.trim()),onSuccess:(value)=>{setTable(value as TableLookup);setTableError('');},onError:e=>{setTable(null);setTableError(apiErrorMessage(e));}});
+ const tableLookup=useMutation({mutationFn:()=>resolveTableQr(branchId,qr.trim()),onSuccess:(value)=>{setTable(value as TableLookup);setTableError('');},onError:e=>{setTable(null);setTableError(apiErrorMessage(e));}});
  const addToCart=(product:OperationalMenu['products'][number])=>{
    const variantId=variants[product.id]||product.variants[0]?.id||null;
    const variant=product.variants.find(v=>v.id===variantId);
