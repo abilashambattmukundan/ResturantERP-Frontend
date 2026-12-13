@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { ArrowRight, ShoppingBag, UtensilsCrossed } from 'lucide-react';
 import { createGuestAccessToken, guestOrderingService, type GuestOrderInput, type OperationalMenu } from '../services/guest-ordering-api';
 import { apiErrorMessage } from '../../../lib/api';
+import { useGuestOrderStatus, usePublicMenu } from '../hooks/use-public-ordering';
 
 declare global { interface Window { Razorpay?: new (options: Record<string, unknown>) => { open: () => void } } }
 type CartLine={productId:string;productName:string;variantId:string|null;variantName:string|null;quantity:number;modifierOptionIds:string[];unitAmount:number};
@@ -18,9 +19,9 @@ export function OnlineOrderingPage(){
  const [order,setOrder]=useState<PublicOrder|null>(()=>{try{const saved=sessionStorage.getItem('restaurant_guest_order');return saved?JSON.parse(saved) as PublicOrder:null;}catch{return null;}});
  const [guestToken,setGuestToken]=useState(()=>sessionStorage.getItem('restaurant_guest_order_token')??'');
  const [idempotencyKey,setIdempotencyKey]=useState(()=>crypto.randomUUID());const [pendingGuestToken,setPendingGuestToken]=useState(()=>createGuestAccessToken());const [paymentIdempotencyKey]=useState(()=>crypto.randomUUID());const [message,setMessage]=useState('');
- const menu=useQuery({queryKey:['public-menu',branchId],queryFn:()=>guestOrderingService.menu(branchId),enabled:Boolean(branchId)});
+ const menu=usePublicMenu(branchId);
  const data=menu.data as OperationalMenu|undefined;const products=data?.products??[];
- const status=useQuery({queryKey:['guest-order-status',branchId,order?.id],queryFn:()=>guestOrderingService.status(branchId,order!.id,guestToken),enabled:Boolean(branchId&&order?.id&&guestToken),refetchInterval:5000});
+ const status=useGuestOrderStatus(branchId,order?.id,guestToken);
  const total=useMemo(()=>cart.reduce((sum,line)=>sum+line.unitAmount*line.quantity,0),[cart]);
  const add=(p:OperationalMenu['products'][number])=>{const variant=p.variants[0];const selected=modifiers[p.id]??p.modifierGroups.flatMap(g=>g.options.filter(o=>o.isDefault).map(o=>o.id));for(const g of p.modifierGroups){const n=selected.filter(id=>g.options.some(o=>o.id===id)).length;if(n<g.minimumSelections||n>g.maximumSelections){setMessage('Please choose the required options for '+g.name+'.');return;}}const amount=variant?.price.amount??p.price?.amount;if(amount===undefined){setMessage('This item is currently unavailable.');return;}setCart(v=>[...v,{productId:p.id,productName:p.name,variantId:variant?.id??null,variantName:variant?.name??null,quantity:1,modifierOptionIds:selected,unitAmount:amount}]);setMessage('');};
  const place=useMutation({mutationFn:async()=>{const token=pendingGuestToken;const payload:GuestOrderInput={idempotencyKey,guestAccessToken:token,channel:'Online',customerName:name||null,customerPhone:phone||null,items:cart.map(x=>({productId:x.productId,variantId:x.variantId,quantity:x.quantity,modifierOptionIds:x.modifierOptionIds}))};const result=await guestOrderingService.create(branchId,payload) as PublicOrder;return {result,token};},onSuccess:({result,token})=>{setOrder(result);setGuestToken(token);sessionStorage.setItem('restaurant_guest_order_id',result.id);sessionStorage.setItem('restaurant_guest_order',JSON.stringify(result));sessionStorage.setItem('restaurant_guest_order_token',token);sessionStorage.setItem('restaurant_guest_branch_id',branchId);setCart([]);setIdempotencyKey(crypto.randomUUID());setPendingGuestToken(createGuestAccessToken());setMessage('Order placed. Keep this tab open to follow its status.');},onError:e=>setMessage(apiErrorMessage(e))});
