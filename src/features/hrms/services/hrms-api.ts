@@ -58,6 +58,7 @@ export const hrmsRecruitmentService={
   interviews:async(branchId:string)=>(await api.get('/hrms/interviews',{params:{branchId}})).data,
   createInterview:async(branchId:string,body:unknown)=>(await api.post('/hrms/interviews',body,{params:{branchId}})).data,
   completeInterview:async(branchId:string,id:string,body:unknown)=>(await api.post('/hrms/interviews/'+id+'/complete',body,{params:{branchId}})).data,
+  cancelInterview:async(branchId:string,id:string)=>(await api.post('/hrms/interviews/'+id+'/cancel',{}, {params:{branchId}})).data,
   offers:async(branchId:string)=>(await api.get('/hrms/offers',{params:{branchId}})).data,
   createOffer:async(branchId:string,body:unknown)=>(await api.post('/hrms/offers',body,{params:{branchId}})).data,
   sendOffer:async(branchId:string,id:string)=>(await api.post('/hrms/offers/'+id+'/send',{}, {params:{branchId}})).data,
