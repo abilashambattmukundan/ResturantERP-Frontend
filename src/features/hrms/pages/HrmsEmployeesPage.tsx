@@ -1,6 +1,7 @@
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useHrmsEmployees } from '../hooks/use-hrms-employees';
 import { z } from 'zod';
 import { hrmsService, hrmsAdminService } from '../services/hrms-api';
 import { apiErrorMessage } from '../../../lib/api';
@@ -19,7 +20,7 @@ export function HrmsEmployeesPage(){
  const qc=useQueryClient();const branchId=useCurrentBranchId();
  const [search,setSearch]=useState('');const [showForm,setShowForm]=useState(false);const [error,setError]=useState('');
  const [form,setForm]=useState({employeeCode:'',firstName:'',lastName:'',email:'',phone:'',joiningDate:new Date().toISOString().slice(0,10),dateOfBirth:'',addressLine1:'',addressLine2:'',city:'',state:'',postalCode:'',countryCode:'IN',emergencyContactName:'',emergencyContactPhone:'',employmentType:'FullTime'});
- const employees=useQuery({queryKey:['hrms','employees',branchId,search],queryFn:()=>hrmsService.employees(branchId,search),enabled:Boolean(branchId)});
+ const employees=useHrmsEmployees(branchId, search);
  const create=useMutation({mutationFn:()=>hrmsAdminService.createEmployee(branchId,employeeSchema.parse({...form,email:form.email||null,phone:form.phone||null,departmentId:null,designationId:null,dateOfBirth:form.dateOfBirth||null,addressLine1:form.addressLine1||null,addressLine2:form.addressLine2||null,city:form.city||null,state:form.state||null,postalCode:form.postalCode||null,countryCode:form.countryCode||null,emergencyContactName:form.emergencyContactName||null,emergencyContactPhone:form.emergencyContactPhone||null})),onSuccess:async()=>{setShowForm(false);setError('');setForm(v=>({...v,employeeCode:'',firstName:'',lastName:'',email:'',phone:''}));await qc.invalidateQueries({queryKey:['hrms','employees',branchId]});},onError:e=>setError(apiErrorMessage(e))});
  const status=useMutation({mutationFn:(v:{id:string;status:string})=>hrmsAdminService.setEmployeeStatus(branchId,v.id,v.status),onSuccess:()=>qc.invalidateQueries({queryKey:['hrms','employees',branchId]}),onError:e=>setError(apiErrorMessage(e))});
  const rows=(employees.data??[]) as Employee[];
