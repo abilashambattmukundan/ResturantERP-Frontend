@@ -6,7 +6,7 @@ describe('shared order entry API', () => {
   beforeEach(() => vi.clearAllMocks());
   it('creates orders using the selected branch route', async () => {
     const payload = { idempotencyKey: 'key-1', items: [] };
-    vi.mocked(api.post).mockResolvedValue({ data: { id: 'order-1' } });
+    vi.mocked(api.post).mockResolvedValue({ data: { id: 'order-1' } } as never);
     await orderEntryService.create('branch-1', payload);
     expect(api.post).toHaveBeenCalledWith('/branches/branch-1/orders/', payload);
   });
