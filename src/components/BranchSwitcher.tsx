@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getBranches } from '../lib/identity';
+import { hrmsService } from '../lib/services/restaurant';
+import { currentApp } from '../config/apps';
 import { activeAccount } from '../lib/auth';
 export function BranchSwitcher() {
   const [selected, setSelected] = useState(() => sessionStorage.getItem('restaurant_branch_id') ?? '');
-  const query = useQuery({ queryKey: ['identity', 'branches'], queryFn: getBranches, enabled: Boolean(activeAccount()), staleTime: 60000 });
+  const query = useQuery({ queryKey: ['identity', 'branches'], queryFn: async () => currentApp.code === 'hrms' ? await hrmsService.branches() : await getBranches(), enabled: Boolean(activeAccount()), staleTime: 60000 });
   useEffect(() => {
     if (!selected && query.data?.length) {
       setSelected(query.data[0].id);
