@@ -1,5 +1,4 @@
 import { useCurrentBranchId } from '../lib/use-branch';
-import { useCurrentBranchId } from '../lib/use-branch';
 import { useQuery } from '@tanstack/react-query';
 import { applicationService } from '../lib/services/restaurant';
 import { apiErrorMessage } from '../lib/api';
