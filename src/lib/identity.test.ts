@@ -10,14 +10,14 @@ describe('license-backed application access', () => {
       capabilities: ['TableService', 'KitchenOperations', 'OrderTokenDisplay', 'OnlineOrdering', 'StaffManagement'],
     });
     const byCode = Object.fromEntries(access.map((item) => [item.applicationCode, item]));
-    expect(byCode.management.isSubscriptionEffective).toBe(true);
-    expect(byCode.pos.isSubscriptionEffective).toBe(true);
-    expect(byCode.waiter.isSubscriptionEffective).toBe(true);
-    expect(byCode.kitchen.isSubscriptionEffective).toBe(true);
-    expect(byCode['token-display'].isSubscriptionEffective).toBe(true);
-    expect(byCode['online-ordering'].isSubscriptionEffective).toBe(true);
-    expect(byCode.hrms.isSubscriptionEffective).toBe(true);
-    expect(byCode.operations.isSubscriptionEffective).toBe(false);
+    expect(byCode.management.isAccessEffective).toBe(true);
+    expect(byCode.pos.isAccessEffective).toBe(true);
+    expect(byCode.waiter.isAccessEffective).toBe(true);
+    expect(byCode.kitchen.isAccessEffective).toBe(true);
+    expect(byCode['token-display'].isAccessEffective).toBe(true);
+    expect(byCode['online-ordering'].isAccessEffective).toBe(true);
+    expect(byCode.hrms.isAccessEffective).toBe(true);
+    expect(byCode.operations.isAccessEffective).toBe(false);
   });
 
   it('keeps an otherwise licensed interface unavailable when the signed license is not effective', () => {
@@ -27,7 +27,7 @@ describe('license-backed application access', () => {
       interfaces: ['Management'],
       capabilities: [],
     });
-    expect(management.isSubscriptionEffective).toBe(false);
+    expect(management.isAccessEffective).toBe(false);
   });
 
   it('requires all Operations capabilities instead of assuming Management implies Operations', () => {
@@ -38,7 +38,7 @@ describe('license-backed application access', () => {
       capabilities: ['InventoryManagement', 'Procurement'],
     });
     expect(operations.applicationCode).toBe('operations');
-    expect(operations.isSubscriptionEffective).toBe(false);
+    expect(operations.isAccessEffective).toBe(false);
     expect(operations.features).toEqual(['inventoryManagement', 'procurement']);
   });
 });
