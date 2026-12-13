@@ -10,4 +10,11 @@ describe('shared order entry API', () => {
     await orderEntryService.create('branch-1', payload);
     expect(api.post).toHaveBeenCalledWith('/branches/branch-1/orders/', payload);
   });
+
+  it('starts card and UPI payments with a stable idempotency key', async () => {
+    const payload = { method: 'Card', idempotencyKey: 'payment-key-1' };
+    vi.mocked(api.post).mockResolvedValue({ data: { id: 'payment-1', gatewayOrderId: 'order_gateway_1' } } as never);
+    await orderEntryService.startPayment('order-1', payload);
+    expect(api.post).toHaveBeenCalledWith('/orders/order-1/payments', payload);
+  });
 });
