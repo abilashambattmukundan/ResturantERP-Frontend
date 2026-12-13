@@ -2,7 +2,9 @@ export const endpoints = {
   health: { live: '/health/live', ready: '/health/ready' },
   identity: { me: '/identity/me', users: '/identity/users/' },
   organization: { current: '/organizations/current', license: '/organizations/current/license' },
-  branches: '/branches/', applications: '/me/applications', applicationBranches: (app: string) => '/applications/' + app + '/branches',
+  branches: '/branches/',
+  applications: '/me/applications',
+  applicationBranches: (app: string) => '/applications/' + app + '/branches',
   catalog: {
     categories: '/catalog/categories', units: '/catalog/units', taxProfiles: '/catalog/tax-profiles',
     products: '/catalog/products', product: (id: string) => '/catalog/products/' + id,
@@ -34,9 +36,13 @@ export const endpoints = {
     journals: (branchId: string) => '/branches/' + branchId + '/accounting/journal-entries',
     trialBalance: (branchId: string) => '/branches/' + branchId + '/accounting/reports/trial-balance',
   },
+  operationalMenu: (branchId: string) => '/branches/' + branchId + '/operations/menu',
+  tokenDisplay: (branchId: string) => '/branches/' + branchId + '/token-display/active-orders',
   onlineOrdering: {
+    menu: (branchId: string) => '/public/branches/' + branchId + '/menu',
     create: (branchId: string) => '/public/branches/' + branchId + '/orders',
     payment: (branchId: string, orderId: string) => '/public/branches/' + branchId + '/orders/' + orderId + '/payments',
+    status: (branchId: string, orderId: string) => '/public/branches/' + branchId + '/orders/' + orderId + '/status',
   },
-  operationalMenu: (branchId: string) => '/branches/' + branchId + '/operations/menu',\n  tokenDisplay: (branchId: string) => '/branches/' + branchId + '/token-display/active-orders',\n  hrms: { root: '/hrms', branches: '/hrms/branches', overview: (branchId: string) => '/hrms/overview?branchId=' + branchId, employees: (branchId: string) => '/hrms/employees?branchId=' + branchId, attendance: (branchId: string) => '/hrms/my/attendance?branchId=' + branchId },
+  hrms: { root: '/hrms', branches: '/hrms/branches', overview: (branchId: string) => '/hrms/overview?branchId=' + branchId, employees: (branchId: string) => '/hrms/employees?branchId=' + branchId, attendance: (branchId: string) => '/hrms/my/attendance?branchId=' + branchId },
 } as const;
