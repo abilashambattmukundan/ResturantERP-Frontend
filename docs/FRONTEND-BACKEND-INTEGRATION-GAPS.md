@@ -30,7 +30,7 @@ These are release blockers; a successful frontend build does not make them opera
 | `GET /api/v1/public/branches/{branchId}/menu` | Not mapped. Guest storefront currently calls it. | Add anonymous menu read constrained to active branch, online assortment, public ordering license and effective price. |
 | `GET /api/v1/public/branches/{branchId}/orders/{orderId}/status` | Not mapped. Guest status polling currently calls it. | Add token-hash-verified guest order status; expose only safe customer-facing fields. |
 | `GET /api/v1/branches/{branchId}/token-display/active-orders` | Not mapped. Token Display currently calls it. | Add token-display entitlement-gated queue projection with a safe public display access mechanism. |
-| `/api/v1/subscriptions/**` and `/api/v1/customer/subscription-**` | Frontend service contains app-role and subscription-bundle/checkout calls; these routes are not mapped in backend `Program.cs`. | Implement app-scoped branch roles and customer subscription/bundle lifecycle before enabling these screens. |
+| `/api/v1/subscriptions/**` and `/api/v1/customer/subscription-**` | These routes are not mapped in backend `Program.cs`. Unsupported frontend mutations were removed; the Management pages now show verified licence data and explicitly disable app-scoped role/subscription checkout controls. | Implement app-scoped branch roles and customer subscription/bundle lifecycle before enabling these screens. |
 
 ## Explicitly incomplete workflows
 
