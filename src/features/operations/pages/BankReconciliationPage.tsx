@@ -8,7 +8,7 @@ type LedgerAccount = { id: string; code: string; name: string; type: string };
 type StatementLine = { id: string; providerTransactionId: string; transactionDate: string; direction: string; amount: number; reference?: string; description?: string; isMatched: boolean };
 type Statement = { id: string; statementId: string; bankAccountName: string; currencyCode: string; periodStartsOn: string; periodEndsOn: string; lineCount: number; matchedCreditCount: number; unmatchedCreditCount: number; closingBalance: number; lines: StatementLine[] };
 type Settlement = { id: string; providerSettlementId: string; settlementDate: string; currencyCode: string; netAmount: number; bankReference?: string };
-type Match = { id: string; bankTransactionId: string; bankTransactionDate: string; bankCreditAmount: number; providerSettlementId: string; settlementNetAmount: number; bankReference: string };
+type Match = { id: string; bankTransactionId: string; bankTransactionDate: string; bankCreditAmount: number; currencyCode: string; providerSettlementId: string; settlementNetAmount: number; bankReference: string };
 
 const today = new Date().toISOString().slice(0, 10);
 
