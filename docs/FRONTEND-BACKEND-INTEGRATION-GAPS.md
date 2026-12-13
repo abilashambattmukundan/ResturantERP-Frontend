@@ -35,7 +35,7 @@ These frontend integrations remain gated on backend PR #42 being merged and depl
 - POS cashier sessions, cash float, paid-in/paid-out, cash variance, receipts/reprint and discount approval.
 - Waiter table transfer, merge, split bill and assigned-table workload.
 - Kitchen station routing/configuration and recipe/instructions presentation.
-- Token Display device-administration UI, secure kiosk enrollment/configuration UI and unattended-device operational telemetry. Backend device APIs and frontend API service methods are implemented in draft PR #44; they are not released until PR #44 passes CI and merges.
+- Secure unattended kiosk enrollment/configuration UX and device last-seen/health telemetry. Backend device provisioning, inventory, rotation, revocation and rate-limited public feed are implemented in draft PR #44. The frontend now includes a BranchManager device-management panel with add/list/rotate/revoke and one-time credential display/copy. Kiosk-side secure credential installation and physical device acceptance remain outstanding.
 - Operations analytics, operational pulse aggregate and shift operations beyond currently mapped inventory, procurement and finance APIs.
 - Subscription recurring mandate/autodebit, refunds/credit notes, dunning, automated renewal and proration.
 - A separate billing/control-plane portal for organizations without an active Management subscription, so a Management-free customer can purchase/renew apps and a customer cannot lose subscription administration when Management expires. The frontend prevents cancelling Management from inside its own control plane. PR #42 explicitly limits checkout to one-time payment/manual renewal.
@@ -115,3 +115,13 @@ Cashier session access uses the POS `payments` entitlement. Backend also rejects
 - The action supports printing again from the currently loaded order after refreshing its server response.
 - The POS client calls the server receipt-print endpoint before opening the browser print dialog. Each print/reprint is recorded against the order and can be retrieved through the print-history endpoint. The receipt remains an operational payment receipt, not a tax invoice or immutable archived snapshot. Sequential fiscal numbering, branch legal/tax identity and receipt-template configuration remain release gaps.
 - Waiter order entry does not expose this POS print action.
+
+
+## Token Display device-management interface (2026-12-13)
+
+- Token Display workspace exposes a branch-scoped device-management panel.
+- Branch managers can provision a named display, view active/revoked device records, rotate credentials, and revoke compromised devices.
+- Newly provisioned/rotated credentials are shown once with an explicit secure-transfer warning and a copy action. The list endpoint never returns credentials or hashes.
+- The panel displays backend authorization failures rather than assuming all Token Display users can administer devices.
+- Frontend validation passed for all eight application builds, TypeScript checks, feature-boundary guards, application-isolation guards and unit tests at commit `2691aa1a07ac1acaaaf7984ef76c674961e0ae25`.
+- This UI depends on backend draft PR #44 and cannot be released before the backend routes are deployed.
