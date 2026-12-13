@@ -12,7 +12,7 @@ export function OrderEntryPage({mode}:{mode:'pos'|'waiter'}){
  const [qr,setQr]=useState('');const [table,setTable]=useState<TableLookup|null>(null);const [tableError,setTableError]=useState('');
  const [customerName,setCustomerName]=useState('');const [customerPhone,setCustomerPhone]=useState('');
  const [variants,setVariants]=useState<Record<string,string>>({});const [modifiers,setModifiers]=useState<Record<string,string[]>>({});
- const [cart,setCart]=useState<CartLine[]>([]);const [order,setOrder]=useState<OrderResult|null>(null);const [message,setMessage]=useState('');
+ const [cart,setCart]=useState<CartLine[]>([]);const [order,setOrder]=useState<OrderResult|null>(null);const [message,setMessage]=useState('');const [orderIdempotencyKey,setOrderIdempotencyKey]=useState(()=>crypto.randomUUID());const [paymentIdempotencyKey,setPaymentIdempotencyKey]=useState(()=>crypto.randomUUID());
  const menu=useQuery({queryKey:['operations','menu',branchId,channel],queryFn:()=>applicationService.operationalMenu(branchId,channel),enabled:Boolean(branchId)});
  const data=menu.data as OperationalMenu|undefined;
  const products=data?.products??[];
@@ -30,12 +30,12 @@ export function OrderEntryPage({mode}:{mode:'pos'|'waiter'}){
  };
  const cartTotal=useMemo(()=>cart.reduce((sum,line)=>sum+(line.unitAmount+line.modifierTotal)*line.quantity,0),[cart]);
  const create=useMutation({mutationFn:()=>orderService.create(branchId,{
-   idempotencyKey:crypto.randomUUID(),channel,customerName:customerName||null,customerPhone:customerPhone||null,
+   idempotencyKey:orderIdempotencyKey,channel,customerName:customerName||null,customerPhone:customerPhone||null,
    tableLabel:table?.tableCode??null,diningTableId:table?.tableId??null,
    items:cart.map(line=>({productId:line.productId,variantId:line.variantId,quantity:line.quantity,modifierOptionIds:line.modifierOptionIds})),
- }),onSuccess:(value)=>{setOrder(value as OrderResult);setCart([]);setMessage('Order created. Confirm it to enqueue kitchen tickets.');},onError:e=>setMessage(apiErrorMessage(e))});
+ }),onSuccess:(value)=>{setOrder(value as OrderResult);setCart([]);setOrderIdempotencyKey(crypto.randomUUID());setMessage('Order created. Confirm it to enqueue kitchen tickets.');},onError:e=>setMessage(apiErrorMessage(e))});
  const confirm=useMutation({mutationFn:()=>orderService.confirm(order!.id),onSuccess:async(value)=>{setOrder(value as OrderResult);setMessage('Order confirmed and sent to kitchen.');await qc.invalidateQueries({queryKey:['kitchen','tickets',branchId]});},onError:e=>setMessage(apiErrorMessage(e))});
- const cash=useMutation({mutationFn:()=>orderService.startPayment(order!.id,{method:'Cash',idempotencyKey:crypto.randomUUID()}),onSuccess:()=>setMessage('Cash payment recorded by the backend.'),onError:e=>setMessage(apiErrorMessage(e))});
+ const cash=useMutation({mutationFn:()=>orderService.startPayment(order!.id,{method:'Cash',idempotencyKey:paymentIdempotencyKey}),onSuccess:()=>{setPaymentIdempotencyKey(crypto.randomUUID());setMessage('Cash payment recorded by the backend.')},onError:e=>setMessage(apiErrorMessage(e))});
  if(!branchId)return <div className="feature-page"><h1>{mode==='waiter'?'Waiter service':'Point of sale'}</h1><div className="notice">Select an application-authorized branch to start service.</div></div>;
  return <div className="feature-page order-entry-page">
  <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line"/>{mode==='waiter'?'TABLE SERVICE':'POINT OF SALE'}</div><h1>{mode==='waiter'?'Take a table order':'Register & checkout'}</h1><p>{mode==='waiter'?'Resolve the table QR and add items to its dine-in order.':'Create dine-in, takeaway or delivery orders using the licensed branch menu.'}</p></div><span className="status-pill">{channel}</span></div>
