@@ -1,0 +1,28 @@
+import type { ReactNode } from 'react';
+import { Navigate, Route, Routes, Link, useParams } from 'react-router-dom';
+import type { AppDefinition } from '../../config/apps';
+import { AppShell } from '../../components/AppShell';
+import { ProtectedRoute } from '../../components/ProtectedRoute';
+import { SignInPage } from '../../pages/SignInPage';
+import { WorkspaceDashboard } from './WorkspaceDashboard';
+import { GenericModulePage } from './GenericModulePage';
+
+function ModuleRoute({ app, renderModule }: { app: AppDefinition; renderModule: (moduleId: string) => ReactNode }) {
+  const { moduleId } = useParams();
+  const module = app.modules.find((item) => item.id === moduleId);
+  if (!module) return <section className="work-panel"><h2>Module not found</h2><Link to="/">Return to workspace</Link></section>;
+  return <>{renderModule(moduleId ?? '') ?? <GenericModulePage app={app} module={module} />}</>;
+}
+
+export function AppFrame({ app, renderModule }: { app: AppDefinition; renderModule: (moduleId: string) => ReactNode }) {
+  return <Routes>
+    <Route path="/signin" element={<SignInPage />} />
+    <Route element={<ProtectedRoute />}>
+      <Route element={<AppShell app={app} />}>
+        <Route index element={<WorkspaceDashboard app={app} />} />
+        <Route path="modules/:moduleId" element={<ModuleRoute app={app} renderModule={renderModule} />} />
+      </Route>
+    </Route>
+    <Route path="*" element={<Navigate to="/" replace />} />
+  </Routes>;
+}
