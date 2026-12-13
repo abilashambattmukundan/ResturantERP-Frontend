@@ -1,3 +1,4 @@
+import { useCurrentBranchId } from '../lib/use-branch';
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { applicationService, orderService, type OperationalMenu } from '../lib/services/restaurant';
@@ -7,7 +8,7 @@ type CartLine={productId:string;productName:string;variantId:string|null;variant
 type OrderResult={id:string;orderNumber:string;status:string;grandTotal:number;currencyCode:string};
 type TableLookup={tableId:string;tableCode:string;diningAreaName:string;seatingCapacity:number};
 export function OrderEntryPage({mode}:{mode:'pos'|'waiter'}){
- const qc=useQueryClient();const branchId=sessionStorage.getItem('restaurant_branch_id')??'';
+ const qc=useQueryClient();const branchId=useCurrentBranchId();
  const [channel,setChannel]=useState<'DineIn'|'Takeaway'|'Delivery'>(mode==='waiter'?'DineIn':'Takeaway');
  const [qr,setQr]=useState('');const [table,setTable]=useState<TableLookup|null>(null);const [tableError,setTableError]=useState('');
  const [customerName,setCustomerName]=useState('');const [customerPhone,setCustomerPhone]=useState('');
