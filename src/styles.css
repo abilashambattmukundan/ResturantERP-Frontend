@@ -22,3 +22,27 @@
   .receipt-print-only th, .receipt-print-only td { padding: 6px 4px; border-bottom: 1px solid #bbb; text-align: left; }
   .receipt-print-only th:nth-child(n+2), .receipt-print-only td:nth-child(n+2) { text-align: right; }
 }
+
+
+/* Token Display device administration */
+.token-device-entry { display:flex; justify-content:center; padding:12px 20px 24px; }
+.token-device-entry button, .token-device-panel button { border:1px solid #64748b; border-radius:8px; padding:8px 12px; font:inherit; cursor:pointer; }
+.token-device-panel { max-width:960px; margin:0 auto 32px; padding:20px; border:1px solid #475569; border-radius:14px; background:#0f172a; color:#f8fafc; }
+.token-device-heading, .token-device-heading > div, .token-device-create > div, .token-device-list li, .token-device-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.token-device-heading h2 { margin:4px 0; }
+.token-device-heading p, .token-device-list span, .token-device-panel small { color:#cbd5e1; }
+.token-device-create { margin:20px 0; }
+.token-device-create label { display:block; margin-bottom:8px; }
+.token-device-create input { flex:1; min-width:0; border:1px solid #64748b; border-radius:8px; padding:9px 12px; color:#0f172a; background:#fff; }
+.token-device-list { list-style:none; padding:0; margin:12px 0; }
+.token-device-list li { padding:12px 0; border-top:1px solid #334155; }
+.token-device-list li > div:first-child { display:grid; gap:4px; }
+.token-device-secret { display:grid; gap:10px; padding:14px; border:1px solid #a3e635; border-radius:10px; background:#1e293b; overflow-wrap:anywhere; }
+.token-device-secret code { font-size:13px; }
+.token-device-message { color:#bef264; }
+.token-device-error { color:#fca5a5; }
+.token-device-panel button:disabled { opacity:.5; cursor:not-allowed; }
+@media (max-width:640px) {
+  .token-device-heading, .token-device-create > div, .token-device-list li { align-items:stretch; flex-direction:column; }
+  .token-device-actions { justify-content:flex-start; flex-wrap:wrap; }
+}
