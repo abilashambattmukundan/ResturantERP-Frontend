@@ -1,1 +1,15 @@
-import {api} from './api'; export type Identity={objectId:string;tenantId:string;displayName:string;organizationId:string;roles:string[];permissions:string[];branches:Array<{id:string;name:string}>}; export async function getIdentity(){const {data}=await api.get<Identity>('/identity/me');return data;} export async function getApplications(){const {data}=await api.get('/me/applications');return data;}
+import { api } from './api';
+export type IdentityMe = {
+  tenantId: string; objectId: string; organizationId: string; role: string;
+  isOrganizationAdmin: boolean; branchIds: string[]; permissions: string[];
+};
+export type BranchChoice = { id: string; name: string; code?: string; isActive?: boolean };
+export async function getIdentityMe(): Promise<IdentityMe> {
+  const { data } = await api.get<IdentityMe>('/identity/me'); return data;
+}
+export async function getApplicationAccess(): Promise<unknown> {
+  const { data } = await api.get('/me/applications'); return data;
+}
+export async function getBranches(): Promise<BranchChoice[]> {
+  const { data } = await api.get<BranchChoice[]>('/branches/'); return data;
+}
