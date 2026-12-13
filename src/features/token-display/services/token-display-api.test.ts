@@ -15,6 +15,12 @@ describe('token display API service', () => {
     expect(api.get).toHaveBeenCalledWith('/branches/branch-2/token-display/active-orders');
   });
 
+  it('lists devices without returning credentials', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: { devices: [{ id: 'device-1', name: 'Front', isActive: true }] } } as never);
+    await tokenDisplayService.listDevices('branch-2');
+    expect(api.get).toHaveBeenCalledWith('/branches/branch-2/token-display/devices');
+  });
+
   it('provisions a named display device', async () => {
     vi.mocked(api.post).mockResolvedValue({ data: { id: 'device-1', credential: 'one-time' } } as never);
     await tokenDisplayService.provisionDevice('branch-2', 'Front display');
