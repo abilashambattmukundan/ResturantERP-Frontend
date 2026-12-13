@@ -19,7 +19,8 @@
     "build:online-ordering": "tsc -b && cross-env VITE_APP_CODE=online-ordering vite build --outDir dist/online-ordering",
     "build:operations": "tsc -b && cross-env VITE_APP_CODE=operations vite build --outDir dist/operations",
     "build:hrms": "tsc -b && cross-env VITE_APP_CODE=hrms vite build --outDir dist/hrms",
-    "check:component-size": "node scripts/check-component-size.mjs"
+    "check:component-size": "node scripts/check-component-size.mjs",
+    "check:feature-boundaries": "node scripts/check-feature-boundaries.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.0",
