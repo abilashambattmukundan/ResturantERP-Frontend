@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { organizationService, applicationRoleService } from '../../../lib/services/restaurant';
+import { organizationService, applicationRoleService } from '../services/management-api';
 import { getBranches } from '../../../lib/identity';
 import { apiErrorMessage } from '../../../lib/api';
 
