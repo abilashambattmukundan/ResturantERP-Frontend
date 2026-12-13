@@ -1,12 +1,12 @@
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useQuery } from '@tanstack/react-query';
-import { applicationService } from '../services/token-display-api';
+import { tokenDisplayService } from '../services/token-display-api';
 import { apiErrorMessage } from '../../../lib/api';
 type TokenOrder={id:string;orderNumber:string;channel:string;status:string;tableCodeSnapshot?:string|null;createdAtUtc:string;updatedAtUtc:string};
 type TokenResponse={branchId:string;generatedAtUtc:string;orders:TokenOrder[]};
 export function TokenDisplayPage(){
  const branchId=useCurrentBranchId();
- const query=useQuery({queryKey:['token-display','active-orders',branchId],queryFn:()=>applicationService.tokenDisplayOrders(branchId) as Promise<TokenResponse>,enabled:Boolean(branchId),refetchInterval:4000});
+ const query=useQuery({queryKey:['token-display','active-orders',branchId],queryFn:()=>tokenDisplayService.tokenDisplayOrders(branchId) as Promise<TokenResponse>,enabled:Boolean(branchId),refetchInterval:4000});
  const orders=query.data?.orders??[];
  const preparing=orders.filter(x=>['placed','confirmed','inpreparation'].includes(x.status.toLowerCase()));
  const ready=orders.filter(x=>x.status.toLowerCase()==='ready');
