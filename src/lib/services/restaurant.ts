@@ -132,3 +132,25 @@ export const hrmsAdminService = {
   approvePayroll: async (branchId:string, runId:string) => (await api.post('/hrms/payroll-runs/'+runId+'/approve',{}, {params:{branchId}})).data,
   employeePayments: async (branchId:string, payrollRunId?:string) => (await api.get('/hrms/employee-payments',{params:{branchId,payrollRunId}})).data,
 };
+
+export const accountsPayableService = {
+  invoices: async (branchId:string) => (await api.get('/branches/'+branchId+'/accounts-payable/invoices')).data,
+  createInvoice: async (branchId:string,purchaseOrderId:string,body:unknown) => (await api.post('/branches/'+branchId+'/accounts-payable/purchase-orders/'+purchaseOrderId+'/invoices',body)).data,
+  approveInvoice: async (branchId:string,id:string) => (await api.post('/branches/'+branchId+'/accounts-payable/invoices/'+id+'/approve')).data,
+  voidInvoice: async (branchId:string,id:string,reason:string) => (await api.post('/branches/'+branchId+'/accounts-payable/invoices/'+id+'/void',{reason})).data,
+  createPayment: async (branchId:string,body:unknown) => (await api.post('/branches/'+branchId+'/accounts-payable/payments',body)).data,
+  reversePayment: async (branchId:string,id:string,reason:string) => (await api.post('/branches/'+branchId+'/accounts-payable/payments/'+id+'/reverse',{reason})).data,
+  supplierBalance: async (branchId:string,supplierId:string) => (await api.get('/branches/'+branchId+'/accounts-payable/suppliers/'+supplierId+'/balance')).data,
+};
+export const accountingService = {
+  accounts: async (branchId:string) => (await api.get('/branches/'+branchId+'/accounting/accounts')).data,
+  createAccount: async (branchId:string,body:unknown) => (await api.post('/branches/'+branchId+'/accounting/accounts',body)).data,
+  seedDefaultAccounts: async (branchId:string) => (await api.post('/branches/'+branchId+'/accounting/accounts/seed-defaults')).data,
+  periods: async (branchId:string) => (await api.get('/branches/'+branchId+'/accounting/financial-periods')).data,
+  createPeriod: async (branchId:string,body:unknown) => (await api.post('/branches/'+branchId+'/accounting/financial-periods',body)).data,
+  closePeriod: async (branchId:string,id:string) => (await api.post('/branches/'+branchId+'/accounting/financial-periods/'+id+'/close')).data,
+  journals: async (branchId:string,from?:string,to?:string) => (await api.get('/branches/'+branchId+'/accounting/journal-entries',{params:{from,to}})).data,
+  createJournal: async (branchId:string,body:unknown) => (await api.post('/branches/'+branchId+'/accounting/journal-entries',body)).data,
+  reverseJournal: async (branchId:string,id:string,body:unknown) => (await api.post('/branches/'+branchId+'/accounting/journal-entries/'+id+'/reverse',body)).data,
+  trialBalance: async (branchId:string,from:string,to:string,currencyCode:string) => (await api.get('/branches/'+branchId+'/accounting/reports/trial-balance',{params:{from,to,currencyCode}})).data,
+};
