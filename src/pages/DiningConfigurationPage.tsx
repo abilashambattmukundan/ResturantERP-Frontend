@@ -1,3 +1,4 @@
+import { useCurrentBranchId } from '../lib/use-branch';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
@@ -10,7 +11,7 @@ const priceSchema=z.object({productId:z.string().uuid(),variantId:z.string().uui
 type Area={id:string;code:string;name:string;isActive:boolean;floorOrSection?:string};
 type Table={id:string;diningAreaId:string;diningAreaName:string;tableCode:string;seatingCapacity:number;isActive:boolean;qrIdentifier?:string};
 export function DiningConfigurationPage(){
- const qc=useQueryClient();const branchId=sessionStorage.getItem('restaurant_branch_id')??'';
+ const qc=useQueryClient();const branchId=useCurrentBranchId();
  const [area,setArea]=useState({code:'',name:'',description:'',floorOrSection:'',displayOrder:'0'});
  const [table,setTable]=useState({diningAreaId:'',tableCode:'',seatingCapacity:'2',displayOrder:'0',qrIdentifier:''});
  const [price,setPrice]=useState({areaId:'',productId:'',variantId:'',currencyCode:'INR',amount:'',effectiveToUtc:''});
