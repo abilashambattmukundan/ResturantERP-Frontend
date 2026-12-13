@@ -91,3 +91,27 @@ export const guestOrderingService = {
   startPayment: async (branchId: string, orderId: string, guestToken: string, body: unknown) =>
     (await publicApi.post(endpoints.onlineOrdering.payment(branchId, orderId), body, { headers: { 'X-Guest-Order-Token': guestToken } })).data,
 };
+
+export const hrmsAdminService = {
+  createEmployee: async (branchId:string, body:unknown) => (await api.post('/hrms/employees',body,{params:{branchId}})).data,
+  updateEmployee: async (branchId:string, employeeId:string, body:unknown) => (await api.put('/hrms/employees/'+employeeId,body,{params:{branchId}})).data,
+  setEmployeeStatus: async (branchId:string, employeeId:string, status:string, effectiveDate?:string) => (await api.patch('/hrms/employees/'+employeeId+'/status',{status,effectiveDate},{params:{branchId}})).data,
+  branchAttendance: async (branchId:string, date:string) => (await api.get('/hrms/attendance',{params:{branchId,date}})).data,
+  punchIn: async (branchId:string) => (await api.post('/hrms/attendance/punch-in',{}, {params:{branchId}})).data,
+  punchOut: async (branchId:string) => (await api.post('/hrms/attendance/punch-out',{}, {params:{branchId}})).data,
+  manualAttendance: async (branchId:string, body:unknown) => (await api.post('/hrms/attendance/manual',body,{params:{branchId}})).data,
+  shifts: async (branchId:string) => (await api.get('/hrms/shifts',{params:{branchId}})).data,
+  createShift: async (branchId:string, body:unknown) => (await api.post('/hrms/shifts',body,{params:{branchId}})).data,
+  shiftAssignments: async (branchId:string, from:string, to:string) => (await api.get('/hrms/shift-assignments',{params:{branchId,from,to}})).data,
+  assignShift: async (branchId:string, body:unknown) => (await api.post('/hrms/shift-assignments',body,{params:{branchId}})).data,
+  leaveTypes: async (branchId:string) => (await api.get('/hrms/leave-types',{params:{branchId}})).data,
+  leaveRequests: async (branchId:string) => (await api.get('/hrms/leave-requests',{params:{branchId}})).data,
+  createLeaveRequest: async (branchId:string, body:unknown) => (await api.post('/hrms/leave-requests',body,{params:{branchId}})).data,
+  approveLeave: async (branchId:string, id:string, note?:string) => (await api.post('/hrms/leave-requests/'+id+'/approve',{note},{params:{branchId}})).data,
+  rejectLeave: async (branchId:string, id:string, note?:string) => (await api.post('/hrms/leave-requests/'+id+'/reject',{note},{params:{branchId}})).data,
+  payrollRuns: async (branchId:string) => (await api.get('/hrms/payroll-runs',{params:{branchId}})).data,
+  createPayrollRun: async (branchId:string, year:number, month:number) => (await api.post('/hrms/payroll-runs',{year,month},{params:{branchId}})).data,
+  calculatePayroll: async (branchId:string, runId:string) => (await api.post('/hrms/payroll-runs/'+runId+'/calculate',{}, {params:{branchId}})).data,
+  approvePayroll: async (branchId:string, runId:string) => (await api.post('/hrms/payroll-runs/'+runId+'/approve',{}, {params:{branchId}})).data,
+  employeePayments: async (branchId:string, payrollRunId?:string) => (await api.get('/hrms/employee-payments',{params:{branchId,payrollRunId}})).data,
+};
