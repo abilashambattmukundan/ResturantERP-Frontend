@@ -1,6 +1,6 @@
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useQuery } from '@tanstack/react-query';
-import { applicationService } from '../../../lib/services/restaurant';
+import { applicationService } from '../services/token-display-api';
 import { apiErrorMessage } from '../../../lib/api';
 type TokenOrder={id:string;orderNumber:string;channel:string;status:string;tableCodeSnapshot?:string|null;createdAtUtc:string;updatedAtUtc:string};
 type TokenResponse={branchId:string;generatedAtUtc:string;orders:TokenOrder[]};
