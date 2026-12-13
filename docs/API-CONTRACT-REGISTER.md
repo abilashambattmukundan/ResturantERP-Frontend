@@ -16,7 +16,7 @@ This register distinguishes contracts mapped on backend `main` from contracts in
 
 ## Backend PR #42 — target contract, not yet released on main
 
-The frontend branch integrates with these contracts from backend commit `b1d72763f2f9211516918dfc46adb176f4434338`:
+The frontend branch integrates with these contracts from backend commit `0a1096164d1a6eca9afbd4e805d8a3eb9d431448`:
 
 - `GET /api/v1/me/applications` — `CurrentApplicationAccessResponse[]`; each record includes `applicationCode`, `subscriptionStatus`, `isSubscriptionEffective`, `features` and branch access summary.
 - `GET /api/v1/applications/{applicationCode}/branches` — object containing `application`, `organizationId` and `branches[]`; each branch has `id`, `name`, `code`, `timeZoneId`, `role`, `isEnabled`, `features`.
