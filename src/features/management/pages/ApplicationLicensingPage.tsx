@@ -230,7 +230,7 @@ export function ApplicationLicensingPage() {
                 </div>
                 <div className="action-row">
                   <button className="primary-action" disabled={!selectedEntitlementApp || !selectedEntitlementBranch || !selectedAdminSubscription?.isEffectiveNow || configureBranch.isPending} onClick={()=>configureBranch.mutate()}>{configureBranch.isPending?'Saving branch access…':'Save branch entitlement'}</button>
-                  <button className="subtle-action" disabled={!selectedEntitlementApp || cancelSubscription.isPending || ['cancelled','expired'].includes(selectedAdminSubscription?.status.toLowerCase() ?? '')} onClick={()=>{if(window.confirm('Cancel this application subscription? Its branch access will be disabled by the backend.'))cancelSubscription.mutate();}}>{cancelSubscription.isPending?'Cancelling…':'Cancel application subscription'}</button>
+                  <button className="subtle-action" disabled={!selectedEntitlementApp || selectedEntitlementApp === 'management' || cancelSubscription.isPending || ['cancelled','expired'].includes(selectedAdminSubscription?.status.toLowerCase() ?? '')} onClick={()=>{if(window.confirm('Cancel this application subscription? Its branch access will be disabled by the backend.'))cancelSubscription.mutate();}}>{cancelSubscription.isPending?'Cancelling…':selectedEntitlementApp === 'management'?'Management is the admin control plane':'Cancel application subscription'}</button>
                 </div>
                 {configureBranch.isError && <p className="error-text">{apiErrorMessage(configureBranch.error)}</p>}
                 {cancelSubscription.isError && <p className="error-text">{apiErrorMessage(cancelSubscription.error)}</p>}
