@@ -80,7 +80,7 @@ export const hrmsService = {
   leaveRequests: async (branchId: string) => (await api.get('/hrms/my/leave-requests', { params: { branchId } })).data,
   payroll: async (branchId: string) => (await api.get('/hrms/payroll-runs', { params: { branchId } })).data,
 };
-export type GuestOrderInput = { idempotencyKey: string; guestAccessToken: string; channel: 'online'; lines: unknown[]; [key: string]: unknown };
+export type GuestOrderInput = { idempotencyKey: string; guestAccessToken: string; channel: 'Online' | 'online'; customerName?: string | null; customerPhone?: string | null; tableLabel?: string | null; items: Array<{productId:string;variantId?:string|null;quantity:number;modifierOptionIds?:string[]|null}>; diningTableId?: string | null };
 export function createGuestAccessToken(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   return btoa(Array.from(bytes, (value) => String.fromCharCode(value)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
