@@ -6,7 +6,6 @@ import { createUserSchema } from '../schemas/management-schemas';
 import { getBranches } from '../../../lib/identity';
 import { apiErrorMessage } from '../../../lib/api';
 
-const createUserSchema = z.object({ objectId: z.string().uuid('Enter a valid Microsoft Entra object ID.'), role: z.string().min(1), branchIds: z.array(z.string().uuid()) });
 const roles = ['OrganizationAdmin','BranchManager','Cashier','Waiter','KitchenStaff','InventoryManager','Accountant','HrManager','PayrollManager'];
 type UserRecord = { id: string; tenantId: string; objectId: string; role: string; isActive: boolean; branchIds: string[]; createdAtUtc: string };
 export function IdentityUsersPage() {
