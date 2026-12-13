@@ -127,7 +127,6 @@ export const hrmsAdminService = {
   shiftAssignments: async (branchId:string, from:string, to:string) => (await api.get('/hrms/shift-assignments',{params:{branchId,from,to}})).data,
   assignShift: async (branchId:string, body:unknown) => (await api.post('/hrms/shift-assignments',body,{params:{branchId}})).data,
   leaveTypes: async (branchId:string) => (await api.get('/hrms/leave-types',{params:{branchId}})).data,
-  leaveBalances: async (branchId:string,employeeId:string,year?:number) => (await api.get('/hrms/leave-balances/'+employeeId,{params:{branchId,year}})).data,
   leaveRequests: async (branchId:string) => (await api.get('/hrms/leave-requests',{params:{branchId}})).data,
   createLeaveRequest: async (branchId:string, body:unknown) => (await api.post('/hrms/leave-requests',body,{params:{branchId}})).data,
   approveLeave: async (branchId:string, id:string, note?:string) => (await api.post('/hrms/leave-requests/'+id+'/approve',{note},{params:{branchId}})).data,
