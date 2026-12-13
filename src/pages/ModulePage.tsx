@@ -17,6 +17,7 @@ import { AccountingPage } from './AccountingPage';
 import { ApplicationLicensingPage } from './ApplicationLicensingPage';
 import { BranchManagementPage } from './BranchManagementPage';
 import { HrmsLeavePage } from './HrmsLeavePage';
+import { HrmsShiftPage } from './HrmsShiftPage';
 
 export function ModulePage({ app }: { app: AppDefinition }) {
   const { moduleId } = useParams();
@@ -30,6 +31,7 @@ export function ModulePage({ app }: { app: AppDefinition }) {
   if (app.code === 'hrms' && moduleId === 'employees') return <HrmsEmployeesPage />;
   if (app.code === 'hrms' && moduleId === 'attendance') return <HrmsAttendancePage />;
   if (app.code === 'hrms' && moduleId === 'leave') return <HrmsLeavePage />;
+  if (app.code === 'hrms' && moduleId === 'shifts') return <HrmsShiftPage />;
   if (app.code === 'hrms' && moduleId === 'payroll') return <HrmsPayrollPage />;
   if (app.code === 'kitchen' && (moduleId === 'queue' || moduleId === 'completed')) return <KitchenBoardPage />;
   if (app.code === 'pos' && moduleId === 'register') return <OrderEntryPage mode='pos' />;
