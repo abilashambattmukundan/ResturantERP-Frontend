@@ -1,6 +1,7 @@
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useAccountingWorkspace } from '../hooks/use-accounting-workspace';
 import { accountingService } from '../services/operations-api';
 import { apiErrorMessage } from '../../../lib/api';
 type Account={id:string;code:string;name:string;type:string;normalBalance:string;isSystemAccount:boolean;isActive:boolean};
@@ -13,10 +14,7 @@ export function AccountingPage(){
  const [period,setPeriod]=useState({name:'',startsOn:today,endsOn:today});
  const [journal,setJournal]=useState({entryDate:today,currencyCode:'INR',description:'',debitAccountId:'',creditAccountId:'',amount:''});
  const [from,setFrom]=useState(new Date(new Date().getFullYear(),0,1).toISOString().slice(0,10));const [to,setTo]=useState(today);const [currency,setCurrency]=useState('INR');
- const accounts=useQuery({queryKey:['operations','ledger-accounts',branchId],queryFn:()=>accountingService.accounts(branchId),enabled:Boolean(branchId)});
- const periods=useQuery({queryKey:['operations','financial-periods',branchId],queryFn:()=>accountingService.periods(branchId),enabled:Boolean(branchId)});
- const journals=useQuery({queryKey:['operations','journals',branchId],queryFn:()=>accountingService.journals(branchId),enabled:Boolean(branchId)});
- const trial=useQuery({queryKey:['operations','trial-balance',branchId,from,to,currency],queryFn:()=>accountingService.trialBalance(branchId,from,to,currency) as Promise<Trial>,enabled:Boolean(branchId&&from&&to&&from<=to)});
+ const { accounts, periods, journals, trial } = useAccountingWorkspace(branchId, from, to, currency);
  const refresh=async()=>{await Promise.all([qc.invalidateQueries({queryKey:['operations','ledger-accounts',branchId]}),qc.invalidateQueries({queryKey:['operations','financial-periods',branchId]}),qc.invalidateQueries({queryKey:['operations','journals',branchId]})]);};
  const createAccount=useMutation({mutationFn:()=>accountingService.createAccount(branchId,{...account,description:account.description||null}),onSuccess:async()=>{setAccount({code:'',name:'',type:'Expense',description:''});setError('');await refresh();},onError:e=>setError(apiErrorMessage(e))});
  const createPeriod=useMutation({mutationFn:()=>accountingService.createPeriod(branchId,period),onSuccess:async()=>{setPeriod(v=>({...v,name:''}));setError('');await refresh();},onError:e=>setError(apiErrorMessage(e))});
