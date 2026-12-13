@@ -1,8 +1,8 @@
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { orderService, type OperationalMenu } from '../features/pos/services/pos-api';
-import { posMenuService } from '../features/pos/services/menu-service';
+import { orderService, type OperationalMenu } from '../services/pos-api';
+import { posMenuService } from '../services/menu-service';
 import { diningService } from '../../../lib/services/dining';
 import { apiErrorMessage } from '../../../lib/api';
 type CartLine={productId:string;productName:string;variantId:string|null;variantName:string|null;quantity:number;modifierOptionIds:string[];unitAmount:number;modifierTotal:number};
