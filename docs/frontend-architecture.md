@@ -41,7 +41,7 @@ src/
 4. Common UI must not contain restaurant-specific business rules.
 5. Each feature owns its API service, Zod schemas, domain types and tests.
 6. HRMS is an independent application boundary and must not depend on Management UI modules.
-7. Online ordering uses public endpoints and guest-order tokens; staff Entra authorization must not be required for customer checkout.
+7. Online ordering uses public endpoints and guest-order tokens; staff Entra authorization must not be required for customer checkout.\n8. Shared workflows (such as the POS/Waiter order composer) belong in `shared/`; app-specific page adapters and policy remain in their owning feature.\n9. Shared code must never import from a feature. Feature-to-feature imports are prohibited; use a shared contract/service or compose features at the application router.
 
 ## Component responsibilities
 - Pages compose feature components and coordinate route-level loading.
@@ -58,6 +58,6 @@ More components improve readability and make changes easier to isolate, but **do
 - TypeScript strict validation.
 - Unit and component tests for state transitions and error cases.
 - API contract tests for endpoint paths and DTOs.
-- 700-line component-file check.
+- 700-line component-file check.\n- Feature dependency boundary check (no cross-feature imports or legacy monolithic service imports).
 - Build each of the eight application targets independently.
 - Do not show fabricated business metrics or report a mutation as successful before the API confirms it.
