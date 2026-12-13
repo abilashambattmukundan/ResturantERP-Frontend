@@ -6,7 +6,7 @@ import { createUserSchema } from '../schemas/management-schemas';
 import { getApplicationAccess, getBranches } from '../../../lib/identity';
 import { apiErrorMessage } from '../../../lib/api';
 
-const roles = ['OrganizationAdmin','BranchManager','Cashier','Waiter','KitchenStaff','InventoryManager','Accountant','HrManager','PayrollManager'];
+const roles = ['OrganizationAdmin','BranchManager','Cashier','Waiter','KitchenStaff','InventoryManager','Accountant','HrManager','PayrollManager','Employee'];
 const applicationRoles: Record<string, string[]> = {
   management: ['BranchManager', 'Accountant', 'InventoryManager'],
   pos: ['BranchManager', 'Cashier'],
