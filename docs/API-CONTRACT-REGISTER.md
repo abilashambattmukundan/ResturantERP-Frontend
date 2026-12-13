@@ -1,21 +1,50 @@
 # API Contract Register
 
-Do not infer any endpoint, verb or payload from the UI.
+This register distinguishes contracts mapped on backend `main` from contracts introduced on backend PR #42. Do not infer endpoints, verbs or payloads from UI components.
 
-## Confirmed backend contracts
-- Staff identity: `GET /api/v1/identity/me`; application access: `GET /api/v1/me/applications`.
-- Catalog base: `/api/v1/catalog`; see backend `docs/catalog-and-fulfilment.md`.
-- Staff orders: `POST /api/v1/branches/{branchId}/orders`, `GET /api/v1/orders/{orderId}`, `POST /api/v1/orders/{orderId}/confirm`, `POST /api/v1/orders/{orderId}/cancel`, `POST /api/v1/orders/{orderId}/payments`.
+## Backend main — currently mapped
+
+- Staff identity: `GET /api/v1/identity/me`.
+- Organization and signed installation license: `GET /api/v1/organizations/current`, `GET /api/v1/organizations/current/license`.
+- Legacy branch administration: `GET /api/v1/branches/` and branch CRUD. This route requires Management entitlement; it is not a universal app branch-discovery endpoint.
+- Catalog: `/api/v1/catalog`; see backend `docs/catalog-and-fulfilment.md`.
+- Staff orders: `POST /api/v1/branches/{branchId}/orders/`, `GET /api/v1/orders/{orderId}`, confirm, cancel and staff payment routes.
 - Kitchen: `GET /api/v1/branches/{branchId}/kitchen/tickets`, `PATCH /api/v1/branches/{branchId}/kitchen/tickets/{ticketId}/status`.
-- Guest ordering: `POST /api/v1/public/branches/{branchId}/orders`, payment route `POST /api/v1/public/branches/{branchId}/orders/{orderId}/payments`; anonymous guest token contract applies.
-- Dining areas/tables: `/api/v1/branches/{branchId}/dining-areas`, `/api/v1/branches/{branchId}/dining-tables`; exact methods in backend endpoint mapping and `docs/dining-area-pricing-api.md`.
-- HRMS: `/api/v1/hrms`; separate licensed interface; exact routes in backend `docs/hrms-api.md`.
+- Guest order create/payment: `POST /api/v1/public/branches/{branchId}/orders` and `POST /api/v1/public/branches/{branchId}/orders/{orderId}/payments`.
+- Dining: `/api/v1/branches/{branchId}/dining-areas` and `dining-tables`; see backend `docs/dining-area-pricing-api.md`.
+- HRMS: `/api/v1/hrms`; see backend `docs/hrms-api.md`.
+
+## Backend PR #42 — target contract, not yet released on main
+
+The frontend branch integrates with these contracts from backend commit `b1d72763f2f9211516918dfc46adb176f4434338`:
+
+- `GET /api/v1/me/applications` — `CurrentApplicationAccessResponse[]`; each record includes `applicationCode`, `subscriptionStatus`, `isSubscriptionEffective`, `features` and branch access summary.
+- `GET /api/v1/applications/{applicationCode}/branches` — object containing `application`, `organizationId` and `branches[]`; each branch has `id`, `name`, `code`, `timeZoneId`, `role`, `isEnabled`, `features`.
+- `GET /api/v1/branches/{branchId}/operations/menu?channel=DineIn|Takeaway|Delivery` — staff menu; POS and Waiter client binding and application role determine access.
+- `GET /api/v1/public/branches/{branchId}/menu` — anonymous Online Ordering menu.
+- `GET /api/v1/public/branches/{branchId}/orders/{orderId}/status` — anonymous guest status, protected by `X-Guest-Order-Token`.
+- `GET /api/v1/branches/{branchId}/token-display/active-orders` — Token Display app binding, role and commercial feature protected.
+
+Do not release the frontend entitlement integration until backend PR #42 is merged, deployed and its production CI gates pass. Do not substitute the Management-scoped `/branches/` route when application branch access is needed.
 
 ## Authorization constraints
-Staff tokens are Microsoft Entra access tokens. Organization membership, roles and branch grants are database-resolved using tenant/object identity. Do not use client-provided organization IDs, email or token roles as authorization truth. Public guest ordering is outside staff auth. HRMS branch-specific requests include branchId except branch discovery.
 
-## Known backend API gaps from architecture documentation
-The backend architecture document identifies incomplete workflows for management analytics, POS cashier sessions/cash management/receipts/discounts, waiter table transfer/split bill, kitchen recipe view, separate token-display entitlement gates, and operations dashboard/shift APIs. Keep them blocked rather than simulating successful operations.
+Staff tokens are Microsoft Entra API access tokens. Production API access must validate issuer, tenant, audience, lifetime, signature and the approved calling client ID (`azp`). The backend resolves active membership and application-specific branch roles from PostgreSQL using the immutable tenant/object ID pair. Never trust client-supplied organization IDs, emails or token-provided RestaurantERP roles.
 
-## Feature integration checklist
-For every feature record endpoint, verb, path/query/body DTO, response DTO, validation/error codes, role, app entitlement/capability, organization and branch scope, pagination, idempotency and realtime event contract. Add contract tests plus loading/empty/error/forbidden/offline states before marking integrated.
+Guest Online Ordering is anonymous by design. Guest menu and status routes must enforce the Online Ordering subscription/feature; order status must additionally verify the possession token. Guests do not receive staff tokens and do not need to sign in.
+
+HRMS remains a separately licensed interface. HRMS branch discovery must use the HRMS-specific entitlement route, not Management branch administration.
+
+## Known release blockers
+
+- POS cashier sessions, cash float, paid-in/paid-out, cash variance, receipts/reprint and discount approvals.
+- Waiter table transfer, merge, split bill and assigned-table workload.
+- Kitchen station routing/configuration and recipe/instructions presentation.
+- Token Display customer-facing unauthenticated display provisioning and safe access mechanism; current active-orders API is staff app-bound.
+- Operations analytics, operational pulse API and shift operations beyond existing inventory/procurement/finance APIs.
+- Subscription billing renewals, refunds/credit notes, dunning and recurring mandate/autodebit; backend PR #42 describes a one-time checkout/manual renewal scope.
+- End-to-end deployment verification for eight distinct Entra clients, per-app redirect URIs, CORS, production secrets and dedicated-installation subscription synchronization.
+
+## Feature integration acceptance
+
+For each feature record: endpoint, verb, route/query/body DTO, response DTO, validation/error codes, app client binding, app entitlement/feature, role, organization/branch scope, pagination, idempotency, realtime event contract, loading/empty/error/forbidden/offline UI states and PostgreSQL authorization tests. A frontend build or mocked unit test is not proof of backend availability.
