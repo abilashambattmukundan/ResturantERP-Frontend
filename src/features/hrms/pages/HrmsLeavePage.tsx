@@ -1,7 +1,7 @@
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { hrmsService, hrmsAdminService } from '../../../lib/services/restaurant';
+import { hrmsService, hrmsAdminService } from '../services/hrms-api';
 import { apiErrorMessage } from '../../../lib/api';
 type Employee={id:string;employeeCode:string;firstName:string;lastName:string};
 type LeaveType={id:string;code:string;name:string;annualAllowance:number;isPaid:boolean};
