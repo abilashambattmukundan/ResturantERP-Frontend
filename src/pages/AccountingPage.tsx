@@ -1,3 +1,4 @@
+import { useCurrentBranchId } from '../lib/use-branch';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { accountingService } from '../lib/services/restaurant';
@@ -7,7 +8,7 @@ type Period={id:string;name:string;startsOn:string;endsOn:string;status:string};
 type Journal={id:string;entryNumber:string;entryDate:string;currencyCode:string;description:string;status:string;totalDebits:number;totalCredits:number};
 type Trial={totalDebits:number;totalCredits:number;accounts:Array<{accountCode:string;accountName:string;debitBalance:number;creditBalance:number}>};
 export function AccountingPage(){
- const qc=useQueryClient();const branchId=sessionStorage.getItem('restaurant_branch_id')??'';const today=new Date().toISOString().slice(0,10);const [error,setError]=useState('');
+ const qc=useQueryClient();const branchId=useCurrentBranchId();const today=new Date().toISOString().slice(0,10);const [error,setError]=useState('');
  const [account,setAccount]=useState({code:'',name:'',type:'Expense',description:''});
  const [period,setPeriod]=useState({name:'',startsOn:today,endsOn:today});
  const [journal,setJournal]=useState({entryDate:today,currencyCode:'INR',description:'',debitAccountId:'',creditAccountId:'',amount:''});
