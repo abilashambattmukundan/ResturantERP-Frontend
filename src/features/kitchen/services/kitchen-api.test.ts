@@ -79,3 +79,33 @@ describe('kitchen API service', () => {
     expect(api.delete).toHaveBeenCalledWith('/branches/branch-1/kitchen/products/product-1/station');
   });
 });
+
+  it('supports ingredient editing, recipe approval, yield variance and dispatch overrides', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: [] } as never);
+    vi.mocked(api.put).mockResolvedValue({ data: { id: 'version-1' } } as never);
+    vi.mocked(api.patch).mockResolvedValue({ data: { ticketId: 'ticket-1' } } as never);
+    vi.mocked(api.post).mockResolvedValue({ data: { versionId: 'version-1' } } as never);
+    await kitchenService.ingredients('branch-1');
+    await kitchenService.updateRecipeDraft('branch-1', 'recipe-1', 'version-1', {
+      yieldQuantity: 2, yieldUnitId: 'unit-1', notes: 'Updated',
+      ingredients: [{ productId: 'ingredient-1', unitId: 'unit-1', quantity: 3, wastePercentage: 2 }],
+    });
+    await kitchenService.submitRecipeVersion('branch-1', 'recipe-1', 'version-1');
+    await kitchenService.approveRecipeVersion('branch-1', 'recipe-1', 'version-1', {
+      effectiveFromUtc: '2026-12-15T00:00:00Z', effectiveToUtc: null, comment: 'Approved',
+    });
+    await kitchenService.recordYieldVariance('branch-1', 'recipe-1', 'version-1', {
+      actualYieldQuantity: 1.8, reason: 'Evaporation loss',
+    });
+    await kitchenService.updateDispatch('branch-1', 'ticket-1', {
+      setStation: true, stationId: 'station-1', setPriorityOverride: true, priorityOverride: 9,
+    });
+    expect(api.get).toHaveBeenCalledWith('/branches/branch-1/kitchen/ingredients');
+    expect(api.put).toHaveBeenCalledWith('/branches/branch-1/kitchen/recipes/recipe-1/versions/version-1', expect.objectContaining({ yieldQuantity: 2 }));
+    expect(api.post).toHaveBeenCalledWith('/branches/branch-1/kitchen/recipes/recipe-1/versions/version-1/submit');
+    expect(api.post).toHaveBeenCalledWith('/branches/branch-1/kitchen/recipes/recipe-1/versions/version-1/approve', expect.objectContaining({ effectiveFromUtc: '2026-12-15T00:00:00Z' }));
+    expect(api.post).toHaveBeenCalledWith('/branches/branch-1/kitchen/recipes/recipe-1/versions/version-1/yield-variance', { actualYieldQuantity: 1.8, reason: 'Evaporation loss' });
+    expect(api.patch).toHaveBeenCalledWith('/branches/branch-1/kitchen/tickets/ticket-1/dispatch', {
+      setStation: true, stationId: 'station-1', setPriorityOverride: true, priorityOverride: 9,
+    });
+  });
