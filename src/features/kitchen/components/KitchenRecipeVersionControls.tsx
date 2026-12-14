@@ -30,6 +30,7 @@ export function KitchenRecipeVersionControls({ branchId, productId, version }: {
   const governance = useQuery({ queryKey: ['kitchen', 'recipe-governance', branchId, productId, version.id], queryFn: () => kitchenService.recipeGovernance(branchId, productId, version.id) });
   const submitted = governance.data?.approvalStatus !== 'notSubmitted' && governance.data?.approvalStatus !== undefined;
   const approved = governance.data?.approvalStatus === 'approved';
+  const effectiveRangeValid = !effectiveTo || new Date(effectiveTo).getTime() > new Date(effectiveFrom).getTime();
   const draftLocked = governance.isLoading || governance.isError || submitted;
   const now = Date.now();
   const effectiveNow = approved && Boolean(governance.data?.effectiveFromUtc) &&
@@ -103,7 +104,7 @@ export function KitchenRecipeVersionControls({ branchId, productId, version }: {
       <label>Effective until (optional)<input type="datetime-local" min={effectiveFrom} value={effectiveTo} onChange={event => setEffectiveTo(event.target.value)}/></label>}
       {approved && !effectiveNow && <p className="muted-copy">This approval is not currently inside its effective window.</p>}
       <div className="action-row">
-        <button className="table-action" disabled={!submitted || !effectiveFrom || approve.isPending || approved} onClick={() => approve.mutate()}>{approve.isPending ? 'Approving…' : approved ? 'Approved' : 'Manager approve'}</button>
+        <button className="table-action" disabled={!submitted || !effectiveFrom || !effectiveRangeValid || approve.isPending || approved} onClick={() => approve.mutate()}>{approve.isPending ? 'Approving…' : approved ? 'Approved' : 'Manager approve'}</button>
         <button className="primary-action" disabled={activate.isPending || !effectiveNow} onClick={() => activate.mutate()}>{activate.isPending ? 'Activating…' : 'Activate version'}</button>
       </div>
       {message && <p role="status" className="muted-copy">{message}</p>}
