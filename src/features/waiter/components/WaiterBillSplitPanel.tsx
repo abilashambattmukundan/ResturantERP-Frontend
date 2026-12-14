@@ -116,6 +116,17 @@ export function WaiterBillSplitPanel({
     onError: error => setMessage(apiErrorMessage(error)),
   });
 
+  const reopen = useMutation({
+    mutationFn: () => billSplitApi.reopen(branchId, orderId),
+    onSuccess: value => {
+      setSplit(value);
+      setLastReceipt(null);
+      setQuantities({});
+      setMessage('Guest allocations reopened. Reassign every item and finalize again before collecting payment.');
+    },
+    onError: error => setMessage(apiErrorMessage(error)),
+  });
+
   const refresh = async () => {
     try {
       setSplit(await billSplitApi.get(branchId, orderId));
@@ -506,6 +517,16 @@ export function WaiterBillSplitPanel({
             <span>Allocated total</span>
             <b>{currencyCode} {split.total.toFixed(2)}</b>
           </div>
+          {split.status === 'finalized' && split.participants.every(guest => guest.paid === 0) && (
+            <button
+              className="subtle-action"
+              type="button"
+              disabled={reopen.isPending}
+              onClick={() => reopen.mutate()}
+            >
+              {reopen.isPending ? 'Reopening…' : 'Reopen guest allocations'}
+            </button>
+          )}
           <button
             className="subtle-action"
             type="button"
