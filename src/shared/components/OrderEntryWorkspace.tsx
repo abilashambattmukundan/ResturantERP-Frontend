@@ -8,10 +8,11 @@ import { diningService } from '../services/dining-service';
 import { apiErrorMessage } from '../../lib/api';
 import { openRazorpayCheckout } from '../../lib/razorpay';
 type CartLine={productId:string;productName:string;variantId:string|null;variantName:string|null;quantity:number;modifierOptionIds:string[];unitAmount:number;modifierTotal:number};
-type OrderResult={id:string;orderNumber:string;status:string;grandTotal:number;subtotal?:number;taxTotal?:number;currencyCode:string;createdAtUtc?:string;customerName?:string|null;customerPhone?:string|null;items?:{id:string;productName:string;quantity:number;unitPrice:number;lineTotal:number}[];payments?:PaymentResponse[]};
+export type OrderEntryResult={id:string;orderNumber:string;status:string;grandTotal:number;subtotal?:number;taxTotal?:number;currencyCode:string;createdAtUtc?:string;customerName?:string|null;customerPhone?:string|null;items?:{id:string;productName:string;quantity:number;unitPrice:number;lineTotal:number}[];payments?:PaymentResponse[]};
+type OrderResult = OrderEntryResult;
 type PaymentResponse={id:string;method:string;amount:number;currencyCode:string;status:string;gatewayOrderId?:string|null;gatewayKeyId?:string|null};
 type TableLookup={tableId:string;tableCode:string;diningAreaName:string;seatingCapacity:number};
-export function OrderEntryWorkspace({mode, resolveTableQr = diningService.resolveQr}:{mode:'pos'|'waiter';resolveTableQr?:(branchId:string,qrIdentifier:string)=>Promise<unknown>}){
+export function OrderEntryWorkspace({mode, resolveTableQr = diningService.resolveQr, onOrderCreated}:{mode:'pos'|'waiter';resolveTableQr?:(branchId:string,qrIdentifier:string)=>Promise<unknown>;onOrderCreated?:(order:OrderEntryResult)=>void}){
  const qc=useQueryClient();const branchId=useCurrentBranchId();
  const [channel,setChannel]=useState<'DineIn'|'Takeaway'|'Delivery'>(mode==='waiter'?'DineIn':'Takeaway');
  const [qr,setQr]=useState('');const [table,setTable]=useState<TableLookup|null>(null);const [tableError,setTableError]=useState('');
@@ -38,7 +39,7 @@ export function OrderEntryWorkspace({mode, resolveTableQr = diningService.resolv
    idempotencyKey:orderIdempotencyKey,channel,customerName:customerName||null,customerPhone:customerPhone||null,
    tableLabel:table?.tableCode??null,diningTableId:table?.tableId??null,
    items:cart.map(line=>({productId:line.productId,variantId:line.variantId,quantity:line.quantity,modifierOptionIds:line.modifierOptionIds})),
- }),onSuccess:(value)=>{setOrder(value as OrderResult);setCart([]);setOrderIdempotencyKey(crypto.randomUUID());setMessage('Order created. Confirm it to enqueue kitchen tickets.');},onError:e=>setMessage(apiErrorMessage(e))});
+ }),onSuccess:(value)=>{setOrder(value as OrderResult);onOrderCreated?.(value as OrderEntryResult);setCart([]);setOrderIdempotencyKey(crypto.randomUUID());setMessage('Order created. Confirm it to enqueue kitchen tickets.');},onError:e=>setMessage(apiErrorMessage(e))});
  const confirm=useMutation({mutationFn:()=>orderService.confirm(order!.id),onSuccess:async(value)=>{setOrder(value as OrderResult);setMessage('Order confirmed and sent to kitchen.');await qc.invalidateQueries({queryKey:['kitchen','tickets',branchId]});},onError:e=>setMessage(apiErrorMessage(e))});
  const refreshOrder=useMutation({mutationFn:()=>orderService.get(order!.id),onSuccess:value=>setOrder(value as unknown as OrderResult),onError:e=>setMessage(apiErrorMessage(e))});
  const receiptPrint=useMutation({mutationFn:()=>orderService.printReceipt(order!.id),onSuccess:()=>{setMessage('Receipt print recorded. Reprints are audit logged.');window.print();},onError:e=>setMessage(apiErrorMessage(e))});
