@@ -20,6 +20,10 @@ export const endpoints = {
   cashierSession: (branchId: string) => '/branches/' + branchId + '/pos/cashier-session',
   posPayment: (branchId: string, orderId: string) =>
     '/branches/' + branchId + '/pos/cashier-session/orders/' + orderId + '/payments',
+  posRefunds: (branchId: string, paymentId: string) =>
+    '/branches/' + branchId + '/pos/cashier-session/payments/' + paymentId + '/refund-requests',
+  posRefundDecision: (branchId: string, paymentId: string, refundRequestId: string, decision: 'approve' | 'reject') =>
+    '/branches/' + branchId + '/pos/cashier-session/payments/' + paymentId + '/refund-requests/' + refundRequestId + '/' + decision,
   kitchen: {
     stations: (branchId: string) => '/branches/' + branchId + '/kitchen/stations',
     productRoutes: (branchId: string) => '/branches/' + branchId + '/kitchen/product-routes',
