@@ -24,6 +24,14 @@ describe('waiter bill split API', () => {
     );
   });
 
+  it('reopens an unpaid finalized split for safe reallocation', async () => {
+    vi.mocked(api.post).mockResolvedValue({ data: { status: 'draft' } } as never);
+    await billSplitApi.reopen('branch-1', 'order-1');
+    expect(api.post).toHaveBeenCalledWith(
+      '/branches/branch-1/orders/order-1/bill-split/reopen',
+    );
+  });
+
   it('records a separate audited receipt for one guest', async () => {
     vi.mocked(api.post).mockResolvedValue({
       data: { participantId: 'guest-1', printNumber: 1, guestName: 'Guest one' },
