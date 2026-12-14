@@ -19,6 +19,8 @@ export const billSplitApi = {
     (await api.put<BillSplit>(base(branchId, orderId) + '/allocations', { allocations })).data,
   finalize: async (branchId: string, orderId: string) =>
     (await api.post<BillSplit>(base(branchId, orderId) + '/finalize')).data,
+  reopen: async (branchId: string, orderId: string) =>
+    (await api.post<BillSplit>(base(branchId, orderId) + '/reopen')).data,
   payParticipant: async (
     branchId: string,
     orderId: string,
