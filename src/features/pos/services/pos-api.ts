@@ -5,11 +5,11 @@ import type { PaymentRequest, PaymentResponse } from '../../../shared/components
 
 export type PosRefundRequest = {
   refundRequestId: string; paymentId: string; orderId: string; branchId: string;
-  amount: number; currencyCode: string; reason: string; idempotencyKey: string; status: 'pending' | 'approved' | 'rejected';
-  requestedBy: string; requestedAtUtc: string; decidedBy?: string | null; decidedAtUtc?: string | null; decisionReason?: string | null;
+  amount: number; currencyCode: string; reason: string; idempotencyKey: string; status: 'pending' | 'approved' | 'rejected' | 'settlement_pending' | 'processing' | 'settled' | 'settlement_failed';
+  requestedBy: string; requestedAtUtc: string; decidedBy?: string | null; decidedAtUtc?: string | null; decisionReason?: string | null;\n  settlementIdempotencyKey?: string | null; providerRefundId?: string | null;
 };
 export type PosRefundSubmission = { amount: number; reason: string; idempotencyKey: string };
-export type PosRefundDecision = { reason?: string | null };
+export type PosRefundDecision = { reason?: string | null };\nexport type PosRefundSettlement = { idempotencyKey: string };
 
 export const posOrderService = {
   ...orderEntryService,
@@ -23,6 +23,11 @@ export const posOrderService = {
     decision: 'approve' | 'reject', body: PosRefundDecision) =>
     (await api.post<PosRefundRequest>(
       endpoints.posRefundDecision(branchId, paymentId, refundRequestId, decision), body,
+    )).data,
+  settleRefund: async (branchId: string, paymentId: string, refundRequestId: string,
+    method: 'cash' | 'provider', body: PosRefundSettlement) =>
+    (await api.post<PosRefundRequest>(
+      endpoints.posRefundSettlement(branchId, paymentId, refundRequestId, method), body,
     )).data,
 };
 
