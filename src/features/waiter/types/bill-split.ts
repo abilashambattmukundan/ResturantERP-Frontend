@@ -1,4 +1,4 @@
-export type BillSplitStatus = 'Draft' | 'Finalized' | 'Settled';
+export type BillSplitStatus = 'draft' | 'finalized' | 'settled';
 
 export type BillSplitAllocation = {
   id: string;
