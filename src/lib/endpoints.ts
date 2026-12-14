@@ -40,6 +40,11 @@ export const endpoints = {
     trialBalance: (branchId: string) => '/branches/' + branchId + '/accounting/reports/trial-balance',
   },
   operationalMenu: (branchId: string) => '/branches/' + branchId + '/operations/menu',
+  operations: {
+    shifts: (branchId: string) => '/branches/' + branchId + '/operations/shifts',
+    shift: (branchId: string, shiftId: string) => '/branches/' + branchId + '/operations/shifts/' + shiftId,
+    pulse: (branchId: string) => '/branches/' + branchId + '/operations/pulse',
+  },
   tokenDisplay: (branchId: string) => '/branches/' + branchId + '/token-display/active-orders',
   onlineOrdering: {
     menu: (branchId: string) => '/public/branches/' + branchId + '/menu',
