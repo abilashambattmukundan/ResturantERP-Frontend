@@ -1,6 +1,27 @@
 import { publicApi } from '../../../lib/api';
 import { endpoints } from '../../../lib/endpoints';
 
+export type GuestPaymentStatus = {
+  method: 'cash' | 'card' | 'upi';
+  amount: number;
+  currencyCode: string;
+  status: 'pending' | 'captured' | 'failed' | 'refundPending' | 'refunded';
+  createdAtUtc: string;
+  capturedAtUtc: string | null;
+};
+
+export type GuestOrderStatus = {
+  id: string;
+  branchId: string;
+  orderNumber: string;
+  status: string;
+  currencyCode: string;
+  subtotal: number;
+  taxTotal: number;
+  grandTotal: number;
+  payments: GuestPaymentStatus[];
+};
+
 export type GuestOrderInput = { idempotencyKey: string; guestAccessToken: string; channel: 'Online' | 'online'; customerName?: string | null; customerPhone?: string | null; tableLabel?: string | null; items: Array<{productId:string;variantId?:string|null;quantity:number;modifierOptionIds?:string[]|null}>; diningTableId?: string | null };
 
 export function createGuestAccessToken(): string {
@@ -22,7 +43,7 @@ export type OperationalMenu = {
 
 export const guestOrderingService = {
   menu: async (branchId: string) => (await publicApi.get<OperationalMenu>(endpoints.onlineOrdering.menu(branchId))).data,
-  status: async (branchId: string, orderId: string, guestToken: string) => (await publicApi.get(endpoints.onlineOrdering.status(branchId, orderId), { headers: { 'X-Guest-Order-Token': guestToken } })).data,
+  status: async (branchId: string, orderId: string, guestToken: string) => (await publicApi.get<GuestOrderStatus>(endpoints.onlineOrdering.status(branchId, orderId), { headers: { 'X-Guest-Order-Token': guestToken } })).data,
   create: async (branchId: string, body: GuestOrderInput) =>
     (await publicApi.post(endpoints.onlineOrdering.create(branchId), body)).data,
   startPayment: async (branchId: string, orderId: string, guestToken: string, body: unknown) =>
