@@ -92,3 +92,24 @@
 @media (max-width: 640px) {
   .waiter-bill-split .bill-split-amounts { grid-template-columns: 1fr; }
 }
+
+@media print {
+  body * { visibility: hidden !important; }
+  .waiter-guest-receipt-print,
+  .waiter-guest-receipt-print * { visibility: visible !important; }
+  .waiter-guest-receipt-print {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #111827 !important;
+    print-color-adjust: exact;
+  }
+  .waiter-guest-receipt-print button { display: none !important; }
+  .waiter-guest-receipt-print table { width: 100%; border-collapse: collapse; }
+  .waiter-guest-receipt-print th,
+  .waiter-guest-receipt-print td { padding: 8px; border-bottom: 1px solid #d1d5db; color: #111827 !important; }
+}
