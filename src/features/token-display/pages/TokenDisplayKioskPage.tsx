@@ -6,8 +6,9 @@ export function TokenDisplayKioskPage() {
   const [branchInput, setBranchInput] = useState('');
   const [credentialInput, setCredentialInput] = useState('');
   const [connection, setConnection] = useState<{ branchId: string; credential: string } | null>(null);
+  const [connectionGeneration, setConnectionGeneration] = useState(0);
   const query = useQuery({
-    queryKey: ['token-display', 'public-kiosk', connection?.branchId, connection?.credential],
+    queryKey: ['token-display', 'public-kiosk', connection?.branchId, connectionGeneration],
     queryFn: () => tokenDisplayService.publicOrders(connection!.branchId, connection!.credential),
     enabled: Boolean(connection),
     refetchInterval: 4000,
@@ -21,6 +22,7 @@ export function TokenDisplayKioskPage() {
     const credential = credentialInput.trim();
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(branchId) || credential.length < 32) return;
     setConnection({ branchId, credential });
+    setConnectionGeneration(value => value + 1);
     setCredentialInput('');
   }
 
@@ -60,6 +62,6 @@ export function TokenDisplayKioskPage() {
       </section>
     </div>
     <footer className="token-footer">Thank you for choosing us · Please keep your token ready</footer>
-    <button className="token-kiosk-disconnect" type="button" onClick={() => { setConnection(null); query.remove(); }}>Disconnect display</button>
+    <button className="token-kiosk-disconnect" type="button" onClick={() => setConnection(null)}>Disconnect display</button>
   </main>;
 }
