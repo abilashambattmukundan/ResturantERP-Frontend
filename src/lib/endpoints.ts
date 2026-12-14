@@ -38,6 +38,9 @@ export const endpoints = {
     recipeCost: (branchId: string, productId: string) => '/branches/' + branchId + '/kitchen/recipes/' + productId + '/cost',
     recipeVersions: (branchId: string, productId: string) => '/branches/' + branchId + '/kitchen/recipes/' + productId + '/versions',
     activateRecipeVersion: (branchId: string, productId: string, versionId: string) => '/branches/' + branchId + '/kitchen/recipes/' + productId + '/versions/' + versionId + '/activate',
+    wasteCategories: (branchId: string) => '/branches/' + branchId + '/kitchen/waste/categories',
+    wasteBatches: (branchId: string) => '/branches/' + branchId + '/kitchen/waste/batches',
+    waste: (branchId: string) => '/branches/' + branchId + '/kitchen/waste',
     status: (branchId: string, ticketId: string) => '/branches/' + branchId + '/kitchen/tickets/' + ticketId + '/status',
   },
   inventory: {
