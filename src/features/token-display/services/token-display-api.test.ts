@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { api } from '../../../lib/api';
+import { api, publicApi } from '../../../lib/api';
 import { tokenDisplayService } from './token-display-api';
 
 vi.mock('../../../lib/api', () => ({
   api: { get: vi.fn(), post: vi.fn(), patch: vi.fn() },
+  publicApi: { get: vi.fn() },
 }));
 
 describe('token display API service', () => {
@@ -40,9 +41,9 @@ describe('token display API service', () => {
   });
 
   it('sends the device credential only in the public kiosk request header', async () => {
-    vi.mocked(api.get).mockResolvedValue({ data: { orders: [] } } as never);
+    vi.mocked(publicApi.get).mockResolvedValue({ data: { orders: [] } } as never);
     await tokenDisplayService.publicOrders('branch-2', 'secret-key');
-    expect(api.get).toHaveBeenCalledWith(
+    expect(publicApi.get).toHaveBeenCalledWith(
       '/public/branches/branch-2/token-display/orders',
       { headers: { 'X-Token-Display-Key': 'secret-key' } },
     );
