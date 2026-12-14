@@ -202,7 +202,8 @@ export function OnlineOrderingPage() {
       await ensureRazorpay();
       return { result, method };
     },
-    onSuccess: ({ result, method }) => {
+    onSuccess: async ({ result, method }) => {
+      await status.refetch();
       if (!window.Razorpay) {
         setMessage('Payment checkout is unavailable. Please try again.');
         return;
