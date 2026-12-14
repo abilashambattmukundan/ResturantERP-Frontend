@@ -9,8 +9,41 @@ export type KitchenTicket = {
 export type KitchenStation = { id: string; branchId: string; code: string; name: string; displayOrder: number; isActive: boolean };
 export type KitchenProductRoute = { productId: string; sku: string; productName: string; stationId?: string | null; stationCode?: string | null; stationName?: string | null };
 
+export type KitchenDispatchTicket = {
+  ticketId: string; orderId: string; orderLineId: string; orderNumber: string;
+  productName: string; quantity: number; queuedAtUtc: string;
+  estimatedPreparationMinutes?: number | null; queueAgeMinutes: number;
+  priorityScore: number; isOverdue: boolean;
+};
+export type KitchenStationDispatchQueue = {
+  stationId: string; stationCode: string; stationName: string; displayOrder: number;
+  queuedCount: number; preparingCount: number; readyCount: number;
+  queue: KitchenDispatchTicket[];
+};
+export type KitchenDispatchBoard = {
+  branchId: string; generatedAtUtc: string; stations: KitchenStationDispatchQueue[];
+  unassignedTickets: KitchenDispatchTicket[]; totalPreparing: number; totalReady: number;
+};
+export type KitchenRecipeSummary = {
+  productId: string; sku: string; name: string; preparationInstructions?: string | null;
+  estimatedPreparationMinutes?: number | null; ingredientCount: number;
+};
+export type KitchenRecipeCost = {
+  productId: string; sku: string; name: string;
+  ingredients: Array<{
+    productId: string; sku: string; name: string; recipeQuantity: number;
+    recipeUnit: string; requiredBaseQuantity: number; stockUnit: string;
+    costsByCurrency: Array<{ currencyCode: string; totalCost: number; unitCostPerBaseUnit: number }>;
+  }>;
+  totalsByCurrency: Array<{ currencyCode: string; totalCost: number }>;
+  isFullyCosted: boolean; calculatedAtUtc: string;
+};
+
 export const kitchenService = {
   tickets: async (branchId: string) => (await api.get<KitchenTicket[]>(endpoints.kitchen.tickets(branchId))).data,
+  dispatchBoard: async (branchId: string) => (await api.get<KitchenDispatchBoard>(endpoints.kitchen.dispatchBoard(branchId))).data,
+  recipes: async (branchId: string) => (await api.get<KitchenRecipeSummary[]>(endpoints.kitchen.recipes(branchId))).data,
+  recipeCost: async (branchId: string, productId: string) => (await api.get<KitchenRecipeCost>(endpoints.kitchen.recipeCost(branchId, productId))).data,
   setStatus: async (branchId: string, ticketId: string, status: string) => (await api.patch(endpoints.kitchen.status(branchId, ticketId), { status })).data,
   stations: async (branchId: string) => (await api.get<KitchenStation[]>(endpoints.kitchen.stations(branchId))).data,
   createStation: async (branchId: string, body: { code: string; name: string; displayOrder: number }) =>
