@@ -86,6 +86,7 @@ describe('kitchen API service', () => {
     vi.mocked(api.patch).mockResolvedValue({ data: { ticketId: 'ticket-1' } } as never);
     vi.mocked(api.post).mockResolvedValue({ data: { versionId: 'version-1' } } as never);
     await kitchenService.ingredients('branch-1');
+    await kitchenService.recipeGovernance('branch-1', 'recipe-1', 'version-1');
     await kitchenService.updateRecipeDraft('branch-1', 'recipe-1', 'version-1', {
       yieldQuantity: 2, yieldUnitId: 'unit-1', notes: 'Updated',
       ingredients: [{ productId: 'ingredient-1', unitId: 'unit-1', quantity: 3, wastePercentage: 2 }],
@@ -101,6 +102,7 @@ describe('kitchen API service', () => {
       setStation: true, stationId: 'station-1', setPriorityOverride: true, priorityOverride: 9,
     });
     expect(api.get).toHaveBeenCalledWith('/branches/branch-1/kitchen/ingredients');
+    expect(api.get).toHaveBeenCalledWith('/branches/branch-1/kitchen/recipes/recipe-1/versions/version-1/governance');
     expect(api.put).toHaveBeenCalledWith('/branches/branch-1/kitchen/recipes/recipe-1/versions/version-1', expect.objectContaining({ yieldQuantity: 2 }));
     expect(api.post).toHaveBeenCalledWith('/branches/branch-1/kitchen/recipes/recipe-1/versions/version-1/submit');
     expect(api.post).toHaveBeenCalledWith('/branches/branch-1/kitchen/recipes/recipe-1/versions/version-1/approve', expect.objectContaining({ effectiveFromUtc: '2026-12-15T00:00:00Z' }));
