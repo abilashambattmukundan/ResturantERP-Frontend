@@ -75,7 +75,7 @@ export function WaiterBillSplitPanel({
         const [participantId, orderLineId] = key.split(':');
         return [{ participantId, orderLineId, quantity }];
       })),
-    onSuccess: value => { setSplit(value); setMessage('Item quantities saved. Check the remaining quantities before finalizing.'); },
+    onSuccess: value => { setSplit(value); setQuantities({}); setMessage('Item quantities saved. Check the remaining quantities before finalizing.'); },
     onError: error => setMessage(apiErrorMessage(error)),
   });
 
@@ -191,12 +191,16 @@ export function WaiterBillSplitPanel({
           return <div className="bill-split-line" key={line.id}>
             <div><b>{line.productName}</b><small>{allocated} of {line.quantity} allocated · {remaining} remaining</small></div>
             <div className="bill-split-guest-quantities">
-              {split.participants.map(guest => <label key={guest.id}>{guest.displayName}
-                <input type="number" min="0" max={line.quantity} step="0.001"
-                  value={quantities[guest.id + ':' + line.id] ?? ''}
-                  onChange={event => setQuantity(guest.id, line.id, event.target.value)}
-                  placeholder="Qty"/>
-              </label>)}
+              {split.participants.map(guest => {
+                const alreadyAllocated = guest.allocations.some(x => x.orderLineId === line.id);
+                return <label key={guest.id}>{guest.displayName}
+                  <input type="number" min="0" max={line.quantity} step="0.001"
+                    disabled={alreadyAllocated}
+                    value={alreadyAllocated ? '' : quantities[guest.id + ':' + line.id] ?? ''}
+                    onChange={event => setQuantity(guest.id, line.id, event.target.value)}
+                    placeholder={alreadyAllocated ? 'Allocated' : 'Qty'}/>
+                </label>;
+              })}
             </div>
           </div>;
         })}
