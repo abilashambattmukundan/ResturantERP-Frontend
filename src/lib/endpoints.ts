@@ -33,6 +33,9 @@ export const endpoints = {
     productRoutes: (branchId: string) => '/branches/' + branchId + '/kitchen/product-routes',
     productStation: (branchId: string, productId: string) => '/branches/' + branchId + '/kitchen/products/' + productId + '/station',
     tickets: (branchId: string) => '/branches/' + branchId + '/kitchen/tickets',
+    dispatchBoard: (branchId: string) => '/branches/' + branchId + '/kitchen/dispatch-board',
+    recipes: (branchId: string) => '/branches/' + branchId + '/kitchen/recipes',
+    recipeCost: (branchId: string, productId: string) => '/branches/' + branchId + '/kitchen/recipes/' + productId + '/cost',
     status: (branchId: string, ticketId: string) => '/branches/' + branchId + '/kitchen/tickets/' + ticketId + '/status',
   },
   inventory: {
