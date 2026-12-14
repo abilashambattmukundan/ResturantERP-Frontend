@@ -106,6 +106,7 @@ describe('kitchen API service', () => {
     await kitchenService.recordYieldVariance('branch-1', 'recipe-1', 'version-1', {
       actualYieldQuantity: 1.8, reason: 'Evaporation loss',
     });
+    await kitchenService.yieldVariances('branch-1', 'recipe-1', 'version-1');
     await kitchenService.updateDispatch('branch-1', 'ticket-1', {
       setStation: true, stationId: 'station-1', setPriorityOverride: true, priorityOverride: 9,
     });
@@ -115,6 +116,7 @@ describe('kitchen API service', () => {
     expect(api.post).toHaveBeenCalledWith('/branches/branch-1/kitchen/recipes/recipe-1/versions/version-1/submit');
     expect(api.post).toHaveBeenCalledWith('/branches/branch-1/kitchen/recipes/recipe-1/versions/version-1/approve', expect.objectContaining({ effectiveFromUtc: '2026-12-15T00:00:00Z' }));
     expect(api.post).toHaveBeenCalledWith('/branches/branch-1/kitchen/recipes/recipe-1/versions/version-1/yield-variance', { actualYieldQuantity: 1.8, reason: 'Evaporation loss' });
+    expect(api.get).toHaveBeenCalledWith('/branches/branch-1/kitchen/recipes/recipe-1/versions/version-1/yield-variance');
     expect(api.patch).toHaveBeenCalledWith('/branches/branch-1/kitchen/tickets/ticket-1/dispatch', {
       setStation: true, stationId: 'station-1', setPriorityOverride: true, priorityOverride: 9,
     });
