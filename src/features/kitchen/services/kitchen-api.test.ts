@@ -27,6 +27,16 @@ describe('kitchen API service', () => {
     expect(api.get).toHaveBeenNthCalledWith(2, '/branches/branch-1/kitchen/product-routes');
   });
 
+  it('loads the branch dispatch board and recipe costing contracts', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: {} } as never);
+    await kitchenService.dispatchBoard('branch-1');
+    await kitchenService.recipes('branch-1');
+    await kitchenService.recipeCost('branch-1', 'recipe-1');
+    expect(api.get).toHaveBeenNthCalledWith(1, '/branches/branch-1/kitchen/dispatch-board');
+    expect(api.get).toHaveBeenNthCalledWith(2, '/branches/branch-1/kitchen/recipes');
+    expect(api.get).toHaveBeenNthCalledWith(3, '/branches/branch-1/kitchen/recipes/recipe-1/cost');
+  });
+
   it('creates a station and assigns a product to it', async () => {
     vi.mocked(api.post).mockResolvedValue({ data: { id: 'station-1' } } as never);
     vi.mocked(api.put).mockResolvedValue({ data: { productId: 'product-1', stationId: 'station-1' } } as never);
