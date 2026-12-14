@@ -202,7 +202,7 @@ export function OnlineOrderingPage() {
       await ensureRazorpay();
       return { result, method };
     },
-    onSuccess: ({ result }) => {
+    onSuccess: ({ result, method }) => {
       if (!window.Razorpay) {
         setMessage('Payment checkout is unavailable. Please try again.');
         return;
@@ -215,6 +215,18 @@ export function OnlineOrderingPage() {
         name: data?.branch.name ?? 'Restaurant',
         description: `Order ${order?.orderNumber}`,
         order_id: result.gatewayOrderId,
+        config: {
+          display: {
+            blocks: {
+              selected: {
+                name: method === 'Upi' ? 'Pay using UPI' : 'Pay using card',
+                instruments: [{ method: method === 'Upi' ? 'upi' : 'card' }],
+              },
+            },
+            sequence: ['block.selected'],
+            preferences: { show_default_blocks: false },
+          },
+        },
         handler: () => {
           setMessage('Payment submitted. Waiting for verified payment confirmation.');
           void status.refetch();
