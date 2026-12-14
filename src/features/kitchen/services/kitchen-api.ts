@@ -35,6 +35,7 @@ export type KitchenWasteBatchOption = {
 };
 export type KitchenIngredientOption = { productId: string; sku: string; name: string; unitId: string; unitCode: string };
 export type KitchenRecipeDraftIngredient = { productId: string; variantId?: string | null; unitId: string; quantity: number; wastePercentage: number };
+export type KitchenYieldVariance = { versionId: string; expectedYieldQuantity: number; actualYieldQuantity: number; varianceQuantity: number; variancePercentage: number; reason: string; recordedAtUtc: string };
 export type KitchenWasteRecord = {
   id: string; branchId: string; wasteNumber: string; category: string;
   reason: string; recordedAtUtc: string; items: Array<{ batchId: string; batchNumber: string; quantity: number }>;
@@ -81,6 +82,8 @@ export const kitchenService = {
     (await api.post(endpoints.kitchen.submitRecipeVersion(branchId, productId, versionId))).data,
   approveRecipeVersion: async (branchId: string, productId: string, versionId: string, body: { effectiveFromUtc: string; effectiveToUtc?: string | null; comment?: string | null }) =>
     (await api.post(endpoints.kitchen.approveRecipeVersion(branchId, productId, versionId), body)).data,
+  yieldVariances: async (branchId: string, productId: string, versionId: string) =>
+    (await api.get<KitchenYieldVariance[]>(endpoints.kitchen.yieldVariances(branchId, productId, versionId))).data,
   recordYieldVariance: async (branchId: string, productId: string, versionId: string, body: { actualYieldQuantity: number; reason: string }) =>
     (await api.post(endpoints.kitchen.yieldVariance(branchId, productId, versionId), body)).data,
   wasteCategories: async (branchId: string) => (await api.get<string[]>(endpoints.kitchen.wasteCategories(branchId))).data,
