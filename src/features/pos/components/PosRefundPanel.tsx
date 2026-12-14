@@ -48,6 +48,18 @@ function PaymentRefundCard({ branchId, payment }: { branchId: string; payment: P
     },
     onError: e => { setError(apiErrorMessage(e)); refresh(); },
   });
+  const reconcile = useMutation({
+    mutationFn: (refundRequestId: string) =>
+      posOrderService.reconcileRefund(branchId, payment.id, refundRequestId),
+    onSuccess: result => {
+      setError('');
+      if (result.status === 'settled' || result.status === 'settlement_failed') {
+        setSettlementKeys(current => { const next = { ...current }; delete next[result.refundRequestId]; return next; });
+      }
+      refresh();
+    },
+    onError: e => { setError(apiErrorMessage(e)); refresh(); },
+  });
 
   const settleRefund = (refundRequestId: string, method: 'cash' | 'provider', existingKey?: string | null) => {
     const idempotencyKey = existingKey || settlementKeys[refundRequestId] || crypto.randomUUID();
@@ -87,18 +99,27 @@ function PaymentRefundCard({ branchId, payment }: { branchId: string; payment: P
       x.status === 'approved' || x.status === 'settlement_pending' || x.status === 'processing'
     ).map(item => {
       const idempotencyKey = item.settlementIdempotencyKey || settlementKeys[item.refundRequestId];
-      const isRetry = item.status === 'settlement_pending' || item.status === 'processing';
+      const isRetry = item.status === 'settlement_pending';
+      const isReconcile = !isCash && item.status === 'processing' && Boolean(item.providerRefundId);
       return <div className="action-row" key={item.refundRequestId}>
-        <button className="primary-action" disabled={settle.isPending}
-          onClick={() => settleRefund(item.refundRequestId, isCash ? 'cash' : 'provider', idempotencyKey)}>
-          {settle.isPending ? 'Processing…' : isCash ? 'Pay cash refund' : isRetry ? 'Retry / check provider refund' : 'Initiate provider refund'}
+        <button className="primary-action" disabled={settle.isPending || reconcile.isPending}
+          onClick={() => {
+            if (isReconcile) {
+              reconcile.mutate(item.refundRequestId);
+              return;
+            }
+            settleRefund(item.refundRequestId, isCash ? 'cash' : 'provider', idempotencyKey);
+          }}>
+          {settle.isPending || reconcile.isPending ? 'Processing…' : isCash ? 'Pay cash refund'
+            : isReconcile ? 'Reconcile provider status'
+            : isRetry ? 'Retry provider request' : 'Initiate provider refund'}
         </button>
-        {isRetry && <small>Use the same settlement key to safely retry an uncertain provider response.</small>}
+        {(isRetry || isReconcile) && <small>Retries retain the original provider idempotency key. Reconciliation checks the provider refund reference.</small>}
       </div>;
     })}
     <small>{isCash
       ? 'Cash payout requires an open register session and sufficient drawer balance. Manager approval is required.'
-      : 'Card and UPI refunds are processed through the configured payment provider. A processing status is not confirmation that the refund has reached the customer.'}</small>
+      : 'Card and UPI refunds are processed through the configured payment provider. Processing is not confirmation that funds have reached the customer.'}</small>
     {error && <p className="error-text">{error}</p>}
   </article>;
 }
