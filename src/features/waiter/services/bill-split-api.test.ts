@@ -24,6 +24,16 @@ describe('waiter bill split API', () => {
     );
   });
 
+  it('records a separate audited receipt for one guest', async () => {
+    vi.mocked(api.post).mockResolvedValue({
+      data: { participantId: 'guest-1', printNumber: 1, guestName: 'Guest one' },
+    } as never);
+    await billSplitApi.printGuestReceipt('branch-1', 'order-1', 'guest-1');
+    expect(api.post).toHaveBeenCalledWith(
+      '/branches/branch-1/orders/order-1/bill-split/participants/guest-1/receipt/print',
+    );
+  });
+
   it('starts a participant payment with its own idempotency key', async () => {
     const body = { method: 'Cash' as const, idempotencyKey: 'payment-key-1', amount: 25 };
     vi.mocked(api.post).mockResolvedValue({ data: { id: 'payment-1' } } as never);
