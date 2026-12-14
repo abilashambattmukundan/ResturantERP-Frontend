@@ -75,6 +75,8 @@ export const kitchenService = {
     (await api.post<KitchenRecipeVersion>(endpoints.kitchen.activateRecipeVersion(branchId, productId, versionId))).data,
   updateRecipeDraft: async (branchId: string, productId: string, versionId: string, body: { yieldQuantity: number; yieldUnitId: string; notes?: string | null; ingredients: KitchenRecipeDraftIngredient[] }) =>
     (await api.put<KitchenRecipeVersion>(endpoints.kitchen.recipeVersion(branchId, productId, versionId), body)).data,
+  recipeGovernance: async (branchId: string, productId: string, versionId: string) =>
+    (await api.get<{ versionId: string; approvalStatus: 'notSubmitted' | 'pendingApproval' | 'approved'; effectiveFromUtc?: string | null; effectiveToUtc?: string | null; updatedAtUtc: string }>(endpoints.kitchen.recipeGovernance(branchId, productId, versionId))).data,
   submitRecipeVersion: async (branchId: string, productId: string, versionId: string) =>
     (await api.post(endpoints.kitchen.submitRecipeVersion(branchId, productId, versionId))).data,
   approveRecipeVersion: async (branchId: string, productId: string, versionId: string, body: { effectiveFromUtc: string; effectiveToUtc?: string | null; comment?: string | null }) =>
