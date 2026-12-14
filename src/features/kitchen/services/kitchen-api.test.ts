@@ -32,9 +32,11 @@ describe('kitchen API service', () => {
     await kitchenService.dispatchBoard('branch-1');
     await kitchenService.recipes('branch-1');
     await kitchenService.recipeCost('branch-1', 'recipe-1');
+    await kitchenService.recipeVersions('branch-1', 'recipe-1');
     expect(api.get).toHaveBeenNthCalledWith(1, '/branches/branch-1/kitchen/dispatch-board');
     expect(api.get).toHaveBeenNthCalledWith(2, '/branches/branch-1/kitchen/recipes');
     expect(api.get).toHaveBeenNthCalledWith(3, '/branches/branch-1/kitchen/recipes/recipe-1/cost');
+    expect(api.get).toHaveBeenNthCalledWith(4, '/branches/branch-1/kitchen/recipes/recipe-1/versions');
   });
 
   it('creates a station and assigns a product to it', async () => {
