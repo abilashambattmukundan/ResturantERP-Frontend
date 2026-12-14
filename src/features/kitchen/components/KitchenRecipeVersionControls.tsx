@@ -76,7 +76,7 @@ export function KitchenRecipeVersionControls({ branchId, productId, version }: {
         {lines.map((line, index) => {
           const selected = ingredients.data?.find(item => item.productId === line.productId);
           return <div className="form-grid" key={line.productId + '-' + index}>
-            <label>Ingredient<select value={line.productId} onChange={event => {
+            <label>Ingredient<select value={line.productId} disabled={draftLocked} onChange={event => {
               const option = ingredients.data?.find(item => item.productId === event.target.value);
               setLines(current => current.map((item, i) => i === index ? { ...item, productId: event.target.value, unitId: option?.unitId ?? item.unitId, variantId: null } : item));
             }}>{(ingredients.data ?? []).map(item => <option key={item.productId} value={item.productId}>{item.name} · {item.sku}</option>)}</select></label>
