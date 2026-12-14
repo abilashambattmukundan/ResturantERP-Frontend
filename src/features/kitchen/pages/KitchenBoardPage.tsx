@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { kitchenService, type KitchenStation, type KitchenTicket } from '../services/kitchen-api';
 import { KitchenProductionInsights } from '../components/KitchenProductionInsights';
+import { KitchenWastePanel } from '../components/KitchenWastePanel';
 import { useKitchenTickets } from '../hooks/use-kitchen-tickets';
 import { connectOrderHub } from '../../../lib/realtime/order-hub';
 import { apiErrorMessage } from '../../../lib/api';
@@ -32,6 +33,7 @@ export function KitchenBoardPage(){
  {error&&<p className="error-text">{error}</p>}
  <div className="kitchen-stats"><div><span>ACTIVE TICKETS</span><b>{active.length}</b></div><div><span>QUEUED</span><b>{active.filter(x=>x.status.toLowerCase()==='queued').length}</b></div><div><span>PREPARING</span><b>{active.filter(x=>x.status.toLowerCase()==='preparing').length}</b></div><div><span>READY</span><b>{active.filter(x=>x.status.toLowerCase()==='ready').length}</b></div></div>
  <KitchenProductionInsights branchId={branchId} />
+ <KitchenWastePanel branchId={branchId} />
  <section className="feature-panel"><div className="feature-panel-heading"><div><h2>Station routing</h2><p>Branch managers configure stations and route each active catalog product to its preparation station.</p></div></div>
  <div className="form-grid"><label>Station code<input value={stationCode} maxLength={32} onChange={e=>setStationCode(e.target.value)} placeholder="GRILL"/></label><label>Station name<input value={stationName} maxLength={120} onChange={e=>setStationName(e.target.value)} placeholder="Grill station"/></label><label>Display order<input type="number" min="0" value={stationOrder} onChange={e=>setStationOrder(e.target.value)}/></label><label>Concurrent ticket capacity<input type="number" min="1" max="100" value={stationCapacity} onChange={e=>setStationCapacity(e.target.value)}/></label></div>
  <button className="subtle-action" disabled={configBusy||!stationCode.trim()||!stationName.trim()||Number(stationOrder)<0||Number(stationCapacity)<1||Number(stationCapacity)>100} onClick={()=>createStation.mutate()}>{createStation.isPending?'Creating…':'Create kitchen station'}</button>
