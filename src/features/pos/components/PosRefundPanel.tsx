@@ -11,6 +11,7 @@ function PaymentRefundCard({ branchId, payment }: { branchId: string; payment: P
   const [amount, setAmount] = useState(String(payment.amount));
   const [reason, setReason] = useState('');
   const [decisionReason, setDecisionReason] = useState('');
+  const [settlementKeys, setSettlementKeys] = useState<Record<string, string>>({});
   const [error, setError] = useState('');
   const key = ['pos', 'refunds', branchId, payment.id];
   const refunds = useQuery({
@@ -32,8 +33,31 @@ function PaymentRefundCard({ branchId, payment }: { branchId: string; payment: P
     onSuccess: () => { setDecisionReason(''); setError(''); refresh(); },
     onError: e => setError(apiErrorMessage(e)),
   });
+  const settle = useMutation({
+    mutationFn: ({ id, method, idempotencyKey }: {
+      id: string; method: 'cash' | 'provider'; idempotencyKey: string;
+    }) => posOrderService.settleRefund(branchId, payment.id, id, method, { idempotencyKey }),
+    onSuccess: result => {
+      setError('');
+      if (result.status === 'settled' || result.status === 'settlement_failed') {
+        setSettlementKeys(current => { const next = { ...current }; delete next[result.refundRequestId]; return next; });
+      } else if (result.settlementIdempotencyKey) {
+        setSettlementKeys(current => ({ ...current, [result.refundRequestId]: result.settlementIdempotencyKey! }));
+      }
+      refresh();
+    },
+    onError: e => { setError(apiErrorMessage(e)); refresh(); },
+  });
+
+  const settleRefund = (refundRequestId: string, method: 'cash' | 'provider', existingKey?: string | null) => {
+    const idempotencyKey = existingKey || settlementKeys[refundRequestId] || crypto.randomUUID();
+    setSettlementKeys(current => ({ ...current, [refundRequestId]: idempotencyKey }));
+    setError('');
+    settle.mutate({ id: refundRequestId, method, idempotencyKey });
+  };
 
   if (payment.status.toLowerCase() !== 'captured') return null;
+  const isCash = payment.method.toLowerCase() === 'cash';
   return <article className="order-product pos-refund-card">
     <div className="feature-panel-heading">
       <div><b>{payment.method} payment</b><p>{payment.currencyCode} {payment.amount.toFixed(2)} · {payment.id.slice(0, 8)}</p></div>
@@ -47,10 +71,10 @@ function PaymentRefundCard({ branchId, payment }: { branchId: string; payment: P
       onClick={() => request.mutate()}>{request.isPending ? 'Submitting…' : 'Request refund approval'}</button>
     {refunds.isLoading ? <small>Loading refund history…</small> : refunds.isError ?
       <p className="error-text">{apiErrorMessage(refunds.error)}</p> :
-      <div className="table-wrap"><table><thead><tr><th>Amount</th><th>Status</th><th>Reason</th><th>Decision</th></tr></thead>
+      <div className="table-wrap"><table><thead><tr><th>Amount</th><th>Status</th><th>Reason</th><th>Decision / Provider</th></tr></thead>
         <tbody>{(refunds.data ?? []).map(item => <tr key={item.refundRequestId}>
-          <td>{item.currencyCode} {item.amount.toFixed(2)}</td><td>{item.status}</td><td>{item.reason}</td>
-          <td>{item.status === 'pending' ? <span>Awaiting manager</span> : item.decisionReason || '—'}</td>
+          <td>{item.currencyCode} {item.amount.toFixed(2)}</td><td>{item.status.replaceAll('_', ' ')}</td><td>{item.reason}</td>
+          <td>{item.providerRefundId || item.decisionReason || '—'}</td>
         </tr>)}</tbody></table></div>}
     {(refunds.data ?? []).some(x => x.status === 'pending') && <>
       <label>Manager decision note<input maxLength={500} value={decisionReason} onChange={e => setDecisionReason(e.target.value)} placeholder="Optional decision note" /></label>
@@ -59,7 +83,22 @@ function PaymentRefundCard({ branchId, payment }: { branchId: string; payment: P
         <button className="subtle-action" disabled={decide.isPending} onClick={() => decide.mutate({ id: item.refundRequestId, decision: 'reject' })}>Reject</button>
       </span>)}</div>
     </>}
-    <small>Approval is an authorization record only. It does not transfer money or complete the refund.</small>
+    {(refunds.data ?? []).filter(x =>
+      x.status === 'approved' || x.status === 'settlement_pending' || x.status === 'processing'
+    ).map(item => {
+      const idempotencyKey = item.settlementIdempotencyKey || settlementKeys[item.refundRequestId];
+      const isRetry = item.status === 'settlement_pending' || item.status === 'processing';
+      return <div className="action-row" key={item.refundRequestId}>
+        <button className="primary-action" disabled={settle.isPending}
+          onClick={() => settleRefund(item.refundRequestId, isCash ? 'cash' : 'provider', idempotencyKey)}>
+          {settle.isPending ? 'Processing…' : isCash ? 'Pay cash refund' : isRetry ? 'Retry / check provider refund' : 'Initiate provider refund'}
+        </button>
+        {isRetry && <small>Use the same settlement key to safely retry an uncertain provider response.</small>}
+      </div>;
+    })}
+    <small>{isCash
+      ? 'Cash payout requires an open register session and sufficient drawer balance. Manager approval is required.'
+      : 'Card and UPI refunds are processed through the configured payment provider. A processing status is not confirmation that the refund has reached the customer.'}</small>
     {error && <p className="error-text">{error}</p>}
   </article>;
 }
@@ -68,7 +107,7 @@ export function PosRefundPanel({ branchId, payments }: Props) {
   const captured = payments.filter(x => x.status.toLowerCase() === 'captured');
   if (!branchId || captured.length === 0) return null;
   return <section className="feature-panel">
-    <div className="feature-panel-heading"><div><h3>Refund approvals</h3><p>Request a refund against a captured payment and route it to a separate manager for review.</p></div></div>
+    <div className="feature-panel-heading"><div><h3>Refund approvals & settlement</h3><p>Request, approve and execute refunds against captured payments with an auditable settlement history.</p></div></div>
     <div className="order-product-grid">{captured.map(payment =>
       <PaymentRefundCard key={payment.id} branchId={branchId} payment={payment} />)}</div>
   </section>;
