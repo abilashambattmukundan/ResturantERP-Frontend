@@ -125,3 +125,12 @@ Cashier session access uses the POS `payments` entitlement. Backend also rejects
 - The panel displays backend authorization failures rather than assuming all Token Display users can administer devices.
 - Frontend validation passed for all eight application builds, TypeScript checks, feature-boundary guards, application-isolation guards and unit tests at commit `2691aa1a07ac1acaaaf7984ef76c674961e0ae25`.
 - This UI depends on backend draft PR #44 and cannot be released before the backend routes are deployed.
+
+
+### Unattended Token Display kiosk route
+
+- The Token Display application exposes `/kiosk` outside the staff-authenticated application shell.
+- A kiosk operator enters the branch UUID and the device credential issued by a BranchManager. The page calls the anonymous, credential-gated public feed and refreshes the queue every four seconds.
+- The credential is held only in component memory, is not placed in the URL, browser storage, or React Query cache key, and the public-feed query cache is cleared on disconnect.
+- The public view displays only order number and preparation/ready status. It does not expose customer identity, payment data, table identifiers or internal order IDs.
+- Re-enter the credential after a page reload. Persistent credential installation in a managed device vault, remote health/last-seen telemetry, and physical kiosk acceptance remain production tasks.
