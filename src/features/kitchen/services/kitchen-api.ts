@@ -6,7 +6,7 @@ export type KitchenTicket = {
   queuedAtUtc?: string; notes?: string; stationId?: string | null; stationName?: string | null;
   preparationInstructions?: string | null; estimatedPreparationMinutes?: number | null;
 };
-export type KitchenStation = { id: string; branchId: string; code: string; name: string; displayOrder: number; isActive: boolean };
+export type KitchenStation = { id: string; branchId: string; code: string; name: string; displayOrder: number; isActive: boolean; maxConcurrentTickets: number };
 export type KitchenProductRoute = { productId: string; sku: string; productName: string; stationId?: string | null; stationCode?: string | null; stationName?: string | null };
 
 export type KitchenDispatchTicket = {
@@ -17,6 +17,7 @@ export type KitchenDispatchTicket = {
 };
 export type KitchenStationDispatchQueue = {
   stationId: string; stationCode: string; stationName: string; displayOrder: number;
+  maxConcurrentTickets: number; availableSlots: number; capacityUtilizationPercent: number;
   queuedCount: number; preparingCount: number; readyCount: number;
   queue: KitchenDispatchTicket[];
 };
@@ -61,7 +62,7 @@ export const kitchenService = {
     (await api.post<KitchenRecipeVersion>(endpoints.kitchen.activateRecipeVersion(branchId, productId, versionId))).data,
   setStatus: async (branchId: string, ticketId: string, status: string) => (await api.patch(endpoints.kitchen.status(branchId, ticketId), { status })).data,
   stations: async (branchId: string) => (await api.get<KitchenStation[]>(endpoints.kitchen.stations(branchId))).data,
-  createStation: async (branchId: string, body: { code: string; name: string; displayOrder: number }) =>
+  createStation: async (branchId: string, body: { code: string; name: string; displayOrder: number; maxConcurrentTickets: number }) =>
     (await api.post<KitchenStation>(endpoints.kitchen.stations(branchId), body)).data,
   updateStation: async (branchId: string, stationId: string, body: { code: string; name: string; displayOrder: number }) =>
     (await api.put<KitchenStation>(endpoints.kitchen.stations(branchId) + '/' + stationId, body)).data,
