@@ -43,6 +43,7 @@ export const endpoints = {
     recipeGovernance: (branchId: string, productId: string, versionId: string) => '/branches/' + branchId + '/kitchen/recipes/' + productId + '/versions/' + versionId + '/governance',
     submitRecipeVersion: (branchId: string, productId: string, versionId: string) => '/branches/' + branchId + '/kitchen/recipes/' + productId + '/versions/' + versionId + '/submit',
     approveRecipeVersion: (branchId: string, productId: string, versionId: string) => '/branches/' + branchId + '/kitchen/recipes/' + productId + '/versions/' + versionId + '/approve',
+    yieldVariances: (branchId: string, productId: string, versionId: string) => '/branches/' + branchId + '/kitchen/recipes/' + productId + '/versions/' + versionId + '/yield-variance',
     yieldVariance: (branchId: string, productId: string, versionId: string) => '/branches/' + branchId + '/kitchen/recipes/' + productId + '/versions/' + versionId + '/yield-variance',
     activateRecipeVersion: (branchId: string, productId: string, versionId: string) => '/branches/' + branchId + '/kitchen/recipes/' + productId + '/versions/' + versionId + '/activate',
     wasteCategories: (branchId: string) => '/branches/' + branchId + '/kitchen/waste/categories',
