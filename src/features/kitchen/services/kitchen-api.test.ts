@@ -50,9 +50,9 @@ describe('kitchen API service', () => {
   it('creates a station and assigns a product to it', async () => {
     vi.mocked(api.post).mockResolvedValue({ data: { id: 'station-1' } } as never);
     vi.mocked(api.put).mockResolvedValue({ data: { productId: 'product-1', stationId: 'station-1' } } as never);
-    await kitchenService.createStation('branch-1', { code: 'GRILL', name: 'Grill', displayOrder: 1 });
+    await kitchenService.createStation('branch-1', { code: 'GRILL', name: 'Grill', displayOrder: 1, maxConcurrentTickets: 4 });
     await kitchenService.setProductStation('branch-1', 'product-1', 'station-1');
-    expect(api.post).toHaveBeenCalledWith('/branches/branch-1/kitchen/stations', { code: 'GRILL', name: 'Grill', displayOrder: 1 });
+    expect(api.post).toHaveBeenCalledWith('/branches/branch-1/kitchen/stations', { code: 'GRILL', name: 'Grill', displayOrder: 1, maxConcurrentTickets: 4 });
     expect(api.put).toHaveBeenCalledWith('/branches/branch-1/kitchen/products/product-1/station', { stationId: 'station-1' });
   });
 
