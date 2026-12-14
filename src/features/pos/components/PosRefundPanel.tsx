@@ -69,7 +69,7 @@ function PaymentRefundCard({ branchId, payment, canManageRefunds }: { branchId: 
     settle.mutate({ id: refundRequestId, method, idempotencyKey });
   };
 
-  if (!['captured', 'refundpending'].includes(payment.status.toLowerCase())) return null;
+  if (!['captured', 'refundpending', 'refunded'].includes(payment.status.toLowerCase())) return null;
   const canRequestRefund = payment.status.toLowerCase() === 'captured';
   const isCash = payment.method.toLowerCase() === 'cash';
   return <article className="order-product pos-refund-card">
