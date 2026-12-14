@@ -28,6 +28,15 @@ export type KitchenRecipeSummary = {
   productId: string; sku: string; name: string; preparationInstructions?: string | null;
   estimatedPreparationMinutes?: number | null; ingredientCount: number;
 };
+export type KitchenRecipeVersion = {
+  id: string; productId: string; versionNumber: number; status: 'draft' | 'active' | 'archived';
+  yieldQuantity: number; yieldUnitId: string; notes?: string | null;
+  createdAtUtc: string; activatedAtUtc?: string | null;
+  ingredients: Array<{
+    id: string; productId: string; variantId?: string | null; sku: string;
+    name: string; unitId: string; unitCode: string; quantity: number; wastePercentage: number;
+  }>;
+};
 export type KitchenRecipeCost = {
   productId: string; sku: string; name: string;
   ingredients: Array<{
@@ -37,6 +46,7 @@ export type KitchenRecipeCost = {
   }>;
   totalsByCurrency: Array<{ currencyCode: string; totalCost: number }>;
   isFullyCosted: boolean; calculatedAtUtc: string;
+  activeVersionNumber?: number | null; yieldQuantity?: number | null; yieldUnitCode?: string | null;
 };
 
 export const kitchenService = {
@@ -44,6 +54,11 @@ export const kitchenService = {
   dispatchBoard: async (branchId: string) => (await api.get<KitchenDispatchBoard>(endpoints.kitchen.dispatchBoard(branchId))).data,
   recipes: async (branchId: string) => (await api.get<KitchenRecipeSummary[]>(endpoints.kitchen.recipes(branchId))).data,
   recipeCost: async (branchId: string, productId: string) => (await api.get<KitchenRecipeCost>(endpoints.kitchen.recipeCost(branchId, productId))).data,
+  recipeVersions: async (branchId: string, productId: string) => (await api.get<KitchenRecipeVersion[]>(endpoints.kitchen.recipeVersions(branchId, productId))).data,
+  createRecipeVersion: async (branchId: string, productId: string, body: { yieldQuantity: number; notes?: string | null }) =>
+    (await api.post<KitchenRecipeVersion>(endpoints.kitchen.recipeVersions(branchId, productId), body)).data,
+  activateRecipeVersion: async (branchId: string, productId: string, versionId: string) =>
+    (await api.post<KitchenRecipeVersion>(endpoints.kitchen.activateRecipeVersion(branchId, productId, versionId))).data,
   setStatus: async (branchId: string, ticketId: string, status: string) => (await api.patch(endpoints.kitchen.status(branchId, ticketId), { status })).data,
   stations: async (branchId: string) => (await api.get<KitchenStation[]>(endpoints.kitchen.stations(branchId))).data,
   createStation: async (branchId: string, body: { code: string; name: string; displayOrder: number }) =>
