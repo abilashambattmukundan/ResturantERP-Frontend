@@ -66,9 +66,14 @@ export function KitchenRecipeVersionControls({ branchId, productId, version }: {
     onSuccess: () => { setMessage('Recipe version activated.'); refresh(); },
     onError: error => setMessage(apiErrorMessage(error)),
   });
+  const yieldHistory = useQuery({
+    queryKey: ['kitchen', 'yield-variance', branchId, productId, version.id],
+    queryFn: () => kitchenService.yieldVariances(branchId, productId, version.id),
+    enabled: version.status === 'active',
+  });
   const variance = useMutation({
     mutationFn: () => kitchenService.recordYieldVariance(branchId, productId, version.id, { actualYieldQuantity: Number(actualYield), reason }),
-    onSuccess: result => { setMessage('Yield variance recorded: ' + result.variancePercentage + '%.'); setActualYield(''); setReason(''); },
+    onSuccess: result => { setMessage('Yield variance recorded: ' + result.variancePercentage + '%.'); setActualYield(''); setReason(''); void queryClient.invalidateQueries({ queryKey: ['kitchen', 'yield-variance', branchId, productId, version.id] }); },
     onError: error => setMessage(apiErrorMessage(error)),
   });
   if (version.status === 'draft') return (
@@ -118,6 +123,7 @@ export function KitchenRecipeVersionControls({ branchId, productId, version }: {
       <div className="form-grid"><label>Actual yield<input type="number" min="0.000001" step="0.001" value={actualYield} onChange={event => setActualYield(event.target.value)}/></label>
         <label>Reason<input value={reason} maxLength={500} onChange={event => setReason(event.target.value)} placeholder="Production batch variance"/></label></div>
       <button className="table-action" disabled={variance.isPending || !Number.isFinite(Number(actualYield)) || Number(actualYield) <= 0 || !reason.trim()} onClick={() => variance.mutate()}>{variance.isPending ? 'Recording…' : 'Record yield variance'}</button>
+      {yieldHistory.isLoading ? <p>Loading yield history…</p> : yieldHistory.isError ? <p className="error-text">{apiErrorMessage(yieldHistory.error)}</p> : (yieldHistory.data?.length ?? 0) > 0 && <div className="table-wrap"><table className="data-table"><thead><tr><th>Recorded</th><th>Expected</th><th>Actual</th><th>Variance</th><th>Reason</th></tr></thead><tbody>{yieldHistory.data?.map((item, index) => <tr key={item.recordedAtUtc + '-' + index}><td>{new Date(item.recordedAtUtc).toLocaleString()}</td><td>{item.expectedYieldQuantity}</td><td>{item.actualYieldQuantity}</td><td>{item.varianceQuantity} ({item.variancePercentage}%)</td><td>{item.reason}</td></tr>)}</tbody></table></div>}
       {message && <p role="status" className="muted-copy">{message}</p>}
     </div>
   );
