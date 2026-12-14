@@ -18,6 +18,7 @@ export const endpoints = {
     cancel: (id: string) => '/orders/' + id + '/cancel', payments: (id: string) => '/orders/' + id + '/payments',
   },
   cashierSession: (branchId: string) => '/branches/' + branchId + '/pos/cashier-session',
+  posDiscountPolicies: (branchId: string) => '/branches/' + branchId + '/pos/discount-policies',
   kitchen: {
     stations: (branchId: string) => '/branches/' + branchId + '/kitchen/stations',
     productRoutes: (branchId: string) => '/branches/' + branchId + '/kitchen/product-routes',
