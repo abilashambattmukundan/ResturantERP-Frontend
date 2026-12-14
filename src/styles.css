@@ -1,5 +1,3 @@
-[object Object]
-
 /* POS receipt: printable copy of the persisted order and payment response. */
 .receipt-print-only { display: none; }
 @media print {
