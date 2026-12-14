@@ -18,7 +18,7 @@ function PaymentRefundCard({ branchId, payment, canManageRefunds }: { branchId: 
   const refunds = useQuery({
     queryKey: key,
     queryFn: () => posOrderService.listRefunds(branchId, payment.id),
-    enabled: payment.status.toLowerCase() === 'captured',
+    enabled: ['captured', 'refundpending'].includes(payment.status.toLowerCase()),
   });
   const refresh = () => client.invalidateQueries({ queryKey: key });
   const request = useMutation({
@@ -69,19 +69,22 @@ function PaymentRefundCard({ branchId, payment, canManageRefunds }: { branchId: 
     settle.mutate({ id: refundRequestId, method, idempotencyKey });
   };
 
-  if (payment.status.toLowerCase() !== 'captured') return null;
+  if (!['captured', 'refundpending'].includes(payment.status.toLowerCase())) return null;
+  const canRequestRefund = payment.status.toLowerCase() === 'captured';
   const isCash = payment.method.toLowerCase() === 'cash';
   return <article className="order-product pos-refund-card">
     <div className="feature-panel-heading">
       <div><b>{payment.method} payment</b><p>{payment.currencyCode} {payment.amount.toFixed(2)} · {payment.id.slice(0, 8)}</p></div>
-      <span className="status-pill">Captured</span>
+      <span className="status-pill">{payment.status}</span>
     </div>
-    <div className="form-grid">
-      <label>Refund amount<input type="number" min="0.01" max={payment.amount} step="0.01" value={amount} onChange={e => setAmount(e.target.value)} /></label>
-      <label>Reason<input maxLength={500} value={reason} onChange={e => setReason(e.target.value)} placeholder="Reason for refund" /></label>
-    </div>
-    <button className="subtle-action" disabled={request.isPending || Number(amount) <= 0 || Number(amount) > payment.amount || !reason.trim()}
-      onClick={() => request.mutate()}>{request.isPending ? 'Submitting…' : 'Request refund approval'}</button>
+    {canRequestRefund && <>
+      <div className="form-grid">
+        <label>Refund amount<input type="number" min="0.01" max={payment.amount} step="0.01" value={amount} onChange={e => setAmount(e.target.value)} /></label>
+        <label>Reason<input maxLength={500} value={reason} onChange={e => setReason(e.target.value)} placeholder="Reason for refund" /></label>
+      </div>
+      <button className="subtle-action" disabled={request.isPending || Number(amount) <= 0 || Number(amount) > payment.amount || !reason.trim()}
+        onClick={() => request.mutate()}>{request.isPending ? 'Submitting…' : 'Request refund approval'}</button>
+    </>}
     {refunds.isLoading ? <small>Loading refund history…</small> : refunds.isError ?
       <p className="error-text">{apiErrorMessage(refunds.error)}</p> :
       <div className="table-wrap"><table><thead><tr><th>Amount</th><th>Status</th><th>Reason</th><th>Decision / Provider</th></tr></thead>
@@ -127,7 +130,7 @@ function PaymentRefundCard({ branchId, payment, canManageRefunds }: { branchId: 
 
 export function PosRefundPanel({ branchId, payments }: Props) {
   const identity = useQuery({ queryKey: ['identity', 'me'], queryFn: getIdentityMe });
-  const captured = payments.filter(x => x.status.toLowerCase() === 'captured');
+  const captured = payments.filter(x => ['captured', 'refundpending'].includes(x.status.toLowerCase()));
   if (!branchId || captured.length === 0) return null;
   const canManageRefunds = Boolean(identity.data?.isOrganizationAdmin ||
     identity.data?.branchRoles?.some(item => item.branchId === branchId && item.role.toLowerCase() === 'branchmanager'));
