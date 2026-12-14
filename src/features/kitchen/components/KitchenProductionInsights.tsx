@@ -56,15 +56,6 @@ export function KitchenProductionInsights({ branchId }: { branchId: string }) {
     },
     onError: error => setVersionMessage(apiErrorMessage(error)),
   });
-  const activateVersion = useMutation({
-    mutationFn: (versionId: string) => kitchenService.activateRecipeVersion(branchId, recipeId, versionId),
-    onSuccess: () => {
-      setVersionMessage('Recipe version activated. New cost estimates now use this immutable snapshot.');
-      void queryClient.invalidateQueries({ queryKey: ['kitchen', 'recipe-versions', branchId, recipeId] });
-      void queryClient.invalidateQueries({ queryKey: ['kitchen', 'recipe-cost', branchId, recipeId] });
-    },
-    onError: error => setVersionMessage(apiErrorMessage(error)),
-  });
   const queued = useMemo(
     () => (dispatch.data?.stations ?? []).reduce((sum, station) => sum + station.queuedCount, 0) +
       (dispatch.data?.unassignedTickets.length ?? 0),
