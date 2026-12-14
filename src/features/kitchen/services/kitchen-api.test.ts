@@ -47,6 +47,23 @@ describe('kitchen API service', () => {
     expect(api.post).toHaveBeenNthCalledWith(2, '/branches/branch-1/kitchen/recipes/recipe-1/versions/version-1/activate');
   });
 
+  it('loads available waste batches and posts an idempotent waste record', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: [] } as never);
+    vi.mocked(api.post).mockResolvedValue({ data: { wasteNumber: 'WS-1' } } as never);
+    await kitchenService.wasteCategories('branch-1');
+    await kitchenService.wasteBatches('branch-1');
+    await kitchenService.createWasteRecord('branch-1', {
+      idempotencyKey: 'waste-key-1', category: 'Preparation', reason: 'Trim loss',
+      items: [{ batchId: 'batch-1', quantity: 1 }],
+    });
+    expect(api.get).toHaveBeenNthCalledWith(1, '/branches/branch-1/kitchen/waste/categories');
+    expect(api.get).toHaveBeenNthCalledWith(2, '/branches/branch-1/kitchen/waste/batches');
+    expect(api.post).toHaveBeenCalledWith('/branches/branch-1/kitchen/waste', {
+      idempotencyKey: 'waste-key-1', category: 'Preparation', reason: 'Trim loss',
+      items: [{ batchId: 'batch-1', quantity: 1 }],
+    });
+  });
+
   it('creates a station and assigns a product to it', async () => {
     vi.mocked(api.post).mockResolvedValue({ data: { id: 'station-1' } } as never);
     vi.mocked(api.put).mockResolvedValue({ data: { productId: 'product-1', stationId: 'station-1' } } as never);
