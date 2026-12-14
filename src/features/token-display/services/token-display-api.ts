@@ -1,4 +1,4 @@
-import { api } from '../../../lib/api';
+import { api, publicApi } from '../../../lib/api';
 
 export interface TokenDisplayDevice {
   id: string;
@@ -48,7 +48,7 @@ export const tokenDisplayService = {
     api.patch('/branches/' + branchId + '/token-display/devices/' + deviceId + '/revoke'),
 
   publicOrders: async (branchId: string, credential: string) =>
-    (await api.get<{ branchId: string; generatedAtUtc: string; orders: TokenDisplayPublicOrder[] }>(
+    (await publicApi.get<{ branchId: string; generatedAtUtc: string; orders: TokenDisplayPublicOrder[] }>(
       '/public/branches/' + branchId + '/token-display/orders',
       { headers: { 'X-Token-Display-Key': credential } },
     )).data,
