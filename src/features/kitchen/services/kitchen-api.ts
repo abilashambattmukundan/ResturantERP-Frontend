@@ -13,7 +13,7 @@ export type KitchenDispatchTicket = {
   ticketId: string; orderId: string; orderLineId: string; orderNumber: string;
   productName: string; quantity: number; queuedAtUtc: string;
   estimatedPreparationMinutes?: number | null; queueAgeMinutes: number;
-  priorityScore: number; isOverdue: boolean;
+  priorityScore: number; isOverdue: boolean; isManuallyPrioritized: boolean;
 };
 export type KitchenStationDispatchQueue = {
   stationId: string; stationCode: string; stationName: string; displayOrder: number;
@@ -33,6 +33,8 @@ export type KitchenWasteBatchOption = {
   batchId: string; productId: string; sku: string; productName: string; variantId?: string | null;
   batchNumber: string; unitId: string; unitCode: string; availableQuantity: number; expiresOn?: string | null;
 };
+export type KitchenIngredientOption = { productId: string; sku: string; name: string; unitId: string; unitCode: string };
+export type KitchenRecipeDraftIngredient = { productId: string; variantId?: string | null; unitId: string; quantity: number; wastePercentage: number };
 export type KitchenWasteRecord = {
   id: string; branchId: string; wasteNumber: string; category: string;
   reason: string; recordedAtUtc: string; items: Array<{ batchId: string; batchNumber: string; quantity: number }>;
@@ -61,6 +63,9 @@ export type KitchenRecipeCost = {
 export const kitchenService = {
   tickets: async (branchId: string) => (await api.get<KitchenTicket[]>(endpoints.kitchen.tickets(branchId))).data,
   dispatchBoard: async (branchId: string) => (await api.get<KitchenDispatchBoard>(endpoints.kitchen.dispatchBoard(branchId))).data,
+  ingredients: async (branchId: string) => (await api.get<KitchenIngredientOption[]>(endpoints.kitchen.ingredients(branchId))).data,
+  updateDispatch: async (branchId: string, ticketId: string, body: { setStation: boolean; stationId: string | null; setPriorityOverride: boolean; priorityOverride: number | null }) =>
+    (await api.patch(endpoints.kitchen.dispatchTicket(branchId, ticketId), body)).data,
   recipes: async (branchId: string) => (await api.get<KitchenRecipeSummary[]>(endpoints.kitchen.recipes(branchId))).data,
   recipeCost: async (branchId: string, productId: string) => (await api.get<KitchenRecipeCost>(endpoints.kitchen.recipeCost(branchId, productId))).data,
   recipeVersions: async (branchId: string, productId: string) => (await api.get<KitchenRecipeVersion[]>(endpoints.kitchen.recipeVersions(branchId, productId))).data,
@@ -68,6 +73,14 @@ export const kitchenService = {
     (await api.post<KitchenRecipeVersion>(endpoints.kitchen.recipeVersions(branchId, productId), body)).data,
   activateRecipeVersion: async (branchId: string, productId: string, versionId: string) =>
     (await api.post<KitchenRecipeVersion>(endpoints.kitchen.activateRecipeVersion(branchId, productId, versionId))).data,
+  updateRecipeDraft: async (branchId: string, productId: string, versionId: string, body: { yieldQuantity: number; yieldUnitId: string; notes?: string | null; ingredients: KitchenRecipeDraftIngredient[] }) =>
+    (await api.put<KitchenRecipeVersion>(endpoints.kitchen.recipeVersion(branchId, productId, versionId), body)).data,
+  submitRecipeVersion: async (branchId: string, productId: string, versionId: string) =>
+    (await api.post(endpoints.kitchen.submitRecipeVersion(branchId, productId, versionId))).data,
+  approveRecipeVersion: async (branchId: string, productId: string, versionId: string, body: { effectiveFromUtc: string; effectiveToUtc?: string | null; comment?: string | null }) =>
+    (await api.post(endpoints.kitchen.approveRecipeVersion(branchId, productId, versionId), body)).data,
+  recordYieldVariance: async (branchId: string, productId: string, versionId: string, body: { actualYieldQuantity: number; reason: string }) =>
+    (await api.post(endpoints.kitchen.yieldVariance(branchId, productId, versionId), body)).data,
   wasteCategories: async (branchId: string) => (await api.get<string[]>(endpoints.kitchen.wasteCategories(branchId))).data,
   wasteBatches: async (branchId: string) => (await api.get<KitchenWasteBatchOption[]>(endpoints.kitchen.wasteBatches(branchId))).data,
   createWasteRecord: async (branchId: string, body: {
