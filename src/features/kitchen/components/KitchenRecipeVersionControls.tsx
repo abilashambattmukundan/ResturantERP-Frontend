@@ -3,6 +3,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiErrorMessage } from '../../../lib/api';
 import { kitchenService, type KitchenRecipeVersion, type KitchenRecipeDraftIngredient } from '../services/kitchen-api';
 
+function localDateTimeInput() {
+  const value = new Date();
+  value.setMinutes(value.getMinutes() - value.getTimezoneOffset());
+  return value.toISOString().slice(0, 16);
+}
+
 export function KitchenRecipeVersionControls({ branchId, productId, version }: {
   branchId: string; productId: string; version: KitchenRecipeVersion;
 }) {
@@ -10,7 +16,7 @@ export function KitchenRecipeVersionControls({ branchId, productId, version }: {
   const [lines, setLines] = useState<KitchenRecipeDraftIngredient[]>([]);
   const [yieldQuantity, setYieldQuantity] = useState(String(version.yieldQuantity));
   const [notes, setNotes] = useState(version.notes ?? '');
-  const [effectiveFrom, setEffectiveFrom] = useState(new Date().toISOString().slice(0, 16));
+  const [effectiveFrom, setEffectiveFrom] = useState(localDateTimeInput);
   const [actualYield, setActualYield] = useState('');
   const [reason, setReason] = useState('');
   const [message, setMessage] = useState('');
@@ -89,7 +95,7 @@ export function KitchenRecipeVersionControls({ branchId, productId, version }: {
       </div>
       {governance.data?.approvalStatus === 'approved' ? <p className="muted-copy">Approved · effective from {governance.data.effectiveFromUtc ? new Date(governance.data.effectiveFromUtc).toLocaleString() : '—'}</p> : <label>Effective from (local time)<input type="datetime-local" value={effectiveFrom} onChange={event => setEffectiveFrom(event.target.value)}/></label>}
       <div className="action-row">
-        <button className="table-action" disabled={!submitted || approve.isPending || approved} onClick={() => approve.mutate()}>{approve.isPending ? 'Approving…' : approved ? 'Approved' : 'Manager approve'}</button>
+        <button className="table-action" disabled={!submitted || !effectiveFrom || approve.isPending || approved} onClick={() => approve.mutate()}>{approve.isPending ? 'Approving…' : approved ? 'Approved' : 'Manager approve'}</button>
         <button className="primary-action" disabled={activate.isPending || (submitted && !approved)} onClick={() => activate.mutate()}>{activate.isPending ? 'Activating…' : 'Activate version'}</button>
       </div>
       {message && <p role="status" className="muted-copy">{message}</p>}
