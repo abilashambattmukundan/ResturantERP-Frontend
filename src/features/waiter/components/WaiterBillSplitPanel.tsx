@@ -7,6 +7,7 @@ import type {
   BillSplit,
   BillSplitParticipant,
   BillSplitPaymentRequest,
+  GuestReceipt,
 } from '../types/bill-split';
 
 type OrderLineSummary = {
@@ -67,6 +68,7 @@ export function WaiterBillSplitPanel({
   >({});
   const [amounts, setAmounts] = useState<Record<string, string>>({});
   const [message, setMessage] = useState('');
+  const [lastReceipt, setLastReceipt] = useState<GuestReceipt | null>(null);
 
   const create = useMutation({
     mutationFn: () =>
@@ -121,6 +123,19 @@ export function WaiterBillSplitPanel({
       setMessage(apiErrorMessage(error));
     }
   };
+
+  const receipt = useMutation({
+    mutationFn: (participantId: string) =>
+      billSplitApi.printGuestReceipt(branchId, orderId, participantId),
+    onSuccess: value => {
+      setLastReceipt(value);
+      setMessage(
+        'Guest receipt ' + value.printNumber +
+        (value.isReprint ? ' reprint' : '') + ' recorded for ' + value.guestName + '.',
+      );
+    },
+    onError: error => setMessage(apiErrorMessage(error)),
+  });
 
   const payment = useMutation({
     mutationFn: async (input: {
@@ -427,6 +442,16 @@ export function WaiterBillSplitPanel({
                     Due <b>{currencyCode} {guest.due.toFixed(2)}</b>
                   </span>
                 </div>
+                {split.status !== 'draft' && guest.paid > 0 && (
+                  <button
+                    className="subtle-action"
+                    type="button"
+                    disabled={receipt.isPending}
+                    onClick={() => receipt.mutate(guest.id)}
+                  >
+                    {receipt.isPending ? 'Preparing receipt…' : 'Record guest receipt'}
+                  </button>
+                )}
                 {split.status === 'finalized' && guest.due > 0 && (
                   <div className="form-grid">
                     <label>
@@ -489,6 +514,42 @@ export function WaiterBillSplitPanel({
           >
             Refresh guest balances
           </button>
+          {lastReceipt && (
+            <section className="feature-panel waiter-guest-receipt-print" aria-label="Guest receipt">
+              <div className="feature-panel-heading">
+                <div>
+                  <h3>Guest receipt · {lastReceipt.orderNumber}</h3>
+                  <p>{lastReceipt.guestName} · {lastReceipt.seatLabel || 'No seat label'} · Receipt #{lastReceipt.printNumber}</p>
+                </div>
+                <span className="status-pill">{lastReceipt.paymentStatus.replace('_', ' ')}</span>
+              </div>
+              <div className="table-wrap">
+                <table>
+                  <thead><tr><th>Item</th><th>Qty</th><th>Subtotal</th><th>Tax</th><th>Total</th></tr></thead>
+                  <tbody>
+                    {lastReceipt.lines.map(line => (
+                      <tr key={line.id}>
+                        <td><b>{line.productName}</b><small>{line.sku}</small></td>
+                        <td>{line.quantity}</td>
+                        <td>{lastReceipt.currencyCode} {line.subtotal.toFixed(2)}</td>
+                        <td>{lastReceipt.currencyCode} {line.tax.toFixed(2)}</td>
+                        <td>{lastReceipt.currencyCode} {line.total.toFixed(2)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="bill-split-amounts">
+                <span>Subtotal <b>{lastReceipt.currencyCode} {lastReceipt.subtotal.toFixed(2)}</b></span>
+                <span>Tax <b>{lastReceipt.currencyCode} {lastReceipt.tax.toFixed(2)}</b></span>
+                <span>Total <b>{lastReceipt.currencyCode} {lastReceipt.total.toFixed(2)}</b></span>
+                <span>Paid <b>{lastReceipt.currencyCode} {lastReceipt.paid.toFixed(2)}</b></span>
+                <span>Due <b>{lastReceipt.currencyCode} {lastReceipt.due.toFixed(2)}</b></span>
+              </div>
+              <p className="form-message">Receipt event saved to the audit history at {new Date(lastReceipt.printedAtUtc).toLocaleString()}.</p>
+              <button className="subtle-action" type="button" onClick={() => window.print()}>Print receipt</button>
+            </section>
+          )}
         </>
       )}
       {message && (
