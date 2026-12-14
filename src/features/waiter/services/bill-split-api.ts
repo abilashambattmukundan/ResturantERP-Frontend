@@ -4,6 +4,7 @@ import type {
   BillSplitAllocationRequest,
   BillSplitPaymentRequest,
   CreateBillSplitRequest,
+  GuestReceipt,
 } from '../types/bill-split';
 
 const base = (branchId: string, orderId: string) =>
@@ -25,4 +26,8 @@ export const billSplitApi = {
     body: BillSplitPaymentRequest,
   ) =>
     (await api.post(base(branchId, orderId) + '/participants/' + participantId + '/payments', body)).data,
+  printGuestReceipt: async (branchId: string, orderId: string, participantId: string) =>
+    (await api.post<GuestReceipt>(
+      base(branchId, orderId) + '/participants/' + participantId + '/receipt/print',
+    )).data,
 };
