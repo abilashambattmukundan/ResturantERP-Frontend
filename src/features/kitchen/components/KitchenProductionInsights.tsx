@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, ChefHat, Clock3, RefreshCw, Scale } from 'lucide-react';
 import { apiErrorMessage } from '../../../lib/api';
 import { kitchenService } from '../services/kitchen-api';
+import { KitchenDispatchTicketActions } from './KitchenDispatchTicketActions';
+import { KitchenRecipeVersionControls } from './KitchenRecipeVersionControls';
 
 function money(value: number, currency: string) {
   try {
@@ -22,6 +24,11 @@ export function KitchenProductionInsights({ branchId }: { branchId: string }) {
     queryFn: () => kitchenService.dispatchBoard(branchId),
     enabled: Boolean(branchId),
     refetchInterval: 15000,
+  });
+  const stationConfig = useQuery({
+    queryKey: ['kitchen', 'stations', branchId],
+    queryFn: () => kitchenService.stations(branchId),
+    enabled: Boolean(branchId),
   });
   const recipes = useQuery({
     queryKey: ['kitchen', 'recipes', branchId],
@@ -93,6 +100,7 @@ export function KitchenProductionInsights({ branchId }: { branchId: string }) {
                       {ticket.isOverdue ? <AlertTriangle size={13}/> : <Clock3 size={13}/>}
                       {ticket.isOverdue ? 'Overdue' : 'Priority ' + ticket.priorityScore.toFixed(2)}
                     </span>
+                    <KitchenDispatchTicketActions branchId={branchId} ticket={ticket} stationId={station.stationId} stations={stationConfig.data ?? []} />
                   </li>
                 ))}</ol>}
             </article>
@@ -100,7 +108,7 @@ export function KitchenProductionInsights({ branchId }: { branchId: string }) {
           {(dispatch.data?.unassignedTickets.length ?? 0) > 0 && <article className="kitchen-dispatch-card dispatch-unassigned">
             <div className="kitchen-dispatch-title"><div><span>ROUTING GAP</span><h3>Unassigned tickets</h3></div><AlertTriangle size={19}/></div>
             <p>These tickets need a product-to-station route.</p>
-            <ol>{dispatch.data?.unassignedTickets.map(ticket => <li key={ticket.ticketId}><div><b>#{ticket.orderNumber} · {ticket.productName}</b><small>{ticket.queueAgeMinutes} min waiting</small></div><span className="dispatch-overdue">Unassigned</span></li>)}</ol>
+            <ol>{dispatch.data?.unassignedTickets.map(ticket => <li key={ticket.ticketId}><div><b>#{ticket.orderNumber} · {ticket.productName}</b><small>{ticket.queueAgeMinutes} min waiting</small></div><span className="dispatch-overdue">Unassigned</span><KitchenDispatchTicketActions branchId={branchId} ticket={ticket} stationId={null} stations={stationConfig.data ?? []} /></li>)}</ol>
           </article>}
           {(dispatch.data?.stations.length ?? 0) === 0 && <p className="muted-copy">No active stations configured for this branch.</p>}
         </div>}
@@ -136,7 +144,7 @@ export function KitchenProductionInsights({ branchId }: { branchId: string }) {
               <div><b>Version {version.versionNumber}</b><span className={'recipe-version-status status-' + version.status}>{version.status}</span></div>
               <small>Yield {version.yieldQuantity} · {version.ingredients.length} ingredients · Created {new Date(version.createdAtUtc).toLocaleDateString()}</small>
               <ul>{version.ingredients.map(ingredient => <li key={ingredient.id}>{ingredient.name} — {ingredient.quantity} {ingredient.unitCode}{ingredient.wastePercentage ? ' + ' + ingredient.wastePercentage + '% waste' : ''}</li>)}</ul>
-              {version.status === 'draft' && <button className="table-action" disabled={activateVersion.isPending} onClick={() => activateVersion.mutate(version.id)}>Activate version</button>}
+              <KitchenRecipeVersionControls branchId={branchId} productId={recipeId} version={version} />
             </article>)}</div>}
         </div>
       </div>
