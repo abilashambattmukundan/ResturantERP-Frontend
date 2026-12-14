@@ -46,3 +46,18 @@
   .token-device-heading, .token-device-create > div, .token-device-list li { align-items:stretch; flex-direction:column; }
   .token-device-actions { justify-content:flex-start; flex-wrap:wrap; }
 }
+
+
+/* Unauthenticated, credential-gated Token Display kiosk setup and status screen. */
+.token-kiosk-setup { min-height:100vh; display:grid; place-items:center; padding:24px; background:#0b1220; color:#f8fafc; }
+.token-kiosk-form { width:min(100%,480px); display:grid; gap:12px; padding:28px; border:1px solid #334155; border-radius:18px; background:#111c2e; }
+.token-kiosk-eyebrow { color:#94a3b8; font-size:12px; letter-spacing:.12em; }
+.token-kiosk-form h1 { margin:0; font-size:clamp(26px,4vw,38px); }
+.token-kiosk-form p { margin:0 0 10px; color:#cbd5e1; line-height:1.6; }
+.token-kiosk-form label { margin-top:8px; font-weight:600; }
+.token-kiosk-form input { width:100%; min-width:0; padding:12px; border:1px solid #64748b; border-radius:8px; color:#0f172a; background:#fff; }
+.token-kiosk-form button, .token-kiosk-disconnect { justify-self:start; margin-top:10px; padding:10px 16px; border:1px solid #64748b; border-radius:8px; color:#f8fafc; background:#1e293b; cursor:pointer; }
+.token-kiosk-form button:disabled { opacity:.45; cursor:not-allowed; }
+.token-kiosk-alert { margin:0; padding:10px 20px; color:#fecaca; text-align:center; background:#7f1d1d; }
+.token-kiosk-disconnect { display:block; margin:0 auto 18px; }
+.token-kiosk-screen .token-device-entry { display:none; }
