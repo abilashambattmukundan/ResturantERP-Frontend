@@ -29,6 +29,7 @@ export function KitchenRecipeVersionControls({ branchId, productId, version }: {
   const governance = useQuery({ queryKey: ['kitchen', 'recipe-governance', branchId, productId, version.id], queryFn: () => kitchenService.recipeGovernance(branchId, productId, version.id) });
   const submitted = governance.data?.approvalStatus !== 'notSubmitted' && governance.data?.approvalStatus !== undefined;
   const approved = governance.data?.approvalStatus === 'approved';
+  const draftLocked = governance.isLoading || governance.isError || submitted;
   const now = Date.now();
   const effectiveNow = approved && Boolean(governance.data?.effectiveFromUtc) &&
     new Date(governance.data!.effectiveFromUtc!).getTime() <= now &&
@@ -79,23 +80,23 @@ export function KitchenRecipeVersionControls({ branchId, productId, version }: {
               const option = ingredients.data?.find(item => item.productId === event.target.value);
               setLines(current => current.map((item, i) => i === index ? { ...item, productId: event.target.value, unitId: option?.unitId ?? item.unitId, variantId: null } : item));
             }}>{(ingredients.data ?? []).map(item => <option key={item.productId} value={item.productId}>{item.name} · {item.sku}</option>)}</select></label>
-            <label>Quantity<input type="number" min="0.000001" step="0.001" value={line.quantity} onChange={event => setLines(current => current.map((item, i) => i === index ? { ...item, quantity: Number(event.target.value) } : item))}/></label>
+            <label>Quantity<input type="number" min="0.000001" step="0.001" value={line.quantity} disabled={draftLocked} onChange={event => setLines(current => current.map((item, i) => i === index ? { ...item, quantity: Number(event.target.value) } : item))}/></label>
             <label>Unit<input value={selected?.unitCode ?? line.unitId} readOnly /></label>
-            <label>Waste %<input type="number" min="0" max="100" step="0.1" value={line.wastePercentage} onChange={event => setLines(current => current.map((item, i) => i === index ? { ...item, wastePercentage: Number(event.target.value) } : item))}/></label>
-            <button className="table-action" disabled={lines.length <= 1} onClick={() => setLines(current => current.filter((_, i) => i !== index))}>Remove ingredient</button>
+            <label>Waste %<input type="number" min="0" max="100" step="0.1" value={line.wastePercentage} disabled={draftLocked} onChange={event => setLines(current => current.map((item, i) => i === index ? { ...item, wastePercentage: Number(event.target.value) } : item))}/></label>
+            <button className="table-action" disabled={draftLocked || lines.length <= 1} onClick={() => setLines(current => current.filter((_, i) => i !== index))}>Remove ingredient</button>
           </div>;
         })}
-        <button className="table-action" disabled={!ingredients.data?.length || lines.length >= 200} onClick={() => {
+        <button className="table-action" disabled={draftLocked || !ingredients.data?.length || lines.length >= 200} onClick={() => {
           const used = new Set(lines.map(line => line.productId));
           const next = ingredients.data?.find(item => !used.has(item.productId));
           if (next) setLines(current => [...current, { productId: next.productId, unitId: next.unitId, quantity: 1, wastePercentage: 0 }]);
         }}>Add ingredient</button>
       </>}
-      <label>Yield quantity<input type="number" min="0.000001" step="0.001" value={yieldQuantity} onChange={event => setYieldQuantity(event.target.value)}/></label>
-      <label>Preparation notes<textarea value={notes} maxLength={2000} onChange={event => setNotes(event.target.value)}/></label>
+      <label>Yield quantity<input type="number" min="0.000001" step="0.001" value={yieldQuantity} disabled={draftLocked} onChange={event => setYieldQuantity(event.target.value)}/></label>
+      <label>Preparation notes<textarea value={notes} maxLength={2000} disabled={draftLocked} onChange={event => setNotes(event.target.value)}/></label>
       <div className="action-row">
-        <button className="subtle-action" disabled={save.isPending || !lines.length || !Number.isFinite(Number(yieldQuantity)) || Number(yieldQuantity) <= 0 || lines.some(line => line.quantity <= 0 || line.wastePercentage < 0 || line.wastePercentage > 100)} onClick={() => save.mutate()}>{save.isPending ? 'Saving…' : 'Save draft'}</button>
-        <button className="subtle-action" disabled={submit.isPending || save.isPending} onClick={() => submit.mutate()}>{submit.isPending ? 'Submitting…' : 'Submit for approval'}</button>
+        <button className="subtle-action" disabled={draftLocked || save.isPending || !lines.length || !Number.isFinite(Number(yieldQuantity)) || Number(yieldQuantity) <= 0 || lines.some(line => line.quantity <= 0 || line.wastePercentage < 0 || line.wastePercentage > 100)} onClick={() => save.mutate()}>{save.isPending ? 'Saving…' : 'Save draft'}</button>
+        <button className="subtle-action" disabled={draftLocked || submit.isPending || save.isPending} onClick={() => submit.mutate()}>{submit.isPending ? 'Submitting…' : 'Submit for approval'}</button>
       </div>
       {governance.data?.approvalStatus === 'approved' ? <p className="muted-copy">Approved · effective from {governance.data.effectiveFromUtc ? new Date(governance.data.effectiveFromUtc).toLocaleString() : '—'}</p> : <label>Effective from (local time)<input type="datetime-local" value={effectiveFrom} onChange={event => setEffectiveFrom(event.target.value)}/></label>}
       {approved && !effectiveNow && <p className="muted-copy">This approval is not currently inside its effective window.</p>}
