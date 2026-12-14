@@ -14,17 +14,19 @@ export function KitchenRecipeVersionControls({ branchId, productId, version }: {
   const [actualYield, setActualYield] = useState('');
   const [reason, setReason] = useState('');
   const [message, setMessage] = useState('');
-  const [submitted, setSubmitted] = useState(false);
-  const [approved, setApproved] = useState(false);
   const ingredients = useQuery({ queryKey: ['kitchen', 'ingredients', branchId], queryFn: () => kitchenService.ingredients(branchId) });
   useEffect(() => {
     setLines(version.ingredients.map(line => ({ productId: line.productId, variantId: line.variantId ?? null, unitId: line.unitId, quantity: line.quantity, wastePercentage: line.wastePercentage })));
     setYieldQuantity(String(version.yieldQuantity));
     setNotes(version.notes ?? '');
   }, [version.id, version.ingredients, version.yieldQuantity, version.notes]);
+  const governance = useQuery({ queryKey: ['kitchen', 'recipe-governance', branchId, productId, version.id], queryFn: () => kitchenService.recipeGovernance(branchId, productId, version.id) });
+  const submitted = governance.data?.approvalStatus !== 'notSubmitted' && governance.data?.approvalStatus !== undefined;
+  const approved = governance.data?.approvalStatus === 'approved';
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ['kitchen', 'recipe-versions', branchId, productId] });
     void queryClient.invalidateQueries({ queryKey: ['kitchen', 'recipe-cost', branchId, productId] });
+    void queryClient.invalidateQueries({ queryKey: ['kitchen', 'recipe-governance', branchId, productId, version.id] });
   };
   const save = useMutation({
     mutationFn: () => kitchenService.updateRecipeDraft(branchId, productId, version.id, {
@@ -36,14 +38,14 @@ export function KitchenRecipeVersionControls({ branchId, productId, version }: {
   });
   const submit = useMutation({
     mutationFn: () => kitchenService.submitRecipeVersion(branchId, productId, version.id),
-    onSuccess: () => { setSubmitted(true); setMessage('Submitted for Branch Manager approval.'); },
+    onSuccess: () => { setMessage('Submitted for Branch Manager approval.'); refresh(); },
     onError: error => setMessage(apiErrorMessage(error)),
   });
   const approve = useMutation({
     mutationFn: () => kitchenService.approveRecipeVersion(branchId, productId, version.id, {
       effectiveFromUtc: new Date(effectiveFrom).toISOString(), effectiveToUtc: null, comment: 'Kitchen recipe review approved.',
     }),
-    onSuccess: () => { setApproved(true); setMessage('Recipe approved and effective date recorded.'); },
+    onSuccess: () => { setMessage('Recipe approved and effective date recorded.'); refresh(); },
     onError: error => setMessage(apiErrorMessage(error)),
   });
   const activate = useMutation({
@@ -85,7 +87,7 @@ export function KitchenRecipeVersionControls({ branchId, productId, version }: {
         <button className="subtle-action" disabled={save.isPending || !lines.length || !Number.isFinite(Number(yieldQuantity)) || Number(yieldQuantity) <= 0 || lines.some(line => line.quantity <= 0 || line.wastePercentage < 0 || line.wastePercentage > 100)} onClick={() => save.mutate()}>{save.isPending ? 'Saving…' : 'Save draft'}</button>
         <button className="subtle-action" disabled={submit.isPending || save.isPending} onClick={() => submit.mutate()}>{submit.isPending ? 'Submitting…' : 'Submit for approval'}</button>
       </div>
-      <label>Effective from (local time)<input type="datetime-local" value={effectiveFrom} onChange={event => setEffectiveFrom(event.target.value)}/></label>
+      {governance.data?.approvalStatus === 'approved' ? <p className="muted-copy">Approved · effective from {governance.data.effectiveFromUtc ? new Date(governance.data.effectiveFromUtc).toLocaleString() : '—'}</p> : <label>Effective from (local time)<input type="datetime-local" value={effectiveFrom} onChange={event => setEffectiveFrom(event.target.value)}/></label>}
       <div className="action-row">
         <button className="table-action" disabled={!submitted || approve.isPending || approved} onClick={() => approve.mutate()}>{approve.isPending ? 'Approving…' : approved ? 'Approved' : 'Manager approve'}</button>
         <button className="primary-action" disabled={activate.isPending || (submitted && !approved)} onClick={() => activate.mutate()}>{activate.isPending ? 'Activating…' : 'Activate version'}</button>
