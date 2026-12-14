@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { tokenDisplayService } from '../services/token-display-api';
 
 export function TokenDisplayKioskPage() {
