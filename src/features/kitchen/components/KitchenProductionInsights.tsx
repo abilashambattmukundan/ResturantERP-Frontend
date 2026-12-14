@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, ChefHat, Clock3, Flame, RefreshCw, Scale } from 'lucide-react';
+import { AlertTriangle, ChefHat, Clock3, RefreshCw, Scale } from 'lucide-react';
 import { apiErrorMessage } from '../../../lib/api';
 import { kitchenService } from '../services/kitchen-api';
 
