@@ -84,6 +84,7 @@ export function KitchenProductionInsights({ branchId }: { branchId: string }) {
             <article className="kitchen-dispatch-card" key={station.stationId}>
               <div className="kitchen-dispatch-title"><div><span>{station.stationCode}</span><h3>{station.stationName}</h3></div><ChefHat size={19}/></div>
               <div className="kitchen-dispatch-counts"><span>{station.queuedCount} queued</span><span>{station.preparingCount} preparing</span><span>{station.readyCount} ready</span></div>
+              <div className="kitchen-capacity-meter"><span>{station.preparingCount} / {station.maxConcurrentTickets} active slots</span><div><i style={{ width: Math.min(100, station.capacityUtilizationPercent) + '%' }} /></div><small>{station.availableSlots} available · {station.capacityUtilizationPercent}% utilised</small></div>
               {station.queue.length === 0 ? <p className="muted-copy">No queued tickets.</p> :
                 <ol>{station.queue.slice(0, 5).map(ticket => (
                   <li key={ticket.ticketId}>
