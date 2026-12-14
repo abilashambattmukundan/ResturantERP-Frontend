@@ -166,3 +166,10 @@
 .recipe-version-status.status-active { color:#34d399; }
 .recipe-version-status.status-draft { color:#fbbf24; }
 .recipe-version-status.status-archived { color:var(--muted,#94a3b8); }
+
+
+.kitchen-capacity-meter { display:grid; gap:.35rem; margin:.45rem 0 .75rem; }
+.kitchen-capacity-meter > span { font-size:.72rem; font-weight:700; }
+.kitchen-capacity-meter > div { height:6px; overflow:hidden; border-radius:99px; background:var(--line,rgba(148,163,184,.2)); }
+.kitchen-capacity-meter i { display:block; height:100%; border-radius:inherit; background:var(--accent,#67e8f9); }
+.kitchen-capacity-meter small { color:var(--muted,#94a3b8); font-size:.68rem; }
