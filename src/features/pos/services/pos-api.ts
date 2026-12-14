@@ -31,6 +31,10 @@ export const posOrderService = {
     (await api.post<PosRefundRequest>(
       endpoints.posRefundSettlement(branchId, paymentId, refundRequestId, method), body,
     )).data,
+  reconcileRefund: async (branchId: string, paymentId: string, refundRequestId: string) =>
+    (await api.post<PosRefundRequest>(
+      endpoints.posRefundReconcile(branchId, paymentId, refundRequestId), {},
+    )).data,
 };
 
 export type { OrderSummary } from '../../../shared/services/order-entry-api';
