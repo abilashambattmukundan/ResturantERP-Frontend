@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useQuery } from '@tanstack/react-query';
 import { tokenDisplayService } from '../services/token-display-api';
 
 export function TokenDisplayKioskPage() {
+  const queryClient = useQueryClient();
   const [branchInput, setBranchInput] = useState('');
   const [credentialInput, setCredentialInput] = useState('');
   const [connection, setConnection] = useState<{ branchId: string; credential: string } | null>(null);
@@ -16,7 +18,7 @@ export function TokenDisplayKioskPage() {
     staleTime: 0,
   });
 
-  function connect(event: React.FormEvent<HTMLFormElement>) {
+  function connect(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const branchId = branchInput.trim();
     const credential = credentialInput.trim();
@@ -62,6 +64,6 @@ export function TokenDisplayKioskPage() {
       </section>
     </div>
     <footer className="token-footer">Thank you for choosing us · Please keep your token ready</footer>
-    <button className="token-kiosk-disconnect" type="button" onClick={() => setConnection(null)}>Disconnect display</button>
+    <button className="token-kiosk-disconnect" type="button" onClick={() => { setConnection(null); queryClient.removeQueries({ queryKey: ['token-display', 'public-kiosk'] }); }}>Disconnect display</button>
   </main>;
 }
