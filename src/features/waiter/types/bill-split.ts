@@ -49,3 +49,31 @@ export type BillSplitPaymentRequest = {
   idempotencyKey: string;
   amount?: number;
 };
+
+export type GuestReceipt = {
+  billSplitId: string;
+  orderId: string;
+  orderNumber: string;
+  currencyCode: string;
+  participantId: string;
+  guestName: string;
+  seatLabel: string | null;
+  subtotal: number;
+  tax: number;
+  total: number;
+  paid: number;
+  due: number;
+  paymentStatus: 'paid' | 'partially_paid';
+  lines: {
+    id: string;
+    sku: string;
+    productName: string;
+    quantity: number;
+    subtotal: number;
+    tax: number;
+    total: number;
+  }[];
+  printNumber: number;
+  isReprint: boolean;
+  printedAtUtc: string;
+};
