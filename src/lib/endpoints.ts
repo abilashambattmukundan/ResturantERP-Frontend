@@ -24,6 +24,8 @@ export const endpoints = {
     '/branches/' + branchId + '/pos/cashier-session/payments/' + paymentId + '/refund-requests',
   posRefundDecision: (branchId: string, paymentId: string, refundRequestId: string, decision: 'approve' | 'reject') =>
     '/branches/' + branchId + '/pos/cashier-session/payments/' + paymentId + '/refund-requests/' + refundRequestId + '/' + decision,
+  posRefundSettlement: (branchId: string, paymentId: string, refundRequestId: string, method: 'cash' | 'provider') =>
+    '/branches/' + branchId + '/pos/cashier-session/payments/' + paymentId + '/refund-requests/' + refundRequestId + '/settle-' + method,
   kitchen: {
     stations: (branchId: string) => '/branches/' + branchId + '/kitchen/stations',
     productRoutes: (branchId: string) => '/branches/' + branchId + '/kitchen/product-routes',
