@@ -17,6 +17,7 @@ export function KitchenRecipeVersionControls({ branchId, productId, version }: {
   const [yieldQuantity, setYieldQuantity] = useState(String(version.yieldQuantity));
   const [notes, setNotes] = useState(version.notes ?? '');
   const [effectiveFrom, setEffectiveFrom] = useState(localDateTimeInput);
+  const [effectiveTo, setEffectiveTo] = useState('');
   const [actualYield, setActualYield] = useState('');
   const [reason, setReason] = useState('');
   const [message, setMessage] = useState('');
@@ -54,7 +55,7 @@ export function KitchenRecipeVersionControls({ branchId, productId, version }: {
   });
   const approve = useMutation({
     mutationFn: () => kitchenService.approveRecipeVersion(branchId, productId, version.id, {
-      effectiveFromUtc: new Date(effectiveFrom).toISOString(), effectiveToUtc: null, comment: 'Kitchen recipe review approved.',
+      effectiveFromUtc: new Date(effectiveFrom).toISOString(), effectiveToUtc: effectiveTo ? new Date(effectiveTo).toISOString() : null, comment: 'Kitchen recipe review approved.',
     }),
     onSuccess: () => { setMessage('Recipe approved and effective date recorded.'); refresh(); },
     onError: error => setMessage(apiErrorMessage(error)),
@@ -98,7 +99,8 @@ export function KitchenRecipeVersionControls({ branchId, productId, version }: {
         <button className="subtle-action" disabled={draftLocked || save.isPending || !lines.length || !Number.isFinite(Number(yieldQuantity)) || Number(yieldQuantity) <= 0 || lines.some(line => line.quantity <= 0 || line.wastePercentage < 0 || line.wastePercentage > 100)} onClick={() => save.mutate()}>{save.isPending ? 'Saving…' : 'Save draft'}</button>
         <button className="subtle-action" disabled={draftLocked || submit.isPending || save.isPending} onClick={() => submit.mutate()}>{submit.isPending ? 'Submitting…' : 'Submit for approval'}</button>
       </div>
-      {governance.data?.approvalStatus === 'approved' ? <p className="muted-copy">Approved · effective from {governance.data.effectiveFromUtc ? new Date(governance.data.effectiveFromUtc).toLocaleString() : '—'}</p> : <label>Effective from (local time)<input type="datetime-local" value={effectiveFrom} onChange={event => setEffectiveFrom(event.target.value)}/></label>}
+      {governance.data?.approvalStatus === 'approved' ? <p className="muted-copy">Approved · from {governance.data.effectiveFromUtc ? new Date(governance.data.effectiveFromUtc).toLocaleString() : '—'} · until {governance.data.effectiveToUtc ? new Date(governance.data.effectiveToUtc).toLocaleString() : 'No end date'}</p> : <label>Effective from (local time)<input type="datetime-local" value={effectiveFrom} onChange={event => setEffectiveFrom(event.target.value)}/></label>
+      <label>Effective until (optional)<input type="datetime-local" min={effectiveFrom} value={effectiveTo} onChange={event => setEffectiveTo(event.target.value)}/></label>}
       {approved && !effectiveNow && <p className="muted-copy">This approval is not currently inside its effective window.</p>}
       <div className="action-row">
         <button className="table-action" disabled={!submitted || !effectiveFrom || approve.isPending || approved} onClick={() => approve.mutate()}>{approve.isPending ? 'Approving…' : approved ? 'Approved' : 'Manager approve'}</button>
