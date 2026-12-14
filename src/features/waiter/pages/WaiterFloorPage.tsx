@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { getApplicationBranches } from '../../../lib/identity';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { apiErrorMessage } from '../../../lib/api';
@@ -13,10 +15,18 @@ export function WaiterFloorPage() {
   const [selectedSources, setSelectedSources] = useState<string[]>([]);
   const [mergeTarget, setMergeTarget] = useState('');
   const [actionError, setActionError] = useState('');
+  const [waiterTargets, setWaiterTargets] = useState<Record<string, string>>({});
+  const branchAccess = useQuery({ queryKey: ['application-branches', 'waiter'], queryFn: () => getApplicationBranches('waiter') });
+  const canReassign = branchAccess.data?.some(branch => branch.id === branchId && branch.role === 'BranchManager') ?? false;
   const key = ['waiter', 'floor', branchId];
   const refresh = () => queryClient.invalidateQueries({ queryKey: key });
   const assign = useMutation({
     mutationFn: (tableId: string) => diningService.assignWaiterToMe(branchId, tableId),
+    onSuccess: () => { setActionError(''); refresh(); },
+    onError: e => setActionError(apiErrorMessage(e)),
+  });
+  const reassign = useMutation({
+    mutationFn: ({ tableId, waiterObjectId }: { tableId: string; waiterObjectId: string }) => diningService.assignWaiter(branchId, tableId, waiterObjectId),
     onSuccess: () => { setActionError(''); refresh(); },
     onError: e => setActionError(apiErrorMessage(e)),
   });
@@ -38,7 +48,7 @@ export function WaiterFloorPage() {
   const areas = floor.data?.areas ?? [];
   const tables = floor.data?.tables ?? [];
   const selectableSources = useMemo(() => tables.filter(t => t.isActive && t.id !== mergeTarget && t.activeOrderCount > 0), [tables, mergeTarget]);
-  const busy = assign.isPending || release.isPending || transfer.isPending || merge.isPending;
+  const busy = assign.isPending || reassign.isPending || release.isPending || transfer.isPending || merge.isPending;
 
   if (!branchId) return <div className="feature-page"><h1>Floor map</h1><div className="notice">Select a Waiter-enabled branch first.</div></div>;
 
@@ -70,6 +80,10 @@ export function WaiterFloorPage() {
               <div className="action-row">
                 {table.assignedWaiterObjectId ? <button className="subtle-action" disabled={busy} onClick={() => release.mutate(table.id)}>Release assignment</button> : <button className="subtle-action" disabled={busy || !table.isActive} onClick={() => assign.mutate(table.id)}>Assign to me</button>}
               </div>
+              {canReassign && table.isActive && <div className="form-grid">
+                <label>Assign to waiter (Entra object ID)<input value={waiterTargets[table.id] ?? ''} onChange={e => setWaiterTargets(old => ({ ...old, [table.id]: e.target.value }))} placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" /></label>
+                <button className="subtle-action" disabled={busy || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(waiterTargets[table.id] ?? '')} onClick={() => reassign.mutate({ tableId: table.id, waiterObjectId: waiterTargets[table.id] })}>Assign / reassign</button>
+              </div>}
               {table.activeOrderCount > 0 && <div className="form-grid">
                 <label>Transfer orders to<select value={targets[table.id] ?? ''} onChange={e => setTargets(old => ({...old,[table.id]:e.target.value}))}><option value="">Choose target table</option>{tables.filter(t => t.isActive && t.id !== table.id).map(t => <option key={t.id} value={t.id}>{t.tableCode}</option>)}</select></label>
                 <button className="subtle-action" disabled={busy || !targets[table.id]} onClick={() => transfer.mutate({tableId:table.id,targetId:targets[table.id]})}>Transfer open orders</button>
