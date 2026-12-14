@@ -39,6 +39,14 @@ describe('kitchen API service', () => {
     expect(api.get).toHaveBeenNthCalledWith(4, '/branches/branch-1/kitchen/recipes/recipe-1/versions');
   });
 
+  it('creates and activates an immutable recipe version', async () => {
+    vi.mocked(api.post).mockResolvedValue({ data: { id: 'version-1', status: 'draft' } } as never);
+    await kitchenService.createRecipeVersion('branch-1', 'recipe-1', { yieldQuantity: 1, notes: 'v1' });
+    await kitchenService.activateRecipeVersion('branch-1', 'recipe-1', 'version-1');
+    expect(api.post).toHaveBeenNthCalledWith(1, '/branches/branch-1/kitchen/recipes/recipe-1/versions', { yieldQuantity: 1, notes: 'v1' });
+    expect(api.post).toHaveBeenNthCalledWith(2, '/branches/branch-1/kitchen/recipes/recipe-1/versions/version-1/activate');
+  });
+
   it('creates a station and assigns a product to it', async () => {
     vi.mocked(api.post).mockResolvedValue({ data: { id: 'station-1' } } as never);
     vi.mocked(api.put).mockResolvedValue({ data: { productId: 'product-1', stationId: 'station-1' } } as never);
