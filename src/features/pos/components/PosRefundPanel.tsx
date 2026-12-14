@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiErrorMessage } from '../../../lib/api';
+import { getIdentityMe } from '../../../lib/identity';
 import { posOrderService } from '../services/pos-api';
 import type { PaymentResponse } from '../../../shared/components/OrderEntryWorkspace';
 
 type Props = { branchId: string | null; payments: PaymentResponse[] };
 
-function PaymentRefundCard({ branchId, payment }: { branchId: string; payment: PaymentResponse }) {
+function PaymentRefundCard({ branchId, payment, canManageRefunds }: { branchId: string; payment: PaymentResponse; canManageRefunds: boolean }) {
   const client = useQueryClient();
   const [amount, setAmount] = useState(String(payment.amount));
   const [reason, setReason] = useState('');
@@ -88,14 +89,14 @@ function PaymentRefundCard({ branchId, payment }: { branchId: string; payment: P
           <td>{item.currencyCode} {item.amount.toFixed(2)}</td><td>{item.status.replaceAll('_', ' ')}</td><td>{item.reason}</td>
           <td>{item.providerRefundId || item.decisionReason || '—'}</td>
         </tr>)}</tbody></table></div>}
-    {(refunds.data ?? []).some(x => x.status === 'pending') && <>
+    {canManageRefunds && (refunds.data ?? []).some(x => x.status === 'pending') && <>
       <label>Manager decision note<input maxLength={500} value={decisionReason} onChange={e => setDecisionReason(e.target.value)} placeholder="Optional decision note" /></label>
       <div className="action-row">{(refunds.data ?? []).filter(x => x.status === 'pending').map(item => <span className="action-row" key={item.refundRequestId}>
         <button className="primary-action" disabled={decide.isPending} onClick={() => decide.mutate({ id: item.refundRequestId, decision: 'approve' })}>Approve</button>
         <button className="subtle-action" disabled={decide.isPending} onClick={() => decide.mutate({ id: item.refundRequestId, decision: 'reject' })}>Reject</button>
       </span>)}</div>
     </>}
-    {(refunds.data ?? []).filter(x =>
+    {canManageRefunds && (refunds.data ?? []).filter(x =>
       x.status === 'approved' || x.status === 'settlement_pending' || x.status === 'processing'
     ).map(item => {
       const idempotencyKey = item.settlementIdempotencyKey || settlementKeys[item.refundRequestId];
@@ -125,11 +126,14 @@ function PaymentRefundCard({ branchId, payment }: { branchId: string; payment: P
 }
 
 export function PosRefundPanel({ branchId, payments }: Props) {
+  const identity = useQuery({ queryKey: ['identity', 'me'], queryFn: getIdentityMe });
   const captured = payments.filter(x => x.status.toLowerCase() === 'captured');
   if (!branchId || captured.length === 0) return null;
+  const canManageRefunds = Boolean(identity.data?.isOrganizationAdmin ||
+    identity.data?.branchRoles?.some(item => item.branchId === branchId && item.role.toLowerCase() === 'branchmanager'));
   return <section className="feature-panel">
-    <div className="feature-panel-heading"><div><h3>Refund approvals & settlement</h3><p>Request, approve and execute refunds against captured payments with an auditable settlement history.</p></div></div>
+    <div className="feature-panel-heading"><div><h3>Refund approvals & settlement</h3><p>Cashiers can request refunds. Branch managers approve and execute settlements using branch-specific permissions.</p></div></div>
     <div className="order-product-grid">{captured.map(payment =>
-      <PaymentRefundCard key={payment.id} branchId={branchId} payment={payment} />)}</div>
+      <PaymentRefundCard key={payment.id} branchId={branchId} payment={payment} canManageRefunds={canManageRefunds} />)}</div>
   </section>;
 }
