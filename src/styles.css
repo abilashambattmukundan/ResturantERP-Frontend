@@ -183,3 +183,50 @@
 .kitchen-waste-form button { justify-self:start; }
 .kitchen-waste-note { display:flex; align-items:center; gap:.35rem; color:var(--muted,#94a3b8); font-size:.72rem; }
 @media (max-width:720px) { .kitchen-waste-form { grid-template-columns:1fr; } .kitchen-waste-reason { grid-column:auto; } }
+
+/* Kitchen governance and dispatch controls */
+.kitchen-dispatch-actions,
+.kitchen-recipe-governance {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border, #d8dee8);
+  border-radius: 0.75rem;
+  background: var(--surface-muted, rgba(127, 143, 166, 0.06));
+}
+.kitchen-dispatch-actions summary {
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+.kitchen-dispatch-actions label,
+.kitchen-recipe-governance label {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  margin-top: 0.65rem;
+  font-size: 0.78rem;
+}
+.kitchen-dispatch-actions input,
+.kitchen-dispatch-actions select,
+.kitchen-recipe-governance input,
+.kitchen-recipe-governance select,
+.kitchen-recipe-governance textarea {
+  width: 100%;
+  min-width: 0;
+}
+.kitchen-recipe-governance h4 {
+  margin: 0 0 0.65rem;
+  font-size: 0.9rem;
+}
+.kitchen-recipe-governance .form-grid {
+  margin-top: 0.65rem;
+}
+.kitchen-recipe-governance .action-row {
+  margin-top: 0.75rem;
+  flex-wrap: wrap;
+}
+.kitchen-dispatch-actions small,
+.kitchen-recipe-governance p {
+  display: block;
+  margin-top: 0.5rem;
+}
