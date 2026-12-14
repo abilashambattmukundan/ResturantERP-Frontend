@@ -6,10 +6,12 @@ import type { PaymentRequest, PaymentResponse } from '../../../shared/components
 export type PosRefundRequest = {
   refundRequestId: string; paymentId: string; orderId: string; branchId: string;
   amount: number; currencyCode: string; reason: string; idempotencyKey: string; status: 'pending' | 'approved' | 'rejected' | 'settlement_pending' | 'processing' | 'settled' | 'settlement_failed';
-  requestedBy: string; requestedAtUtc: string; decidedBy?: string | null; decidedAtUtc?: string | null; decisionReason?: string | null;\n  settlementIdempotencyKey?: string | null; providerRefundId?: string | null;
+  requestedBy: string; requestedAtUtc: string; decidedBy?: string | null; decidedAtUtc?: string | null; decisionReason?: string | null;
+  settlementIdempotencyKey?: string | null; providerRefundId?: string | null;
 };
 export type PosRefundSubmission = { amount: number; reason: string; idempotencyKey: string };
-export type PosRefundDecision = { reason?: string | null };\nexport type PosRefundSettlement = { idempotencyKey: string };
+export type PosRefundDecision = { reason?: string | null };
+export type PosRefundSettlement = { idempotencyKey: string };
 
 export const posOrderService = {
   ...orderEntryService,
