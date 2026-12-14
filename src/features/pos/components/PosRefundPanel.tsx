@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiErrorMessage } from '../../../lib/api';
-import { getIdentityMe } from '../../../lib/identity';
+import { getApplicationBranches, getIdentityMe } from '../../../lib/identity';
 import { posOrderService } from '../services/pos-api';
 import type { PaymentResponse } from '../../../shared/components/OrderEntryWorkspace';
 
@@ -130,10 +130,14 @@ function PaymentRefundCard({ branchId, payment, canManageRefunds }: { branchId: 
 
 export function PosRefundPanel({ branchId, payments }: Props) {
   const identity = useQuery({ queryKey: ['identity', 'me'], queryFn: getIdentityMe });
+  const posBranches = useQuery({
+    queryKey: ['identity', 'application-branches', 'pos'],
+    queryFn: () => getApplicationBranches('pos'),
+  });
   const captured = payments.filter(x => ['captured', 'refundpending', 'refunded'].includes(x.status.toLowerCase()));
   if (!branchId || captured.length === 0) return null;
   const canManageRefunds = Boolean(identity.data?.isOrganizationAdmin ||
-    identity.data?.branchRoles?.some(item => item.branchId === branchId && item.role.toLowerCase() === 'branchmanager'));
+    posBranches.data?.some(item => item.id === branchId && item.role?.toLowerCase() === 'branchmanager'));
   return <section className="feature-panel">
     <div className="feature-panel-heading"><div><h3>Refund approvals & settlement</h3><p>Cashiers can request refunds. Branch managers approve and execute settlements using branch-specific permissions.</p></div></div>
     <div className="order-product-grid">{captured.map(payment =>
