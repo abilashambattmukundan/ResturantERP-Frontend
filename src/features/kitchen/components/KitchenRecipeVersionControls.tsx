@@ -96,7 +96,7 @@ export function KitchenRecipeVersionControls({ branchId, productId, version }: {
       {governance.data?.approvalStatus === 'approved' ? <p className="muted-copy">Approved · effective from {governance.data.effectiveFromUtc ? new Date(governance.data.effectiveFromUtc).toLocaleString() : '—'}</p> : <label>Effective from (local time)<input type="datetime-local" value={effectiveFrom} onChange={event => setEffectiveFrom(event.target.value)}/></label>}
       <div className="action-row">
         <button className="table-action" disabled={!submitted || !effectiveFrom || approve.isPending || approved} onClick={() => approve.mutate()}>{approve.isPending ? 'Approving…' : approved ? 'Approved' : 'Manager approve'}</button>
-        <button className="primary-action" disabled={activate.isPending || (submitted && !approved)} onClick={() => activate.mutate()}>{activate.isPending ? 'Activating…' : 'Activate version'}</button>
+        <button className="primary-action" disabled={activate.isPending || !approved} onClick={() => activate.mutate()}>{activate.isPending ? 'Activating…' : 'Activate version'}</button>
       </div>
       {message && <p role="status" className="muted-copy">{message}</p>}
     </div>
