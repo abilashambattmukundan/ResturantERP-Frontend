@@ -1,0 +1,106 @@
+import { useEffect, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiErrorMessage } from '../../../lib/api';
+import { kitchenService, type KitchenRecipeVersion, type KitchenRecipeDraftIngredient } from '../services/kitchen-api';
+
+export function KitchenRecipeVersionControls({ branchId, productId, version }: {
+  branchId: string; productId: string; version: KitchenRecipeVersion;
+}) {
+  const queryClient = useQueryClient();
+  const [lines, setLines] = useState<KitchenRecipeDraftIngredient[]>([]);
+  const [yieldQuantity, setYieldQuantity] = useState(String(version.yieldQuantity));
+  const [notes, setNotes] = useState(version.notes ?? '');
+  const [effectiveFrom, setEffectiveFrom] = useState(new Date().toISOString().slice(0, 16));
+  const [actualYield, setActualYield] = useState('');
+  const [reason, setReason] = useState('');
+  const [message, setMessage] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const [approved, setApproved] = useState(false);
+  const ingredients = useQuery({ queryKey: ['kitchen', 'ingredients', branchId], queryFn: () => kitchenService.ingredients(branchId) });
+  useEffect(() => {
+    setLines(version.ingredients.map(line => ({ productId: line.productId, variantId: line.variantId ?? null, unitId: line.unitId, quantity: line.quantity, wastePercentage: line.wastePercentage })));
+    setYieldQuantity(String(version.yieldQuantity));
+    setNotes(version.notes ?? '');
+  }, [version.id, version.ingredients, version.yieldQuantity, version.notes]);
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ['kitchen', 'recipe-versions', branchId, productId] });
+    void queryClient.invalidateQueries({ queryKey: ['kitchen', 'recipe-cost', branchId, productId] });
+  };
+  const save = useMutation({
+    mutationFn: () => kitchenService.updateRecipeDraft(branchId, productId, version.id, {
+      yieldQuantity: Number(yieldQuantity), yieldUnitId: version.yieldUnitId, notes,
+      ingredients: lines,
+    }),
+    onSuccess: () => { setMessage('Draft ingredients and substitutions saved.'); refresh(); },
+    onError: error => setMessage(apiErrorMessage(error)),
+  });
+  const submit = useMutation({
+    mutationFn: () => kitchenService.submitRecipeVersion(branchId, productId, version.id),
+    onSuccess: () => { setSubmitted(true); setMessage('Submitted for Branch Manager approval.'); },
+    onError: error => setMessage(apiErrorMessage(error)),
+  });
+  const approve = useMutation({
+    mutationFn: () => kitchenService.approveRecipeVersion(branchId, productId, version.id, {
+      effectiveFromUtc: new Date(effectiveFrom).toISOString(), effectiveToUtc: null, comment: 'Kitchen recipe review approved.',
+    }),
+    onSuccess: () => { setApproved(true); setMessage('Recipe approved and effective date recorded.'); },
+    onError: error => setMessage(apiErrorMessage(error)),
+  });
+  const activate = useMutation({
+    mutationFn: () => kitchenService.activateRecipeVersion(branchId, productId, version.id),
+    onSuccess: () => { setMessage('Recipe version activated.'); refresh(); },
+    onError: error => setMessage(apiErrorMessage(error)),
+  });
+  const variance = useMutation({
+    mutationFn: () => kitchenService.recordYieldVariance(branchId, productId, version.id, { actualYieldQuantity: Number(actualYield), reason }),
+    onSuccess: result => { setMessage('Yield variance recorded: ' + result.variancePercentage + '%.'); setActualYield(''); setReason(''); },
+    onError: error => setMessage(apiErrorMessage(error)),
+  });
+  if (version.status === 'draft') return (
+    <div className="kitchen-recipe-governance">
+      <h4>Edit draft ingredients and substitutions</h4>
+      {ingredients.isLoading ? <p>Loading ingredient catalog…</p> : ingredients.isError ? <p className="error-text">{apiErrorMessage(ingredients.error)}</p> : <>
+        {lines.map((line, index) => {
+          const selected = ingredients.data?.find(item => item.productId === line.productId);
+          return <div className="form-grid" key={line.productId + '-' + index}>
+            <label>Ingredient<select value={line.productId} onChange={event => {
+              const option = ingredients.data?.find(item => item.productId === event.target.value);
+              setLines(current => current.map((item, i) => i === index ? { ...item, productId: event.target.value, unitId: option?.unitId ?? item.unitId, variantId: null } : item));
+            }}>{(ingredients.data ?? []).map(item => <option key={item.productId} value={item.productId}>{item.name} · {item.sku}</option>)}</select></label>
+            <label>Quantity<input type="number" min="0.000001" step="0.001" value={line.quantity} onChange={event => setLines(current => current.map((item, i) => i === index ? { ...item, quantity: Number(event.target.value) } : item))}/></label>
+            <label>Unit<input value={selected?.unitCode ?? line.unitId} readOnly /></label>
+            <label>Waste %<input type="number" min="0" max="100" step="0.1" value={line.wastePercentage} onChange={event => setLines(current => current.map((item, i) => i === index ? { ...item, wastePercentage: Number(event.target.value) } : item))}/></label>
+            <button className="table-action" disabled={lines.length <= 1} onClick={() => setLines(current => current.filter((_, i) => i !== index))}>Remove ingredient</button>
+          </div>;
+        })}
+        <button className="table-action" disabled={!ingredients.data?.length || lines.length >= 200} onClick={() => {
+          const used = new Set(lines.map(line => line.productId));
+          const next = ingredients.data?.find(item => !used.has(item.productId));
+          if (next) setLines(current => [...current, { productId: next.productId, unitId: next.unitId, quantity: 1, wastePercentage: 0 }]);
+        }}>Add ingredient</button>
+      </>}
+      <label>Yield quantity<input type="number" min="0.000001" step="0.001" value={yieldQuantity} onChange={event => setYieldQuantity(event.target.value)}/></label>
+      <label>Preparation notes<textarea value={notes} maxLength={2000} onChange={event => setNotes(event.target.value)}/></label>
+      <div className="action-row">
+        <button className="subtle-action" disabled={save.isPending || !lines.length || !Number.isFinite(Number(yieldQuantity)) || Number(yieldQuantity) <= 0 || lines.some(line => line.quantity <= 0 || line.wastePercentage < 0 || line.wastePercentage > 100)} onClick={() => save.mutate()}>{save.isPending ? 'Saving…' : 'Save draft'}</button>
+        <button className="subtle-action" disabled={submit.isPending || save.isPending} onClick={() => submit.mutate()}>{submit.isPending ? 'Submitting…' : 'Submit for approval'}</button>
+      </div>
+      <label>Effective from (local time)<input type="datetime-local" value={effectiveFrom} onChange={event => setEffectiveFrom(event.target.value)}/></label>
+      <div className="action-row">
+        <button className="table-action" disabled={!submitted || approve.isPending || approved} onClick={() => approve.mutate()}>{approve.isPending ? 'Approving…' : approved ? 'Approved' : 'Manager approve'}</button>
+        <button className="primary-action" disabled={activate.isPending || (submitted && !approved)} onClick={() => activate.mutate()}>{activate.isPending ? 'Activating…' : 'Activate version'}</button>
+      </div>
+      {message && <p role="status" className="muted-copy">{message}</p>}
+    </div>
+  );
+  if (version.status === 'active') return (
+    <div className="kitchen-recipe-governance">
+      <h4>Yield variance capture</h4>
+      <div className="form-grid"><label>Actual yield<input type="number" min="0.000001" step="0.001" value={actualYield} onChange={event => setActualYield(event.target.value)}/></label>
+        <label>Reason<input value={reason} maxLength={500} onChange={event => setReason(event.target.value)} placeholder="Production batch variance"/></label></div>
+      <button className="table-action" disabled={variance.isPending || !Number.isFinite(Number(actualYield)) || Number(actualYield) <= 0 || !reason.trim()} onClick={() => variance.mutate()}>{variance.isPending ? 'Recording…' : 'Record yield variance'}</button>
+      {message && <p role="status" className="muted-copy">{message}</p>}
+    </div>
+  );
+  return null;
+}
