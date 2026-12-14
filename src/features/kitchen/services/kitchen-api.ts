@@ -29,6 +29,14 @@ export type KitchenRecipeSummary = {
   productId: string; sku: string; name: string; preparationInstructions?: string | null;
   estimatedPreparationMinutes?: number | null; ingredientCount: number;
 };
+export type KitchenWasteBatchOption = {
+  batchId: string; productId: string; sku: string; productName: string; variantId?: string | null;
+  batchNumber: string; unitId: string; unitCode: string; availableQuantity: number; expiresOn?: string | null;
+};
+export type KitchenWasteRecord = {
+  id: string; branchId: string; wasteNumber: string; category: string;
+  reason: string; recordedAtUtc: string; items: Array<{ batchId: string; batchNumber: string; quantity: number }>;
+};
 export type KitchenRecipeVersion = {
   id: string; productId: string; versionNumber: number; status: 'draft' | 'active' | 'archived';
   yieldQuantity: number; yieldUnitId: string; notes?: string | null;
@@ -60,6 +68,12 @@ export const kitchenService = {
     (await api.post<KitchenRecipeVersion>(endpoints.kitchen.recipeVersions(branchId, productId), body)).data,
   activateRecipeVersion: async (branchId: string, productId: string, versionId: string) =>
     (await api.post<KitchenRecipeVersion>(endpoints.kitchen.activateRecipeVersion(branchId, productId, versionId))).data,
+  wasteCategories: async (branchId: string) => (await api.get<string[]>(endpoints.kitchen.wasteCategories(branchId))).data,
+  wasteBatches: async (branchId: string) => (await api.get<KitchenWasteBatchOption[]>(endpoints.kitchen.wasteBatches(branchId))).data,
+  createWasteRecord: async (branchId: string, body: {
+    idempotencyKey: string; category: string; reason: string;
+    items: Array<{ batchId: string; quantity: number }>;
+  }) => (await api.post<KitchenWasteRecord>(endpoints.kitchen.waste(branchId), body)).data,
   setStatus: async (branchId: string, ticketId: string, status: string) => (await api.patch(endpoints.kitchen.status(branchId, ticketId), { status })).data,
   stations: async (branchId: string) => (await api.get<KitchenStation[]>(endpoints.kitchen.stations(branchId))).data,
   createStation: async (branchId: string, body: { code: string; name: string; displayOrder: number; maxConcurrentTickets: number }) =>
