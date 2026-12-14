@@ -183,7 +183,7 @@ export function WaiterBillSplitPanel({
         </button>
       </div>
     </> : <>
-      {split.status === 'Draft' && <div className="bill-split-allocation">
+      {split.status === 'draft' && <div className="bill-split-allocation">
         <p>Assign quantities to guests. The server calculates each guest’s subtotal, tax and total from the original order.</p>
         {items.map(line => {
           const allocated = assignedByLine(line.id);
@@ -214,14 +214,14 @@ export function WaiterBillSplitPanel({
       <div className="bill-split-guests">
         {split.participants.map(guest => <article className="bill-split-guest" key={guest.id}>
           <div className="feature-panel-heading"><div><h3>{guest.displayName}</h3><p>{guest.seatLabel || 'No seat label'} · {guest.allocations.length} item allocation(s)</p></div>
-            <span className="status-pill">{guest.due <= 0 && split.status !== 'Draft' ? 'Paid' : split.status === 'Draft' ? 'Draft' : 'Due'}</span>
+            <span className="status-pill">{guest.due <= 0 && split.status !== 'draft' ? 'Paid' : split.status === 'draft' ? 'Draft' : 'Due'}</span>
           </div>
           <div className="bill-split-amounts">
             <span>Total <b>{currencyCode} {guest.total.toFixed(2)}</b></span>
             <span>Paid <b>{currencyCode} {guest.paid.toFixed(2)}</b></span>
             <span>Due <b>{currencyCode} {guest.due.toFixed(2)}</b></span>
           </div>
-          {split.status === 'Finalized' && guest.due > 0 && <div className="form-grid">
+          {split.status === 'finalized' && guest.due > 0 && <div className="form-grid">
             <label>Payment method<select value={methods[guest.id] ?? 'Cash'}
               onChange={event => setMethods(current => ({ ...current, [guest.id]: event.target.value as BillSplitPaymentRequest['method'] }))}>
               <option value="Cash">Cash</option><option value="Card">Card</option><option value="Upi">UPI</option>
