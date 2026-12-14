@@ -18,7 +18,7 @@ function PaymentRefundCard({ branchId, payment, canManageRefunds }: { branchId: 
   const refunds = useQuery({
     queryKey: key,
     queryFn: () => posOrderService.listRefunds(branchId, payment.id),
-    enabled: ['captured', 'refundpending'].includes(payment.status.toLowerCase()),
+    enabled: ['captured', 'refundpending', 'refunded'].includes(payment.status.toLowerCase()),
   });
   const refresh = () => client.invalidateQueries({ queryKey: key });
   const request = useMutation({
@@ -130,7 +130,7 @@ function PaymentRefundCard({ branchId, payment, canManageRefunds }: { branchId: 
 
 export function PosRefundPanel({ branchId, payments }: Props) {
   const identity = useQuery({ queryKey: ['identity', 'me'], queryFn: getIdentityMe });
-  const captured = payments.filter(x => ['captured', 'refundpending'].includes(x.status.toLowerCase()));
+  const captured = payments.filter(x => ['captured', 'refundpending', 'refunded'].includes(x.status.toLowerCase()));
   if (!branchId || captured.length === 0) return null;
   const canManageRefunds = Boolean(identity.data?.isOrganizationAdmin ||
     identity.data?.branchRoles?.some(item => item.branchId === branchId && item.role.toLowerCase() === 'branchmanager'));
