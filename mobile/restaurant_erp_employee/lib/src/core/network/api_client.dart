@@ -84,6 +84,7 @@ final apiClientProvider = Provider<Dio>((ref) {
           request.headers['Authorization'] = 'Bearer $token';
           handler.resolve(await dio.fetch<dynamic>(request));
         } catch (_) {
+          refreshInFlight = null;
           // Refresh failure requires an interactive sign-in. Never loop 401s.
           await sessionStore.clearSession();
           handler.next(error);
