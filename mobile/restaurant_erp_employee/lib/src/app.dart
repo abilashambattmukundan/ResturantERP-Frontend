@@ -28,3 +28,4 @@ class RestaurantErpEmployeeApp extends StatelessWidget {
       home: const AuthenticationGate(),
     );
   }
+}
