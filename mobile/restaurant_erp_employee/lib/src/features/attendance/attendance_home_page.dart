@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/security/auth_providers.dart';
 import '../branch/branch.dart';
 import '../branch/branch_providers.dart';
 import 'attendance_providers.dart';
@@ -25,6 +26,12 @@ class AttendanceHomePage extends ConsumerWidget {
             tooltip: 'Refresh',
             onPressed: () => ref.invalidate(myAttendanceProvider),
             icon: const Icon(Icons.refresh_rounded),
+          ),
+          IconButton(
+            tooltip: 'Sign out',
+            onPressed: () =>
+                ref.read(authenticatedProvider.notifier).signOut(),
+            icon: const Icon(Icons.logout_rounded),
           ),
         ],
       ),
