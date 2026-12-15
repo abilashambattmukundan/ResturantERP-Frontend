@@ -2,6 +2,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/api_client.dart';
+import '../../core/security/session_store.dart';
 import '../branch/branch_providers.dart';
 import 'attendance_record.dart';
 import 'attendance_correction_request.dart';
@@ -17,13 +18,16 @@ final attendanceOutboxStoreProvider = Provider<AttendanceOutboxStore>((ref) {
 
 final attendanceOutboxProvider =
     FutureProvider<List<AttendanceOutboxEvent>>((ref) {
-  return ref.watch(attendanceOutboxStoreProvider).all();
+  final ownerScope = await ref.watch(sessionStoreProvider).readIdentityScope();
+  if (ownerScope == null) return const <AttendanceOutboxEvent>[];
+  return ref.watch(attendanceOutboxStoreProvider).all(ownerScope: ownerScope);
 });
 
 final attendanceSyncServiceProvider = Provider<AttendanceSyncService>((ref) {
   final service = AttendanceSyncService(
     dio: ref.watch(apiClientProvider),
     store: ref.watch(attendanceOutboxStoreProvider),
+    sessionStore: ref.watch(sessionStoreProvider),
     onChanged: () {
       ref.invalidate(attendanceOutboxProvider);
       ref.invalidate(myAttendanceProvider);
