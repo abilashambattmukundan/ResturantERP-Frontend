@@ -58,6 +58,25 @@ jobs:
             echo "flutter_appauth has no standalone Android Gradle file; continuing with the root compile SDK."
           fi
 
+      - name: Prepare Android NDK with retry
+        run: |
+          NDK_VERSION="28.2.13676358"
+          NDK_PATH="$ANDROID_SDK_ROOT/ndk/$NDK_VERSION"
+          for attempt in 1 2 3; do
+            if [ -d "$NDK_PATH" ] && [ -f "$NDK_PATH/source.properties" ]; then
+              echo "NDK $NDK_VERSION is already installed."
+              exit 0
+            fi
+            rm -rf "$NDK_PATH"
+            if yes | sdkmanager --install "ndk;$NDK_VERSION"; then
+              test -f "$NDK_PATH/source.properties" && exit 0
+            fi
+            echo "NDK installation attempt $attempt failed; retrying."
+            sleep 10
+          done
+          echo "Could not install Android NDK $NDK_VERSION after three attempts."
+          exit 1
+
       - name: Format Dart sources
         run: dart format .
 
