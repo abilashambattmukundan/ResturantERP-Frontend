@@ -57,7 +57,10 @@ flutter run
 - OIDC authorization-code/PKCE sign-in integration and secure token storage.
 - Secure branch selection using the HRMS `GET /api/v1/hrms/branches` endpoint.
 - Attendance history using `GET /api/v1/hrms/my/attendance`.
-- Punch-in and punch-out using the existing HRMS attendance endpoints.
+- Punch-in and punch-out through a SQLCipher-encrypted local outbox and `POST /api/v1/hrms/attendance/sync`.
+- Per-event accepted, rejected and conflict reconciliation; pending events survive process restarts.
+- Automatic synchronization when connectivity returns, with manual retry for rejected/conflicting events.
+- Cached last-confirmed punch state to permit offline clock actions without presenting queued punches as confirmed.
 - Sign-out and local session clearing.
 - Widget and model parsing tests.
 - CI workflow for Dart formatting, analysis, tests and Android debug build.
@@ -65,7 +68,7 @@ flutter run
 ## Remaining implementation
 
 - Refresh-token lifecycle and account logout/revocation.
-- Idempotent offline attendance outbox and conflict reconciliation.
+- Real-device validation of SQLCipher storage, connectivity transitions, process termination and clock skew.
 - Shift roster and break display.
 - Leave request/balance and payslip self-service screens.
 - Attendance correction request workflow (backend contract extension).
