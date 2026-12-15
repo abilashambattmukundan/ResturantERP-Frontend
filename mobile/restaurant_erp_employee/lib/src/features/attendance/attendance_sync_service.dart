@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
+import 'package:geolocator/geolocator.dart';
 
 import 'attendance_outbox_store.dart';
 import '../../core/security/session_store.dart';
@@ -46,7 +47,37 @@ class AttendanceSyncService {
     if (ownerScope == null || ownerScope.isEmpty) {
       throw StateError('Sign in again before recording attendance.');
     }
-    await _store.enqueue(action, branchId: branchId, ownerScope: ownerScope);
+    Position? position;
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (serviceEnabled) {
+        var permission = await Geolocator.checkPermission();
+        if (permission == LocationPermission.denied) {
+          permission = await Geolocator.requestPermission();
+        }
+        if (permission == LocationPermission.whileInUse ||
+            permission == LocationPermission.always) {
+          position = await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.high,
+              timeLimit: Duration(seconds: 8),
+            ),
+          );
+        }
+      }
+    } catch (_) {
+      // Keep the event durable without coordinates. A branch with mandatory
+      // geofencing will reject it server-side rather than silently bypass policy.
+    }
+    await _store.enqueue(
+      action,
+      branchId: branchId,
+      ownerScope: ownerScope,
+      latitude: position?.latitude,
+      longitude: position?.longitude,
+      accuracyMeters: position == null ? null : position.accuracy.ceil(),
+      locationCapturedAtUtc: position?.timestamp.toUtc(),
+    );
     _onChanged();
     await syncPending(branchId: branchId);
   }
