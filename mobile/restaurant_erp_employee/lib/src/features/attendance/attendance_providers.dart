@@ -5,6 +5,7 @@ import '../../core/network/api_client.dart';
 import '../../core/security/session_store.dart';
 import '../branch/branch_providers.dart';
 import 'attendance_record.dart';
+import 'attendance_correction_request.dart';
 import 'attendance_repository.dart';
 
 final attendanceRepositoryProvider = Provider<AttendanceRepository>(
@@ -21,6 +22,16 @@ final myAttendanceProvider = FutureProvider<List<AttendanceRecord>>((ref) async 
       );
 });
 
+
+final myAttendanceCorrectionRequestsProvider =
+    FutureProvider<List<AttendanceCorrectionRequest>>((ref) async {
+  final branch = await ref.watch(selectedBranchProvider.future);
+  if (branch == null) return const <AttendanceCorrectionRequest>[];
+  return ref.watch(attendanceRepositoryProvider).getMyCorrectionRequests(
+        branchId: branch.id,
+      );
+});
+
 final attendanceActionsProvider =
     AsyncNotifierProvider<AttendanceActionsNotifier, void>(
   AttendanceActionsNotifier.new,
@@ -29,6 +40,30 @@ final attendanceActionsProvider =
 class AttendanceActionsNotifier extends AsyncNotifier<void> {
   @override
   Future<void> build() async {}
+
+
+  Future<void> submitCorrection({
+    required String attendanceId,
+    required String status,
+    required DateTime? punchInUtc,
+    required DateTime? punchOutUtc,
+    required String reason,
+  }) async {
+    final branch = await ref.read(selectedBranchProvider.future);
+    if (branch == null) throw StateError('Select a branch before requesting a correction.');
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      await ref.read(attendanceRepositoryProvider).createCorrectionRequest(
+            branchId: branch.id,
+            attendanceId: attendanceId,
+            status: status,
+            punchInUtc: punchInUtc,
+            punchOutUtc: punchOutUtc,
+            reason: reason,
+          );
+      ref.invalidate(myAttendanceCorrectionRequestsProvider);
+    });
+  }
 
   Future<void> punchIn() => _submit(
         '/api/v1/hrms/attendance/punch-in',
