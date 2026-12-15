@@ -52,9 +52,22 @@ class AttendanceOutboxStore {
 
   final FlutterSecureStorage _secureStorage;
   Database? _database;
+  Future<Database>? _databaseFuture;
 
   Future<Database> get database async {
     if (_database != null) return _database!;
+    if (_databaseFuture != null) return _databaseFuture!;
+    final opening = _openDatabase();
+    _databaseFuture = opening;
+    try {
+      return await opening;
+    } catch (_) {
+      _databaseFuture = null;
+      rethrow;
+    }
+  }
+
+  Future<Database> _openDatabase() async {
     const keyName = 'attendance_outbox_sqlcipher_key';
     var key = await _secureStorage.read(key: keyName);
     if (key == null) {
@@ -198,7 +211,16 @@ class AttendanceOutboxStore {
   }
 
   Future<void> close() async {
-    await _database?.close();
+    final opening = _databaseFuture;
+    if (opening != null) {
+      try {
+        final db = await opening;
+        await db.close();
+      } catch (_) {
+        // An unopened database has nothing to close.
+      }
+    }
     _database = null;
+    _databaseFuture = null;
   }
 }
