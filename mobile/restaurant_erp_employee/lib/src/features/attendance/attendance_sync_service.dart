@@ -65,6 +65,7 @@ class AttendanceSyncService {
         if (outcomes is! List) {
           throw const FormatException('Attendance sync response is invalid.');
         }
+        if (outcomes.length != events.length) break;
         for (final item in outcomes) {
           if (item is! Map) continue;
           final eventId = item['eventId']?.toString();
