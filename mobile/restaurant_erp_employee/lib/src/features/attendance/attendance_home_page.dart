@@ -199,7 +199,7 @@ class AttendanceHomePage extends ConsumerWidget {
                                                   .retry(event.eventId);
                                               await ref
                                                   .read(attendanceSyncServiceProvider)
-                                                  .syncPending(branchId: branch.id);
+                                                  .syncPending(branchId: event.branchId);
                                             },
                                           ),
                                   ),
