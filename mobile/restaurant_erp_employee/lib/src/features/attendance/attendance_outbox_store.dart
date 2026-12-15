@@ -87,6 +87,9 @@ class AttendanceOutboxStore {
           await db.execute(
             "ALTER TABLE attendance_outbox ADD COLUMN branch_id TEXT NOT NULL DEFAULT ''",
           );
+          await db.execute(
+            "UPDATE attendance_outbox SET state = 'rejected', message = 'Branch context unavailable; create a new punch.' WHERE branch_id = '' AND state = 'pending'",
+          );
         }
       },
     );
