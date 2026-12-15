@@ -21,6 +21,10 @@ For Android AppAuth, set the appAuthRedirectScheme manifest placeholder in
 `android/app/build.gradle.kts` to `com.restaurant.erp.employee`. Register the
 matching redirect URI with the identity provider.
 
+For Android release builds using SQLCipher, ensure `android/app/proguard-rules.pro`
+contains `-keep class net.sqlcipher.** { *; }`. The Flutter CI workflow creates this
+rule before building the release APK.
+
 ## Configure OIDC
 
 Use a public mobile client with Authorization Code + PKCE. Do not embed a client
