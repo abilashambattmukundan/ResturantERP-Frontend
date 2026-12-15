@@ -73,6 +73,14 @@ jobs:
       - name: Build Android release APK
         run: flutter build apk --release
 
+      - name: Verify SQLCipher persistence on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_2
+          script: flutter test integration_test/attendance_outbox_persistence_test.dart
+
   validate-ios:
     name: Analyze, test and build iOS
     runs-on: macos-latest
