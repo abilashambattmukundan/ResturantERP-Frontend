@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../branch/branch_providers.dart';
-import 'employee_self_service_repository.dart';
 import 'self_service_providers.dart';
 
 class EmployeeSelfServicePage extends StatelessWidget {
@@ -231,7 +230,7 @@ class _LeaveRequestDialogState extends ConsumerState<_LeaveRequestDialog> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   DropdownButtonFormField<String>(
-                    value: _leaveTypeId,
+                    initialValue: _leaveTypeId,
                     decoration: const InputDecoration(labelText: 'Leave type'),
                     items: activeTypes
                         .map(
