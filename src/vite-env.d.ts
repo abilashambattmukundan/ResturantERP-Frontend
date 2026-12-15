@@ -1,0 +1,12 @@
+/// <reference types="vite/client" />
+/// <reference types="vite-plugin-pwa/client" />
+interface ImportMetaEnv {
+  readonly VITE_APP_CODE?: string;
+  readonly VITE_API_BASE_URL?: string;
+  readonly VITE_ENTRA_TENANT_ID?: string;
+  readonly VITE_ENTRA_CLIENT_ID?: string;
+  readonly VITE_ENTRA_AUTHORITY?: string;
+  readonly VITE_ENTRA_SCOPES?: string;
+  readonly VITE_PUBLIC_BRANCH_ID?: string;
+}
+interface ImportMeta { readonly env: ImportMetaEnv }

@@ -1,0 +1,113 @@
+import { api } from '../../../lib/api';
+import { endpoints } from '../../../lib/endpoints';
+
+export type CatalogProduct = { id: string; sku: string; name: string; description?: string; status: string; categoryId?: string; fulfilmentType?: string };
+
+export type UserApplicationBranchRole = {
+  membershipId: string;
+  branchId: string;
+  applicationCode: string;
+  role: string;
+  isActive: boolean;
+};
+
+export type SubscriptionBundle = {
+  code: string;
+  name: string;
+  priceAmount: number;
+  currencyCode: string;
+  billingCycle: string;
+  applications: Array<{ applicationCode: string; features: Array<{ featureCode: string }> }>;
+};
+
+export type ApplicationSubscription = {
+  id: string;
+  organizationId: string;
+  applicationCode: string;
+  subscriptionReference: string;
+  status: string;
+  startsAtUtc: string;
+  currentPeriodStartsAtUtc: string;
+  currentPeriodEndsAtUtc: string;
+  trialEndsAtUtc?: string | null;
+  autoRenew: boolean;
+  isEffectiveNow: boolean;
+  features: string[];
+};
+
+export type BranchApplicationEntitlement = {
+  branchId: string;
+  applicationCode: string;
+  isEnabled: boolean;
+  features: string[];
+};
+
+export type SubscriptionCheckout = {
+  id: string;
+  bundleCode: string;
+  branchIds: string[];
+  amount: number;
+  currencyCode: string;
+  billingCycle: string;
+  status: string;
+  providerOrderId?: string | null;
+  gatewayKeyId?: string | null;
+  providerPaymentId?: string | null;
+  createdAtUtc: string;
+  paidAtUtc?: string | null;
+  provisionedAtUtc?: string | null;
+};
+
+export const organizationService = {
+  current: async () => (await api.get('/organizations/current')).data,
+  license: async () => (await api.get('/organizations/current/license')).data,
+  branches: async () => (await api.get(endpoints.branches)).data,
+  users: async () => (await api.get(endpoints.identity.users)).data,
+  createUser: async (body: unknown) => (await api.post(endpoints.identity.users, body)).data,
+  updateUserStatus: async (id: string, isActive: boolean) => (await api.patch(endpoints.identity.users + id + '/status', { isActive })).data,
+  changeUserRole: async (id: string, body: unknown) => (await api.put(endpoints.identity.users + id + '/role', body)).data,
+  replaceUserBranches: async (id: string, branchIds: string[]) => (await api.put(endpoints.identity.users + id + '/branch-access', { branchIds })).data,
+  applicationRoles: async (membershipId: string) =>
+    (await api.get<UserApplicationBranchRole[]>('/subscriptions/users/' + membershipId + '/applications/roles')).data,
+  assignApplicationBranchRole: async (membershipId: string, applicationCode: string, branchId: string, role: string) =>
+    (await api.put('/subscriptions/users/' + membershipId + '/applications/' + applicationCode + '/branches/' + branchId + '/role', { role })).data,
+  revokeApplicationBranchRole: async (membershipId: string, applicationCode: string, branchId: string) =>
+    (await api.delete('/subscriptions/users/' + membershipId + '/applications/' + applicationCode + '/branches/' + branchId + '/role')).data,
+  applicationSubscriptions: async () => (await api.get<ApplicationSubscription[]>('/subscriptions/applications')).data,
+  applicationBranchEntitlements: async (applicationCode: string) =>
+    (await api.get<BranchApplicationEntitlement[]>('/subscriptions/applications/' + applicationCode + '/branches')).data,
+  configureApplicationBranch: async (applicationCode: string, branchId: string, body: { isEnabled: boolean; features: string[] }) =>
+    (await api.put('/subscriptions/applications/' + applicationCode + '/branches/' + branchId, body)).data,
+  cancelApplicationSubscription: async (applicationCode: string) =>
+    (await api.post('/subscriptions/applications/' + applicationCode + '/cancel')).data,
+  applicationAccessAuditEvents: async (take = 100) =>
+    (await api.get('/subscriptions/audit-events', { params: { take } })).data,
+  subscriptionBundles: async () => (await api.get<SubscriptionBundle[]>('/customer/subscription-bundles')).data,
+  createSubscriptionCheckout: async (body: { bundleCode: string; idempotencyKey: string; branchIds: string[] }) =>
+    (await api.post<SubscriptionCheckout>('/customer/subscription-checkouts', body)).data,
+  subscriptionCheckout: async (checkoutId: string) =>
+    (await api.get<SubscriptionCheckout>('/customer/subscription-checkouts/' + checkoutId)).data,
+};
+
+export const catalogService = {
+  categories: async () => (await api.get('/catalog/categories')).data,
+  units: async () => (await api.get('/catalog/units')).data,
+  taxProfiles: async () => (await api.get('/catalog/tax-profiles')).data,
+  products: async (params?: Record<string, unknown>) => (await api.get<CatalogProduct[]>('/catalog/products', { params })).data,
+  product: async (id: string) => (await api.get('/catalog/products/' + id)).data,
+  createProduct: async (body: unknown) => (await api.post('/catalog/products', body)).data,
+  updateProduct: async (id: string, body: unknown) => (await api.put('/catalog/products/' + id, body)).data,
+  setProductStatus: async (id: string, status: string) => (await api.patch('/catalog/products/' + id + '/status', { status })).data,
+  addPrice: async (id: string, body: unknown) => (await api.post('/catalog/products/' + id + '/prices', body)).data,
+  assortment: async (branchId: string) => (await api.get(endpoints.catalog.assortment(branchId))).data,
+  batches: async (branchId: string) => (await api.get(endpoints.catalog.batches(branchId))).data,
+};
+
+export type BranchRecord={id:string;name:string;code:string;address:{addressLine1:string;addressLine2?:string|null;city:string;state:string;postalCode:string;countryCode:string};timeZoneId:string;isActive:boolean;businessHours:Array<{dayOfWeek:number;isClosed:boolean;opensAt?:string|null;closesAt?:string|null;closesNextDay:boolean}>};
+
+export const branchAdminService={
+  list:async()=>(await api.get<BranchRecord[]>('/branches/')).data,
+  create:async(body:unknown)=>(await api.post('/branches/',body)).data,
+  update:async(id:string,body:unknown)=>(await api.put('/branches/'+id,body)).data,
+  setStatus:async(id:string,isActive:boolean)=>(await api.patch('/branches/'+id+'/status',{isActive})).data,
+};

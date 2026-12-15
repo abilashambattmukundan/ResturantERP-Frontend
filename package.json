@@ -1,0 +1,56 @@
+{
+  "name": "restauranterp-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b --pretty false",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "build:all": "npm run build:management && npm run build:pos && npm run build:waiter && npm run build:kitchen && npm run build:token-display && npm run build:online-ordering && npm run build:operations && npm run build:hrms",
+    "build:management": "tsc -b && cross-env VITE_APP_CODE=management vite build --outDir dist/management",
+    "build:pos": "tsc -b && cross-env VITE_APP_CODE=pos vite build --outDir dist/pos",
+    "build:waiter": "tsc -b && cross-env VITE_APP_CODE=waiter vite build --outDir dist/waiter",
+    "build:kitchen": "tsc -b && cross-env VITE_APP_CODE=kitchen vite build --outDir dist/kitchen",
+    "build:token-display": "tsc -b && cross-env VITE_APP_CODE=token-display vite build --outDir dist/token-display",
+    "build:online-ordering": "tsc -b && cross-env VITE_APP_CODE=online-ordering vite build --outDir dist/online-ordering",
+    "build:operations": "tsc -b && cross-env VITE_APP_CODE=operations vite build --outDir dist/operations",
+    "build:hrms": "tsc -b && cross-env VITE_APP_CODE=hrms vite build --outDir dist/hrms",
+    "check:component-size": "node scripts/check-component-size.mjs",
+    "check:feature-boundaries": "node scripts/check-feature-boundaries.mjs",
+    "check:app-isolation": "node scripts/check-app-isolation.mjs"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.90.0",
+    "@tanstack/react-table": "^8.21.3",
+    "axios": "^1.13.2",
+    "lucide-react": "^0.468.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router-dom": "^7.11.0",
+    "zod": "^4.1.12",
+    "@azure/msal-browser": "^4.27.0",
+    "@microsoft/signalr": "^10.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.1",
+    "eslint": "^9.39.0",
+    "globals": "^16.5.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.48.1",
+    "vite": "^7.2.2",
+    "vitest": "^4.0.8",
+    "cross-env": "^10.1.0",
+    "vite-plugin-pwa": "^1.2.0"
+  },
+  "overrides": {
+    "rollup": "4.52.5"
+  }
+}

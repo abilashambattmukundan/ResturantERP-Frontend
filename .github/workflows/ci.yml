@@ -1,0 +1,37 @@
+name: Frontend CI
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: frontend-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [management, pos, waiter, kitchen, token-display, online-ordering, operations, hrms]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps --no-audit --no-fund
+      - name: TypeScript validation
+        run: npm run typecheck
+      - name: Component size guard
+        run: npm run check:component-size
+      - name: Feature boundary guard
+        run: npm run check:feature-boundaries
+      - name: Application isolation guard
+        run: npm run check:app-isolation
+      - name: Unit tests
+        run: npm test
+      - name: Build application
+        run: npm run build:${{ matrix.app }}
