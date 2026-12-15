@@ -19,6 +19,7 @@ class AttendanceSyncService {
   final void Function() _onChanged;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   bool _syncing = false;
+  bool _syncAgain = false;
   bool _started = false;
 
   void start() {
@@ -43,7 +44,10 @@ class AttendanceSyncService {
   }
 
   Future<void> syncPending({String? branchId}) async {
-    if (_syncing) return;
+    if (_syncing) {
+      _syncAgain = true;
+      return;
+    }
     _syncing = true;
     try {
       while (true) {
@@ -66,10 +70,11 @@ class AttendanceSyncService {
         }
         if (outcomes.length != batchEvents.length) break;
         for (final item in outcomes) {
-          if (item is! Map) continue;
+          if (item is! Map) return;
           final eventId = item['eventId']?.toString();
           final outcome = item['outcome']?.toString();
-          if (eventId == null || outcome == null) continue;
+          if (eventId == null || outcome == null ||
+              !const {'accepted', 'rejected', 'conflict'}.contains(outcome)) return;
           await _store.applyOutcome(
             eventId,
             outcome,
@@ -88,6 +93,10 @@ class AttendanceSyncService {
     } finally {
       _syncing = false;
       _onChanged();
+      if (_syncAgain) {
+        _syncAgain = false;
+        unawaited(syncPending());
+      }
     }
   }
 
