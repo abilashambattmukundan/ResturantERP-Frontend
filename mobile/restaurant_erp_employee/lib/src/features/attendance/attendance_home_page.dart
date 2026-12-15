@@ -1,137 +1,284 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
-class AttendanceHomePage extends StatelessWidget {
+import '../branch/branch.dart';
+import '../branch/branch_providers.dart';
+import 'attendance_providers.dart';
+import 'attendance_record.dart';
+
+class AttendanceHomePage extends ConsumerWidget {
   const AttendanceHomePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final branches = ref.watch(availableBranchesProvider);
+    final selectedBranch = ref.watch(selectedBranchProvider);
+    final attendance = ref.watch(myAttendanceProvider);
+    final actions = ref.watch(attendanceActionsProvider);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('My attendance'),
         actions: <Widget>[
           IconButton(
-            tooltip: 'Notifications',
-            onPressed: () {},
-            icon: const Icon(Icons.notifications_none_rounded),
+            tooltip: 'Refresh',
+            onPressed: () => ref.invalidate(myAttendanceProvider),
+            icon: const Icon(Icons.refresh_rounded),
           ),
         ],
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: <Widget>[
-            const _WelcomeHeader(),
-            const SizedBox(height: 20),
-            const _TodayAttendanceCard(),
-            const SizedBox(height: 16),
-            const _QuickActions(),
-            const SizedBox(height: 20),
-            Text('This week', style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 12),
-            const _EmptyWeekCard(),
-            const SizedBox(height: 20),
-            Text('Employee services',
-                style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 12),
-            const _ServiceTile(
-              icon: Icons.calendar_month_rounded,
-              title: 'My shifts',
-              subtitle: 'View your upcoming roster',
-            ),
-            const SizedBox(height: 10),
-            const _ServiceTile(
-              icon: Icons.event_available_rounded,
-              title: 'Leave requests',
-              subtitle: 'Apply for leave and check decisions',
-            ),
-            const SizedBox(height: 10),
-            const _ServiceTile(
-              icon: Icons.receipt_long_rounded,
-              title: 'Payslips',
-              subtitle: 'Access approved monthly payslips',
-            ),
-            const SizedBox(height: 20),
-            const _SetupNotice(),
-          ],
+        child: branches.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, stack) => _ErrorState(
+            message: 'Unable to load your branches.',
+            onRetry: () => ref.invalidate(availableBranchesProvider),
+          ),
+          data: (items) {
+            if (items.isEmpty) {
+              return const _MessageState(
+                icon: Icons.store_outlined,
+                title: 'No branch access',
+                message: 'Your HRMS account has no active branch assigned.',
+              );
+            }
+            return selectedBranch.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, stack) => _ErrorState(
+                message: 'Unable to restore your selected branch.',
+                onRetry: () => ref.invalidate(selectedBranchProvider),
+              ),
+              data: (branch) {
+                if (branch == null) {
+                  return _BranchPicker(
+                    branches: items,
+                    onSelected: (value) => ref
+                        .read(selectedBranchProvider.notifier)
+                        .select(value),
+                  );
+                }
+                final todayRecord = attendance.valueOrNull
+                    ?.where((record) =>
+                        DateUtils.isSameDay(record.workDate, DateTime.now()))
+                    .firstOrNull;
+                final isPunchedIn = todayRecord?.punchInUtc != null &&
+                    todayRecord?.punchOutUtc == null;
+                return ListView(
+                  padding: const EdgeInsets.all(20),
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            'Good day',
+                            style: Theme.of(context).textTheme.headlineMedium,
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: () => ref
+                              .read(selectedBranchProvider.notifier)
+                              .clear(),
+                          icon: const Icon(Icons.swap_horiz_rounded),
+                          label: const Text('Branch'),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      branch.name,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 20),
+                    _TodayCard(record: todayRecord),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: actions.isLoading || isPunchedIn
+                                ? null
+                                : () => _runAction(
+                                      context,
+                                      ref.read(
+                                        attendanceActionsProvider.notifier,
+                                      ),
+                                      true,
+                                    ),
+                            icon: const Icon(Icons.login_rounded),
+                            label: const Text('Clock in'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: actions.isLoading || !isPunchedIn
+                                ? null
+                                : () => _runAction(
+                                      context,
+                                      ref.read(
+                                        attendanceActionsProvider.notifier,
+                                      ),
+                                      false,
+                                    ),
+                            icon: const Icon(Icons.logout_rounded),
+                            label: const Text('Clock out'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (actions.hasError) ...<Widget>[
+                      const SizedBox(height: 10),
+                      Text(
+                        'Attendance action failed. Please refresh and try again.',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 24),
+                    Text(
+                      'Recent attendance',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 10),
+                    attendance.when(
+                      loading: () => const LinearProgressIndicator(),
+                      error: (error, stack) => _ErrorState(
+                        message: 'Unable to load attendance history.',
+                        onRetry: () => ref.invalidate(myAttendanceProvider),
+                      ),
+                      data: (records) => records.isEmpty
+                          ? const _MessageState(
+                              icon: Icons.event_busy_outlined,
+                              title: 'No attendance records',
+                              message:
+                                  'Your confirmed attendance history will appear here.',
+                            )
+                          : Column(
+                              children: records
+                                  .map((record) => _AttendanceRow(
+                                        date: record.workDate,
+                                        status: record.status,
+                                        punchIn: record.punchInUtc,
+                                        punchOut: record.punchOutUtc,
+                                      ))
+                                  .toList(growable: false),
+                            ),
+                    ),
+                    const SizedBox(height: 24),
+                    const _ServiceTile(
+                      icon: Icons.calendar_month_rounded,
+                      title: 'My shifts',
+                      subtitle: 'View your upcoming roster',
+                    ),
+                    const SizedBox(height: 10),
+                    const _ServiceTile(
+                      icon: Icons.event_available_rounded,
+                      title: 'Leave requests',
+                      subtitle: 'Apply for leave and check decisions',
+                    ),
+                    const SizedBox(height: 10),
+                    const _ServiceTile(
+                      icon: Icons.receipt_long_rounded,
+                      title: 'Payslips',
+                      subtitle: 'Access approved monthly payslips',
+                    ),
+                  ],
+                );
+              },
+            );
+          },
         ),
       ),
     );
   }
+
+  Future<void> _runAction(
+    BuildContext context,
+    AttendanceActionsNotifier notifier,
+    bool punchIn,
+  ) async {
+    try {
+      if (punchIn) {
+        await notifier.punchIn();
+      } else {
+        await notifier.punchOut();
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Attendance could not be recorded. Please retry.'),
+          ),
+        );
+      }
+    }
+  }
 }
 
-class _WelcomeHeader extends StatelessWidget {
-  const _WelcomeHeader();
+class _BranchPicker extends StatelessWidget {
+  const _BranchPicker({required this.branches, required this.onSelected});
+
+  final List<EmployeeBranch> branches;
+  final ValueChanged<EmployeeBranch> onSelected;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return ListView(
+      padding: const EdgeInsets.all(20),
       children: <Widget>[
-        Text('Good day', style: Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height: 4),
         Text(
-          'Your workday, shifts and attendance in one place.',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+          'Choose your branch',
+          style: Theme.of(context).textTheme.headlineSmall,
         ),
+        const SizedBox(height: 8),
+        const Text('Select the branch where you are scheduled to work.'),
+        const SizedBox(height: 16),
+        for (final branch in branches)
+          Card(
+            child: ListTile(
+              title: Text(branch.name),
+              subtitle: Text(branch.code),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => onSelected(branch),
+            ),
+          ),
       ],
     );
   }
 }
 
-class _TodayAttendanceCard extends StatelessWidget {
-  const _TodayAttendanceCard();
+class _TodayCard extends StatelessWidget {
+  const _TodayCard({required this.record});
+
+  final AttendanceRecord? record;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final punchIn = record?.punchInUtc;
+    final punchOut = record?.punchOutUtc;
+    final status = record?.status ?? 'Not started';
     return Card(
-      color: colors.primaryContainer,
+      color: Theme.of(context).colorScheme.primaryContainer,
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Row(
-              children: <Widget>[
-                Icon(Icons.access_time_rounded, color: colors.onPrimaryContainer),
-                const SizedBox(width: 8),
-                Text(
-                  'TODAY',
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: colors.onPrimaryContainer,
-                        letterSpacing: 1.2,
-                      ),
-                ),
-                const Spacer(),
-                const _StatusPill(label: 'Not started'),
-              ],
-            ),
-            const SizedBox(height: 18),
+            Text('TODAY', style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: 14),
             Text(
-              '--:--',
-              style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                    color: colors.onPrimaryContainer,
-                    fontWeight: FontWeight.w700,
-                  ),
+              punchIn == null
+                  ? '--:--'
+                  : DateFormat.jm().format(punchIn.toLocal()),
+              style: Theme.of(context).textTheme.displaySmall,
             ),
+            Text('Status: $status'),
+            const SizedBox(height: 8),
             Text(
-              'No confirmed punch-in yet',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colors.onPrimaryContainer,
-                  ),
-            ),
-            const SizedBox(height: 20),
-            const Row(
-              children: <Widget>[
-                Expanded(
-                  child: _TimeMetric(label: 'Scheduled shift', value: 'Not loaded'),
-                ),
-                Expanded(
-                  child: _TimeMetric(label: 'Break', value: 'Not started'),
-                ),
-              ],
+              punchOut == null
+                  ? 'Punch-out: not recorded'
+                  : 'Punch-out: ${DateFormat.jm().format(punchOut.toLocal())}',
             ),
           ],
         ),
@@ -140,89 +287,28 @@ class _TodayAttendanceCard extends StatelessWidget {
   }
 }
 
-class _TimeMetric extends StatelessWidget {
-  const _TimeMetric({required this.label, required this.value});
+class _AttendanceRow extends StatelessWidget {
+  const _AttendanceRow({
+    required this.date,
+    required this.status,
+    required this.punchIn,
+    required this.punchOut,
+  });
 
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(label, style: Theme.of(context).textTheme.labelMedium),
-        const SizedBox(height: 4),
-        Text(value, style: Theme.of(context).textTheme.titleMedium),
-      ],
-    );
-  }
-}
-
-class _StatusPill extends StatelessWidget {
-  const _StatusPill({required this.label});
-
-  final String label;
+  final DateTime date;
+  final String status;
+  final DateTime? punchIn;
+  final DateTime? punchOut;
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.75),
-        borderRadius: BorderRadius.circular(30),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        child: Text(label, style: Theme.of(context).textTheme.labelMedium),
-      ),
-    );
-  }
-}
-
-class _QuickActions extends StatelessWidget {
-  const _QuickActions();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: FilledButton.icon(
-            onPressed: null,
-            icon: const Icon(Icons.login_rounded),
-            label: const Text('Clock in'),
-          ),
+    return Card(
+      child: ListTile(
+        title: Text(DateFormat.yMMMd().format(date)),
+        subtitle: Text(
+          '${punchIn == null ? '—' : DateFormat.jm().format(punchIn.toLocal())}  •  ${punchOut == null ? '—' : DateFormat.jm().format(punchOut.toLocal())}',
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: OutlinedButton.icon(
-            onPressed: null,
-            icon: const Icon(Icons.logout_rounded),
-            label: const Text('Clock out'),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _EmptyWeekCard extends StatelessWidget {
-  const _EmptyWeekCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Card(
-      child: Padding(
-        padding: EdgeInsets.all(18),
-        child: Row(
-          children: <Widget>[
-            Icon(Icons.calendar_today_outlined),
-            SizedBox(width: 12),
-            Expanded(
-              child: Text('Your attendance summary will appear here.'),
-            ),
-          ],
-        ),
+        trailing: Text(status),
       ),
     );
   }
@@ -247,30 +333,58 @@ class _ServiceTile extends StatelessWidget {
         title: Text(title),
         subtitle: Text(subtitle),
         trailing: const Icon(Icons.chevron_right_rounded),
-        onTap: null,
       ),
     );
   }
 }
 
-class _SetupNotice extends StatelessWidget {
-  const _SetupNotice();
+class _ErrorState extends StatelessWidget {
+  const _ErrorState({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    return const Card(
+    return _MessageState(
+      icon: Icons.cloud_off_outlined,
+      title: 'Something went wrong',
+      message: message,
+      action: TextButton(
+        onPressed: onRetry,
+        child: const Text('Try again'),
+      ),
+    );
+  }
+}
+
+class _MessageState extends StatelessWidget {
+  const _MessageState({
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.action,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
       child: Padding(
-        padding: EdgeInsets.all(16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(Icons.info_outline_rounded),
-            SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                'Attendance actions will be enabled after secure sign-in, branch selection and API synchronization are connected. No attendance has been recorded on this screen.',
-              ),
-            ),
+            Icon(icon, size: 40),
+            const SizedBox(height: 12),
+            Text(title, style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 6),
+            Text(message, textAlign: TextAlign.center),
+            if (action != null) action!,
           ],
         ),
       ),
