@@ -64,7 +64,7 @@ export function OrderEntryWorkspace({mode, resolveTableQr = diningService.resolv
  {mode==='pos'&&paidAmount>0&&<section className="receipt-history" aria-label="Receipt print history">
   <div className="feature-panel-heading"><div><h3>Receipt archive</h3><p>Audited print and reprint activity for this order.</p></div></div>
   {receiptHistory.isLoading?<small>Loading receipt history…</small>:receiptHistory.isError?<p className="error-text">{apiErrorMessage(receiptHistory.error)}</p>:
-   receiptHistory.data?.length?<ol>{receiptHistory.data.map((event,index)=><li key={event.printNumber+'-'+event.occurredAtUtc}>Receipt #{event.printNumber} · {new Date(event.occurredAtUtc).toLocaleString()}</li>)}</ol>:<small>No receipt prints recorded yet.</small>}
+   receiptHistory.data?.length?<ol>{receiptHistory.data.map(event=><li key={event.printNumber+'-'+event.occurredAtUtc}>Receipt #{event.printNumber} · {new Date(event.occurredAtUtc).toLocaleString()}</li>)}</ol>:<small>No receipt prints recorded yet.</small>}
  </section>}
  {mode==='pos'&&<section className="receipt-print-only" aria-label="Order payment receipt">
    <header><h1>{data?.branch.name??'Restaurant'}</h1><p>PAYMENT RECEIPT</p></header>
