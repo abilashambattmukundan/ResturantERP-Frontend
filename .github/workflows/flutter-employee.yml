@@ -5,18 +5,12 @@ on:
     paths:
       - "mobile/restaurant_erp_employee/**"
       - ".github/workflows/flutter-employee.yml"
-  push:
-    branches:
-      - "feat/flutter-employee-attendance-app"
-    paths:
-      - "mobile/restaurant_erp_employee/**"
-      - ".github/workflows/flutter-employee.yml"
 
 permissions:
   contents: read
 
 concurrency:
-  group: flutter-employee-${{ github.ref }}
+  group: flutter-employee-pr-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
