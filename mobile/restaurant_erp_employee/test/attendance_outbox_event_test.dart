@@ -23,6 +23,48 @@ void main() {
       expect(payload.containsKey('branchId'), isFalse);
     });
 
+    test('serializes and restores per-event GPS evidence', () {
+      final captured = DateTime.utc(2026, 12, 16, 8, 30);
+      final event = AttendanceOutboxEvent(
+        eventId: 'gps-event',
+        branchId: 'branch-a',
+        ownerScope: 'tenant-a:employee-a',
+        action: 'punch-in',
+        capturedAtUtc: captured,
+        timezoneOffsetMinutes: 330,
+        state: 'pending',
+        latitude: 11.25,
+        longitude: 75.78,
+        accuracyMeters: 12,
+        locationCapturedAtUtc: captured,
+      );
+
+      final payload = event.toSyncJson();
+      expect(payload['latitude'], 11.25);
+      expect(payload['longitude'], 75.78);
+      expect(payload['accuracyMeters'], 12);
+      expect(payload['locationCapturedAtUtc'], captured.toIso8601String());
+
+      final restored = AttendanceOutboxEvent.fromRow(<String, Object?>{
+        'event_id': 'gps-event',
+        'branch_id': 'branch-a',
+        'owner_scope': 'tenant-a:employee-a',
+        'action': 'punch-in',
+        'captured_at_utc': captured.toIso8601String(),
+        'timezone_offset_minutes': 330,
+        'state': 'pending',
+        'message': null,
+        'latitude': 11.25,
+        'longitude': 75.78,
+        'accuracy_meters': 12,
+        'location_captured_at_utc': captured.toIso8601String(),
+      });
+      expect(restored.latitude, 11.25);
+      expect(restored.longitude, 75.78);
+      expect(restored.accuracyMeters, 12);
+      expect(restored.locationCapturedAtUtc, captured);
+    });
+
     test('restores durable rows with branch and conflict state', () {
       final event = AttendanceOutboxEvent.fromRow(<String, Object?>{
         'event_id': 'offline-event-1',
