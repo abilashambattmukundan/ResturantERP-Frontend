@@ -12,16 +12,12 @@ class AuthConfiguration {
   final List<String> scopes;
 
   bool get isConfigured =>
-      issuer.isNotEmpty &&
-      clientId.isNotEmpty &&
-      redirectUrl.isNotEmpty;
+      issuer.isNotEmpty && clientId.isNotEmpty && redirectUrl.isNotEmpty;
 
-  static const String _apiScope = String.fromEnvironment('AUTH_API_SCOPE');
-
-  static const AuthConfiguration current = AuthConfiguration(
-    issuer: String.fromEnvironment('AUTH_ISSUER'),
-    clientId: String.fromEnvironment('AUTH_CLIENT_ID'),
-    redirectUrl: String.fromEnvironment(
+  static final AuthConfiguration current = AuthConfiguration(
+    issuer: const String.fromEnvironment('AUTH_ISSUER'),
+    clientId: const String.fromEnvironment('AUTH_CLIENT_ID'),
+    redirectUrl: const String.fromEnvironment(
       'AUTH_REDIRECT_URL',
       defaultValue: 'com.restaurant.erp.employee:/oauthredirect',
     ),
@@ -29,7 +25,8 @@ class AuthConfiguration {
       'openid',
       'profile',
       'offline_access',
-      if (_apiScope.isNotEmpty) _apiScope,
+      if (const String.fromEnvironment('AUTH_API_SCOPE').isNotEmpty)
+        const String.fromEnvironment('AUTH_API_SCOPE'),
     ],
   );
 }
