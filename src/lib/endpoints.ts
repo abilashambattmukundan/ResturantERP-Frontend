@@ -18,10 +18,10 @@ export const endpoints = {
     cancel: (id: string) => '/orders/' + id + '/cancel', payments: (id: string) => '/orders/' + id + '/payments',
   },
   cashierSession: (branchId: string) => '/branches/' + branchId + '/pos/cashier-session',
-  posPayment: (branchId: string, orderId: string) =>
-    '/branches/' + branchId + '/pos/cashier-session/orders/' + orderId + '/payments',
-  posRefunds: (branchId: string, paymentId: string) =>
-    '/branches/' + branchId + '/pos/cashier-session/payments/' + paymentId + '/refund-requests',
+  posDiscountPolicies: (branchId: string) => '/branches/' + branchId + '/pos/discount-policies',
+  posDiscountOrders: (branchId: string) => '/branches/' + branchId + '/pos/orders',
+  posPayment: (branchId: string, orderId: string) => '/branches/' + branchId + '/pos/cashier-session/orders/' + orderId + '/payments',
+  posRefunds: (branchId: string, paymentId: string) => '/branches/' + branchId + '/pos/cashier-session/payments/' + paymentId + '/refund-requests',
   posRefundDecision: (branchId: string, paymentId: string, refundRequestId: string, decision: 'approve' | 'reject') =>
     '/branches/' + branchId + '/pos/cashier-session/payments/' + paymentId + '/refund-requests/' + refundRequestId + '/' + decision,
   posRefundSettlement: (branchId: string, paymentId: string, refundRequestId: string, method: 'cash' | 'provider') =>
@@ -66,6 +66,11 @@ export const endpoints = {
     trialBalance: (branchId: string) => '/branches/' + branchId + '/accounting/reports/trial-balance',
   },
   operationalMenu: (branchId: string) => '/branches/' + branchId + '/operations/menu',
+  operations: {
+    shifts: (branchId: string) => '/branches/' + branchId + '/operations/shifts',
+    shift: (branchId: string, shiftId: string) => '/branches/' + branchId + '/operations/shifts/' + shiftId,
+    pulse: (branchId: string) => '/branches/' + branchId + '/operations/pulse',
+  },
   tokenDisplay: (branchId: string) => '/branches/' + branchId + '/token-display/active-orders',
   onlineOrdering: {
     menu: (branchId: string) => '/public/branches/' + branchId + '/menu',

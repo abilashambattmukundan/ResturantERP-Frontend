@@ -5,9 +5,9 @@ import { getApplicationBranches, getIdentityMe } from '../../../lib/identity';
 import { posOrderService } from '../services/pos-api';
 import type { PaymentResponse } from '../../../shared/components/OrderEntryWorkspace';
 
-type Props = { branchId: string | null; payments: PaymentResponse[] };
+type Props = { branchId: string | null; registerId: string | null; payments: PaymentResponse[] };
 
-function PaymentRefundCard({ branchId, payment, canManageRefunds }: { branchId: string; payment: PaymentResponse; canManageRefunds: boolean }) {
+function PaymentRefundCard({ branchId, registerId, payment, canManageRefunds }: { branchId: string; registerId: string | null; payment: PaymentResponse; canManageRefunds: boolean }) {
   const client = useQueryClient();
   const [amount, setAmount] = useState(String(payment.amount));
   const [reason, setReason] = useState('');
@@ -37,7 +37,7 @@ function PaymentRefundCard({ branchId, payment, canManageRefunds }: { branchId: 
   const settle = useMutation({
     mutationFn: ({ id, method, idempotencyKey }: {
       id: string; method: 'cash' | 'provider'; idempotencyKey: string;
-    }) => posOrderService.settleRefund(branchId, payment.id, id, method, { idempotencyKey }),
+    }) => posOrderService.settleRefund(branchId, payment.id, id, method, { idempotencyKey, registerId: registerId ?? undefined }),
     onSuccess: result => {
       setError('');
       if (result.status === 'settled' || result.status === 'settlement_failed') {
@@ -128,7 +128,7 @@ function PaymentRefundCard({ branchId, payment, canManageRefunds }: { branchId: 
   </article>;
 }
 
-export function PosRefundPanel({ branchId, payments }: Props) {
+export function PosRefundPanel({ branchId, registerId, payments }: Props) {
   const identity = useQuery({ queryKey: ['identity', 'me'], queryFn: getIdentityMe });
   const posBranches = useQuery({
     queryKey: ['identity', 'application-branches', 'pos'],
@@ -141,6 +141,6 @@ export function PosRefundPanel({ branchId, payments }: Props) {
   return <section className="feature-panel">
     <div className="feature-panel-heading"><div><h3>Refund approvals & settlement</h3><p>Cashiers can request refunds. Branch managers approve and execute settlements using branch-specific permissions.</p></div></div>
     <div className="order-product-grid">{captured.map(payment =>
-      <PaymentRefundCard key={payment.id} branchId={branchId} payment={payment} canManageRefunds={canManageRefunds} />)}</div>
+      <PaymentRefundCard key={payment.id} branchId={branchId} registerId={registerId} payment={payment} canManageRefunds={canManageRefunds} />)}</div>
   </section>;
 }
