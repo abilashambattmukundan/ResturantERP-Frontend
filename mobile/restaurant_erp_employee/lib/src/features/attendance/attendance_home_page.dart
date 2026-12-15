@@ -322,12 +322,12 @@ class _AttendanceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final punchInText = punchIn == null ? '—' : DateFormat.jm().format(punchIn!.toLocal());
+    final punchOutText = punchOut == null ? '—' : DateFormat.jm().format(punchOut!.toLocal());
     return Card(
       child: ListTile(
         title: Text(DateFormat.yMMMd().format(date)),
-        subtitle: Text(
-          '${punchIn == null ? '—' : DateFormat.jm().format(punchIn.toLocal())}  •  ${punchOut == null ? '—' : DateFormat.jm().format(punchOut.toLocal())}',
-        ),
+        subtitle: Text('$punchInText  •  $punchOutText'),
         trailing: Text(status),
       ),
     );
