@@ -12,7 +12,7 @@ type CartLine={productId:string;productName:string;variantId:string|null;variant
 export type OrderEntryResult={id:string;orderNumber:string;status:string;grandTotal:number;subtotal?:number;taxTotal?:number;currencyCode:string;createdAtUtc?:string;customerName?:string|null;customerPhone?:string|null;items?:{id:string;productName:string;quantity:number;unitPrice:number;lineTotal:number}[];payments?:PaymentResponse[]};
 type OrderResult = OrderEntryResult;
 export type PaymentResponse={id:string;method:string;amount:number;currencyCode:string;status:string;gatewayOrderId?:string|null;gatewayKeyId?:string|null};
-export type PaymentRequest={method:'Cash'|'Card'|'Upi';idempotencyKey:string;amount?:number};
+export type PaymentRequest={method:'Cash'|'Card'|'Upi';idempotencyKey:string;amount?:number;registerId?:string};
 type TableLookup={tableId:string;tableCode:string;diningAreaName:string;seatingCapacity:number};
 export function OrderEntryWorkspace({mode, resolveTableQr = diningService.resolveQr, onOrderCreated, startPayment, paymentActions}:{mode:'pos'|'waiter';resolveTableQr?:(branchId:string,qrIdentifier:string)=>Promise<unknown>;onOrderCreated?:(order:OrderEntryResult)=>void;startPayment?:(orderId:string,request:PaymentRequest)=>Promise<PaymentResponse>;paymentActions?:(order:OrderEntryResult)=>ReactNode}){
  const qc=useQueryClient();const branchId=useCurrentBranchId();

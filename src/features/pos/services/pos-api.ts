@@ -11,9 +11,14 @@ export type PosRefundRequest = {
 };
 export type PosRefundSubmission = { amount: number; reason: string; idempotencyKey: string };
 export type PosRefundDecision = { reason?: string | null };
-export type PosRefundSettlement = { idempotencyKey: string };
+export type PosRefundSettlement = { idempotencyKey: string; registerId?: string };
+
+export type PosRegister = { id: string; branchId: string; code: string; name: string; isActive: boolean; hasOpenSession: boolean; createdAtUtc: string; deactivatedAtUtc?: string | null };
 
 export const posOrderService = {
+  listRegisters: async (branchId: string) => (await api.get<PosRegister[]>(endpoints.cashierSession(branchId) + '/registers')).data,
+  createRegister: async (branchId: string, body: { code: string; name: string }) => (await api.post<PosRegister>(endpoints.cashierSession(branchId) + '/registers', body)).data,
+  deactivateRegister: async (branchId: string, registerId: string) => (await api.post<PosRegister>(endpoints.cashierSession(branchId) + '/registers/' + registerId + '/deactivate')).data,
   ...orderEntryService,
   startPosPayment: async (branchId: string, orderId: string, body: PaymentRequest) =>
     (await api.post<PaymentResponse>(endpoints.posPayment(branchId, orderId), body)).data,
