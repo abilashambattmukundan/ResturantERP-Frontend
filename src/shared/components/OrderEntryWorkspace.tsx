@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useCurrentBranchId } from '../../lib/use-branch';
 import { useMemo, useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { orderEntryService as orderService } from '../services/order-entry-api';
 import type { OperationalMenu } from '../contracts/operational-menu';
 import { useOperationalMenu } from '../hooks/use-operational-menu';
@@ -11,6 +11,7 @@ import { openRazorpayCheckout } from '../../lib/razorpay';
 type CartLine={productId:string;productName:string;variantId:string|null;variantName:string|null;quantity:number;modifierOptionIds:string[];unitAmount:number;modifierTotal:number};
 export type OrderEntryResult={id:string;orderNumber:string;status:string;grandTotal:number;subtotal?:number;taxTotal?:number;currencyCode:string;createdAtUtc?:string;customerName?:string|null;customerPhone?:string|null;items?:{id:string;productName:string;quantity:number;unitPrice:number;lineTotal:number}[];payments?:PaymentResponse[]};
 type OrderResult = OrderEntryResult;
+type ReceiptPrintEvent = { actorObjectId: string; occurredAtUtc: string; printNumber: number };
 export type PaymentResponse={id:string;method:string;amount:number;currencyCode:string;status:string;gatewayOrderId?:string|null;gatewayKeyId?:string|null};
 export type PaymentRequest={method:'Cash'|'Card'|'Upi';idempotencyKey:string;amount?:number;registerId?:string};
 type TableLookup={tableId:string;tableCode:string;diningAreaName:string;seatingCapacity:number};
@@ -44,7 +45,8 @@ export function OrderEntryWorkspace({mode, resolveTableQr = diningService.resolv
  }),onSuccess:(value)=>{setOrder(value as OrderResult);onOrderCreated?.(value as OrderEntryResult);setCart([]);setOrderIdempotencyKey(crypto.randomUUID());setMessage('Order created. Confirm it to enqueue kitchen tickets.');},onError:e=>setMessage(apiErrorMessage(e))});
  const confirm=useMutation({mutationFn:()=>orderService.confirm(order!.id),onSuccess:async(value)=>{setOrder(value as OrderResult);setMessage('Order confirmed and sent to kitchen.');await qc.invalidateQueries({queryKey:['kitchen','tickets',branchId]});},onError:e=>setMessage(apiErrorMessage(e))});
  const refreshOrder=useMutation({mutationFn:()=>orderService.get(order!.id),onSuccess:value=>setOrder(value as unknown as OrderResult),onError:e=>setMessage(apiErrorMessage(e))});
- const receiptPrint=useMutation({mutationFn:()=>orderService.printReceipt(order!.id),onSuccess:()=>{setMessage('Receipt print recorded. Reprints are audit logged.');window.print();},onError:e=>setMessage(apiErrorMessage(e))});
+ const receiptPrint=useMutation({mutationFn:()=>orderService.printReceipt(order!.id),onSuccess:async()=>{setMessage('Receipt print recorded. Reprints are audit logged.');await qc.invalidateQueries({queryKey:['orders',order?.id,'receipt-print-history']});window.print();},onError:e=>setMessage(apiErrorMessage(e))});
+ const receiptHistory=useQuery({queryKey:['orders',order?.id,'receipt-print-history'],queryFn:()=>orderService.receiptPrintHistory(order!.id) as Promise<ReceiptPrintEvent[]>,enabled:mode==='pos'&&Boolean(order?.id)});
  const paidAmount=(order?.payments??[]).filter(p=>p.status.toLowerCase()==='captured').reduce((sum,p)=>sum+p.amount,0);const amountDue=Math.max(0,Number(order?.grandTotal??0)-paidAmount);const hasPendingPayment=(order?.payments??[]).some(p=>p.status.toLowerCase()==='pending');
  const payment=useMutation({mutationFn:async()=>{const request:PaymentRequest={method:paymentMethod,idempotencyKey:paymentIdempotencyKey,...(paymentAmount.trim()?{amount:Number(paymentAmount)}:{})};const result=await (startPayment?startPayment(order!.id,request):orderService.startPayment(order!.id,request)) as PaymentResponse;if(paymentMethod!=='Cash'){if(!result.gatewayOrderId||!result.gatewayKeyId)throw new Error('The payment gateway did not return a checkout order and public key.');await openRazorpayCheckout({key:result.gatewayKeyId,orderId:result.gatewayOrderId,amount:result.amount,currency:result.currencyCode,name:data?.branch.name??'Restaurant',description:'Order '+order!.orderNumber,customerName,customerPhone,onSuccess:()=>{setMessage('Payment submitted. Final settlement is confirmed by the verified payment webhook.');setPaymentIdempotencyKey(crypto.randomUUID());setPaymentAmount('');refreshOrder.mutate();}});}return result;},onSuccess:async()=>{if(paymentMethod==='Cash'){setMessage('Cash payment captured by the backend.');setPaymentIdempotencyKey(crypto.randomUUID());setPaymentAmount('');refreshOrder.mutate();}else{setMessage('Secure checkout opened. Final payment status will update after webhook verification.');setPaymentIdempotencyKey(crypto.randomUUID());refreshOrder.mutate();}},onError:e=>setMessage(apiErrorMessage(e))});
  if(!branchId)return <div className="feature-page"><h1>{mode==='waiter'?'Waiter service':'Point of sale'}</h1><div className="notice">Select an application-authorized branch to start service.</div></div>;
@@ -59,6 +61,11 @@ export function OrderEntryWorkspace({mode, resolveTableQr = diningService.resolv
  <button className="primary-action cart-submit" disabled={create.isPending||cart.length===0||((channel==='DineIn'||mode==='waiter')&&!table)} onClick={()=>create.mutate()}>{create.isPending?'Creating order…':'Create order'}</button>
  {order&&<div className="created-order"><b>Order {order.orderNumber}</b>
  {mode==='pos'&&<button type="button" className="subtle-action" disabled={receiptPrint.isPending||paidAmount<=0} onClick={()=>receiptPrint.mutate()}>{receiptPrint.isPending?'Preparing receipt…':'Print / reprint receipt'}</button>}
+ {mode==='pos'&&paidAmount>0&&<section className="receipt-history" aria-label="Receipt print history">
+  <div className="feature-panel-heading"><div><h3>Receipt archive</h3><p>Audited print and reprint activity for this order.</p></div></div>
+  {receiptHistory.isLoading?<small>Loading receipt history…</small>:receiptHistory.isError?<p className="error-text">{apiErrorMessage(receiptHistory.error)}</p>:
+   receiptHistory.data?.length?<ol>{receiptHistory.data.map((event,index)=><li key={event.printNumber+'-'+event.occurredAtUtc}>Receipt #{event.printNumber} · {new Date(event.occurredAtUtc).toLocaleString()}</li>)}</ol>:<small>No receipt prints recorded yet.</small>}
+ </section>}
  {mode==='pos'&&<section className="receipt-print-only" aria-label="Order payment receipt">
    <header><h1>{data?.branch.name??'Restaurant'}</h1><p>PAYMENT RECEIPT</p></header>
    <p><b>Order:</b> {order.orderNumber}</p><p><b>Date:</b> {order.createdAtUtc?new Date(order.createdAtUtc).toLocaleString():new Date().toLocaleString()}</p>
