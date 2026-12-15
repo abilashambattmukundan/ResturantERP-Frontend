@@ -30,6 +30,11 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Generate native platform projects
+        run: |
+          flutter create --platforms=android,ios --project-name restaurant_erp_employee .
+          sed -i '/defaultConfig {/a\        manifestPlaceholders["appAuthRedirectScheme"] = "com.restaurant.erp.employee"' android/app/build.gradle.kts
+
       - name: Install dependencies
         run: flutter pub get
 
