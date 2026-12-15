@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../branch/branch_providers.dart';
+import 'employee_self_service_repository.dart';
 import 'self_service_providers.dart';
 
 class EmployeeSelfServicePage extends StatelessWidget {
@@ -93,6 +95,18 @@ class _LeaveList extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.icon(
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (context) => const _LeaveRequestDialog(),
+              ),
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Apply for leave'),
+            ),
+          ),
+          const SizedBox(height: 20),
           Text('Leave balance',
               style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 10),
@@ -128,13 +142,39 @@ class _LeaveList extends ConsumerWidget {
                     children: rows.map((row) {
                       final from = DateTime.parse(row['fromDate'] as String);
                       final to = DateTime.parse(row['toDate'] as String);
+                      final isPending = row['status'] == 'Pending' ||
+                          row['status'] == 'pending';
                       return Card(
                         child: ListTile(
                           title: Text(row['leaveType'] as String? ?? 'Leave'),
                           subtitle: Text(
                             '${DateFormat.yMMMd().format(from)} – ${DateFormat.yMMMd().format(to)} • ${row['days']} day(s)',
                           ),
-                          trailing: Text(row['status'] as String? ?? ''),
+                          trailing: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: <Widget>[
+                              Text(row['status'] as String? ?? ''),
+                              if (isPending)
+                                TextButton(
+                                  onPressed: () async {
+                                    final branch = ref
+                                        .read(selectedBranchProvider)
+                                        .valueOrNull;
+                                    if (branch == null) return;
+                                    await ref
+                                        .read(
+                                            employeeSelfServiceRepositoryProvider)
+                                        .cancelLeaveRequest(
+                                          branchId: branch.id,
+                                          requestId: row['id'] as String,
+                                        );
+                                    ref.invalidate(myLeaveRequestsProvider);
+                                    ref.invalidate(myLeaveBalancesProvider);
+                                  },
+                                  child: const Text('Cancel'),
+                                ),
+                            ],
+                          ),
                         ),
                       );
                     }).toList(growable: false),
@@ -143,6 +183,194 @@ class _LeaveList extends ConsumerWidget {
         ],
       ),
     );
+  }
+}
+
+class _LeaveRequestDialog extends ConsumerStatefulWidget {
+  const _LeaveRequestDialog();
+
+  @override
+  ConsumerState<_LeaveRequestDialog> createState() =>
+      _LeaveRequestDialogState();
+}
+
+class _LeaveRequestDialogState extends ConsumerState<_LeaveRequestDialog> {
+  final TextEditingController _reasonController = TextEditingController();
+  String? _leaveTypeId;
+  DateTime? _fromDate;
+  DateTime? _toDate;
+  bool _submitting = false;
+
+  @override
+  void dispose() {
+    _reasonController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final leaveTypes = ref.watch(availableLeaveTypesProvider);
+    final profile = ref.watch(myEmployeeProfileProvider);
+    return AlertDialog(
+      title: const Text('Apply for leave'),
+      content: SizedBox(
+        width: 420,
+        child: leaveTypes.when(
+          loading: () => const SizedBox(
+            height: 100,
+            child: Center(child: CircularProgressIndicator()),
+          ),
+          error: (error, stack) => const Text('Leave types could not be loaded.'),
+          data: (types) {
+            final activeTypes = types
+                .where((type) => type['isActive'] == true)
+                .toList(growable: false);
+            return SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  DropdownButtonFormField<String>(
+                    value: _leaveTypeId,
+                    decoration: const InputDecoration(labelText: 'Leave type'),
+                    items: activeTypes
+                        .map(
+                          (type) => DropdownMenuItem<String>(
+                            value: type['id'] as String,
+                            child: Text(type['name'] as String),
+                          ),
+                        )
+                        .toList(growable: false),
+                    onChanged: (value) => setState(() => _leaveTypeId = value),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: () => _chooseDate(true),
+                    icon: const Icon(Icons.calendar_today_rounded),
+                    label: Text(
+                      _fromDate == null
+                          ? 'Start date'
+                          : DateFormat.yMMMd().format(_fromDate!),
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () => _chooseDate(false),
+                    icon: const Icon(Icons.event_rounded),
+                    label: Text(
+                      _toDate == null
+                          ? 'End date'
+                          : DateFormat.yMMMd().format(_toDate!),
+                    ),
+                  ),
+                  TextField(
+                    controller: _reasonController,
+                    maxLines: 3,
+                    decoration: const InputDecoration(
+                      labelText: 'Reason',
+                      hintText: 'Add a short reason for your request',
+                    ),
+                  ),
+                  if (profile.hasError)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 8),
+                      child: Text('Employee profile could not be loaded.'),
+                    ),
+                  if (leaveTypes.hasValue && activeTypes.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 8),
+                      child: Text('No active leave types are configured.'),
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: _submitting ? null : () => Navigator.pop(context),
+          child: const Text('Close'),
+        ),
+        FilledButton(
+          onPressed: _submitting ? null : _submit,
+          child: _submitting
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Text('Submit request'),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _chooseDate(bool isStart) async {
+    final now = DateTime.now();
+    final selected = isStart ? _fromDate : _toDate;
+    final date = await showDatePicker(
+      context: context,
+      initialDate: selected ?? now,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: DateTime(now.year + 2),
+    );
+    if (date == null) return;
+    setState(() {
+      if (isStart) {
+        _fromDate = date;
+        if (_toDate != null && _toDate!.isBefore(date)) _toDate = date;
+      } else {
+        _toDate = date;
+      }
+    });
+  }
+
+  Future<void> _submit() async {
+    final branch = ref.read(selectedBranchProvider).valueOrNull;
+    final profile = ref.read(myEmployeeProfileProvider).valueOrNull;
+    final leaveTypeId = _leaveTypeId;
+    final fromDate = _fromDate;
+    final toDate = _toDate;
+    final reason = _reasonController.text.trim();
+    if (branch == null ||
+        profile == null ||
+        profile['id'] is! String ||
+        leaveTypeId == null ||
+        fromDate == null ||
+        toDate == null ||
+        toDate.isBefore(fromDate) ||
+        reason.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Complete all leave request fields.')),
+      );
+      return;
+    }
+
+    setState(() => _submitting = true);
+    try {
+      await ref.read(employeeSelfServiceRepositoryProvider).createLeaveRequest(
+            branchId: branch.id,
+            employeeId: profile['id'] as String,
+            leaveTypeId: leaveTypeId,
+            fromDate: fromDate,
+            toDate: toDate,
+            days: toDate.difference(fromDate).inDays + 1,
+            reason: reason,
+          );
+      ref.invalidate(myLeaveRequestsProvider);
+      ref.invalidate(myLeaveBalancesProvider);
+      if (mounted) Navigator.pop(context);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Leave request was not submitted. Please retry.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 }
 
@@ -177,7 +405,9 @@ class _PayslipList extends ConsumerWidget {
                     leading: const CircleAvatar(
                       child: Icon(Icons.receipt_long_rounded),
                     ),
-                    title: Text(DateFormat.yMMMM().format(DateTime(year, month))),
+                    title: Text(
+                      DateFormat.yMMMM().format(DateTime(year, month)),
+                    ),
                     subtitle: Text('Status: ${row['status'] ?? 'Approved'}'),
                     trailing: Text('$currency $net'),
                   ),
