@@ -107,7 +107,10 @@ export function TokenDisplayDevicePanel({ branchId }: Props) {
             <li key={device.id}>
               <div>
                 <strong>{device.name}</strong>
-                <span>{device.isActive ? 'Active' : 'Revoked'} · Created {new Date(device.createdAtUtc).toLocaleString()}</span>
+                <span>{!device.isActive ? 'Revoked' : new Date(device.credentialExpiresAtUtc) <= new Date() ? 'Expired' : 'Active'} · Created {new Date(device.createdAtUtc).toLocaleString()}</span>
+                <small>Last seen: {device.lastSeenAtUtc ? new Date(device.lastSeenAtUtc).toLocaleString() : 'Never connected'}</small>
+                <small>Last rotated: {new Date(device.lastRotatedAtUtc).toLocaleString()} · Expires: {new Date(device.credentialExpiresAtUtc).toLocaleString()}</small>
+                {device.isActive && new Date(device.credentialExpiresAtUtc) <= new Date() && <strong className="token-device-error">Credential expired — rotate to restore kiosk access.</strong>}
               </div>
               {device.isActive && (
                 <div className="token-device-actions">

@@ -1,10 +1,17 @@
 import { useCurrentBranchId } from '../../../lib/use-branch';
+import { useQuery } from '@tanstack/react-query';
+import { operationsShiftsService } from '../services/operations-shifts-api';
 import { apiErrorMessage } from '../../../lib/api';
 import { useOperationsPulse } from '../hooks/use-operations-pulse';
 
 export function OperationsPulsePage() {
   const branchId = useCurrentBranchId();
   const pulse = useOperationsPulse(branchId);
+  const summary = useQuery({
+    queryKey: ['operations', 'pulse-summary', branchId],
+    queryFn: () => operationsShiftsService.pulse(branchId),
+    enabled: Boolean(branchId),
+  });
   const data = pulse.data;
   const openPurchaseOrders = data?.purchaseOrders.filter(item => !['received', 'cancelled', 'closed'].includes(item.status.toLowerCase())) ?? [];
   const openInvoices = data?.invoices.filter(item => item.outstandingAmount > 0) ?? [];
@@ -17,6 +24,14 @@ export function OperationsPulsePage() {
     <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line"/>BRANCH CONTROL</div><h1>Operations pulse</h1><p>Live inventory, purchasing, supplier liabilities and ledger health from branch APIs.</p></div><button className="subtle-action" onClick={() => pulse.refetch()}>Refresh data</button></div>
     {pulse.isLoading && <div className="empty-state">Loading live branch operations…</div>}
     {pulse.isError && <div className="error-state">{apiErrorMessage(pulse.error)}</div>}
+    {summary.isError && <div className="notice">Live service and shift summary is unavailable: {apiErrorMessage(summary.error)}</div>}
+    {summary.data && <div className="metric-grid">
+      <article className="metric-card"><div className="metric-top"><span>Orders today</span></div><strong>{summary.data.ordersCreated}</strong><small>Orders created on the UTC business date</small></article>
+      <article className="metric-card"><div className="metric-top"><span>Kitchen workload</span></div><strong>{summary.data.queuedKitchenTickets + summary.data.preparingKitchenTickets + summary.data.readyKitchenTickets}</strong><small>{summary.data.queuedKitchenTickets} queued · {summary.data.preparingKitchenTickets} preparing · {summary.data.readyKitchenTickets} ready</small></article>
+      <article className="metric-card"><div className="metric-top"><span>Open cashier sessions</span></div><strong>{summary.data.openCashierSessions}</strong><small>Register sessions not yet closed</small></article>
+      <article className="metric-card"><div className="metric-top"><span>Operational shifts</span></div><strong>{summary.data.activeShifts + summary.data.scheduledShifts}</strong><small>{summary.data.activeShifts} active · {summary.data.scheduledShifts} scheduled</small></article>
+      <article className="metric-card span-two"><div className="metric-top"><span>Captured sales today</span></div><strong>{summary.data.capturedSalesByCurrency.length ? summary.data.capturedSalesByCurrency.map(item => item.currencyCode + ' ' + item.capturedAmount.toFixed(2)).join(' · ') : '—'}</strong><small>Totals are kept separate by currency</small></article>
+    </div>}
     {data && <>
       <div className="metric-grid">
         <article className="metric-card"><div className="metric-top"><span>Inventory batches</span></div><strong>{data.inventory.length}</strong><small>{unmatchedStock.length} depleted or zero-on-hand batches</small></article>

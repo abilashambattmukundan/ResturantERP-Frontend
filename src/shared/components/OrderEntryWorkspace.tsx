@@ -12,7 +12,7 @@ type CartLine={productId:string;productName:string;variantId:string|null;variant
 export type OrderEntryResult={id:string;orderNumber:string;status:string;grandTotal:number;subtotal?:number;taxTotal?:number;currencyCode:string;createdAtUtc?:string;customerName?:string|null;customerPhone?:string|null;items?:{id:string;productName:string;quantity:number;unitPrice:number;lineTotal:number}[];payments?:PaymentResponse[]};
 type OrderResult = OrderEntryResult;
 export type PaymentResponse={id:string;method:string;amount:number;currencyCode:string;status:string;gatewayOrderId?:string|null;gatewayKeyId?:string|null};
-export type PaymentRequest={method:'Cash'|'Card'|'Upi';idempotencyKey:string;amount?:number};
+export type PaymentRequest={method:'Cash'|'Card'|'Upi';idempotencyKey:string;amount?:number;registerId?:string};
 type TableLookup={tableId:string;tableCode:string;diningAreaName:string;seatingCapacity:number};
 export function OrderEntryWorkspace({mode, resolveTableQr = diningService.resolveQr, onOrderCreated, startPayment, paymentActions}:{mode:'pos'|'waiter';resolveTableQr?:(branchId:string,qrIdentifier:string)=>Promise<unknown>;onOrderCreated?:(order:OrderEntryResult)=>void;startPayment?:(orderId:string,request:PaymentRequest)=>Promise<PaymentResponse>;paymentActions?:(order:OrderEntryResult)=>ReactNode}){
  const qc=useQueryClient();const branchId=useCurrentBranchId();
@@ -57,7 +57,7 @@ export function OrderEntryWorkspace({mode, resolveTableQr = diningService.resolv
  </section><aside className="feature-panel cart-panel"><div className="feature-panel-heading"><div><h2>Current order</h2><p>{cart.length} line items</p></div></div>{cart.length===0?<div className="empty-state">Add products from the menu to begin.</div>:<div className="cart-lines">{cart.map((line,i)=><div className="cart-line" key={i}><div><b>{line.productName}</b><small>{line.variantName??'Standard'} · {line.modifierOptionIds.length} modifier(s)</small></div><div className="cart-line-actions"><button onClick={()=>setCart(v=>v.map((x,j)=>j===i?{...x,quantity:Math.max(1,x.quantity-1)}:x))}>−</button><span>{line.quantity}</span><button onClick={()=>setCart(v=>v.map((x,j)=>j===i?{...x,quantity:x.quantity+1}:x))}>+</button><button onClick={()=>setCart(v=>v.filter((_,j)=>j!==i))}>×</button></div></div>)}</div>}
  <div className="cart-total"><span>Estimated subtotal</span><b>{data?.branch.defaultCurrencyCode??'INR'} {cartTotal.toFixed(2)}</b><small>Final tax and totals are calculated by the backend.</small></div>
  <button className="primary-action cart-submit" disabled={create.isPending||cart.length===0||((channel==='DineIn'||mode==='waiter')&&!table)} onClick={()=>create.mutate()}>{create.isPending?'Creating order…':'Create order'}</button>
- {order&&<div className="created-order"><b>Order {order.orderNumber}</b>
+ {order&&<div className="created-order"><b>Order {order.orderNumber}</b><small>Order ID: {order.id}</small>
  {mode==='pos'&&<button type="button" className="subtle-action" disabled={receiptPrint.isPending||paidAmount<=0} onClick={()=>receiptPrint.mutate()}>{receiptPrint.isPending?'Preparing receipt…':'Print / reprint receipt'}</button>}
  {mode==='pos'&&<section className="receipt-print-only" aria-label="Order payment receipt">
    <header><h1>{data?.branch.name??'Restaurant'}</h1><p>PAYMENT RECEIPT</p></header>
