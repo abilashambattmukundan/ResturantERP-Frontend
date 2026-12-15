@@ -94,7 +94,7 @@ export const kitchenService = {
   }) => (await api.post<KitchenWasteRecord>(endpoints.kitchen.waste(branchId), body)).data,
   setStatus: async (branchId: string, ticketId: string, status: string) => (await api.patch(endpoints.kitchen.status(branchId, ticketId), { status })).data,
   stations: async (branchId: string) => (await api.get<KitchenStation[]>(endpoints.kitchen.stations(branchId))).data,
-  createStation: async (branchId: string, body: { code: string; name: string; displayOrder: number; maxConcurrentTickets: number }) =>
+  createStation: async (branchId: string, body: { code: string; name: string; displayOrder: number; maxConcurrentTickets?: number }) =>
     (await api.post<KitchenStation>(endpoints.kitchen.stations(branchId), body)).data,
   updateStation: async (branchId: string, stationId: string, body: { code: string; name: string; displayOrder: number; maxConcurrentTickets: number }) =>
     (await api.put<KitchenStation>(endpoints.kitchen.stations(branchId) + '/' + stationId, body)).data,
