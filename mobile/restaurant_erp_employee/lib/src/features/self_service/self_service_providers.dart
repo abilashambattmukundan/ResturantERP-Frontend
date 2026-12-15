@@ -38,6 +38,24 @@ final myLeaveBalancesProvider =
       .getMyLeaveBalances(branch.id);
 });
 
+final myEmployeeProfileProvider =
+    FutureProvider<Map<String, dynamic>>((ref) async {
+  final branch = await ref.watch(selectedBranchProvider.future);
+  if (branch == null) return <String, dynamic>{};
+  return ref
+      .watch(employeeSelfServiceRepositoryProvider)
+      .getMyProfile(branch.id);
+});
+
+final availableLeaveTypesProvider =
+    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  final branch = await ref.watch(selectedBranchProvider.future);
+  if (branch == null) return const <Map<String, dynamic>>[];
+  return ref
+      .watch(employeeSelfServiceRepositoryProvider)
+      .getLeaveTypes(branch.id);
+});
+
 final myPayslipsProvider =
     FutureProvider<List<Map<String, dynamic>>>((ref) async {
   final branch = await ref.watch(selectedBranchProvider.future);
