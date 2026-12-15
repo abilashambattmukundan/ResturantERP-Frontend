@@ -21,6 +21,7 @@ class AttendanceHomePage extends ConsumerWidget {
     final attendance = ref.watch(myAttendanceProvider);
     final actions = ref.watch(attendanceActionsProvider);
     final outbox = ref.watch(attendanceOutboxProvider);
+    final cachedOpen = ref.watch(attendanceCachedOpenProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -73,9 +74,22 @@ class AttendanceHomePage extends ConsumerWidget {
                     ?.where((record) =>
                         DateUtils.isSameDay(record.workDate, DateTime.now()))
                     .firstOrNull;
-                final isPunchedIn = todayRecord?.punchInUtc != null &&
-                    todayRecord?.punchOutUtc == null;
-                final canPunch = attendance.hasValue && !attendance.isLoading;
+                final pendingEvents = outbox.valueOrNull
+                        ?.where((event) => event.state == 'pending')
+                        .toList(growable: false) ??
+                    const [];
+                final latestPendingEvent = pendingEvents.firstOrNull;
+                final serverKnownOpen = todayRecord != null
+                    ? todayRecord.punchInUtc != null && todayRecord.punchOutUtc == null
+                    : cachedOpen.valueOrNull ?? false;
+                final isPunchedIn = latestPendingEvent?.action == 'punch-in'
+                    ? true
+                    : latestPendingEvent?.action == 'punch-out'
+                        ? false
+                        : serverKnownOpen;
+                // Allow an offline command after initial loading; its local state remains
+                // explicitly pending until the server acknowledges it.
+                final canPunch = !attendance.isLoading;
                 return ListView(
                   padding: const EdgeInsets.all(20),
                   children: <Widget>[
