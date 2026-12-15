@@ -18,6 +18,8 @@ export const endpoints = {
     cancel: (id: string) => '/orders/' + id + '/cancel', payments: (id: string) => '/orders/' + id + '/payments',
   },
   cashierSession: (branchId: string) => '/branches/' + branchId + '/pos/cashier-session',
+  posDiscountPolicies: (branchId: string) => '/branches/' + branchId + '/pos/discount-policies',
+  posDiscountOrders: (branchId: string) => '/branches/' + branchId + '/pos/orders',
   posPayment: (branchId: string, orderId: string) => '/branches/' + branchId + '/pos/cashier-session/orders/' + orderId + '/payments',
   posRefunds: (branchId: string, paymentId: string) => '/branches/' + branchId + '/pos/cashier-session/payments/' + paymentId + '/refund-requests',
   posRefundDecision: (branchId: string, paymentId: string, refundRequestId: string, decision: 'approve' | 'reject') =>
