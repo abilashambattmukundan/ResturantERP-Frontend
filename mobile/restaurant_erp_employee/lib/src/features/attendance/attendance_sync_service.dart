@@ -47,27 +47,43 @@ class AttendanceSyncService {
     if (ownerScope == null || ownerScope.isEmpty) {
       throw StateError('Sign in again before recording attendance.');
     }
-    Position? position;
+    bool? locationRequired;
     try {
-      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (serviceEnabled) {
-        var permission = await Geolocator.checkPermission();
-        if (permission == LocationPermission.denied) {
-          permission = await Geolocator.requestPermission();
-        }
-        if (permission == LocationPermission.whileInUse ||
-            permission == LocationPermission.always) {
-          position = await Geolocator.getCurrentPosition(
-            locationSettings: const LocationSettings(
-              accuracy: LocationAccuracy.high,
-              timeLimit: Duration(seconds: 8),
-            ),
-          );
-        }
-      }
+      final policyResponse = await _dio.get<Map<String, dynamic>>(
+        '/api/v1/hrms/attendance/location-requirement',
+        queryParameters: <String, Object>{'branchId': branchId},
+      );
+      locationRequired = policyResponse.data?['required'] == true;
+      await _sessionStore.saveAttendanceLocationRequirement(
+        branchId,
+        locationRequired,
+      );
     } catch (_) {
-      // Keep the event durable without coordinates. A branch with mandatory
-      // geofencing will reject it server-side rather than silently bypass policy.
+      locationRequired = await _sessionStore.readAttendanceLocationRequirement(branchId);
+    }
+
+    Position? position;
+    if (locationRequired == true) {
+      try {
+        final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+        if (serviceEnabled) {
+          var permission = await Geolocator.checkPermission();
+          if (permission == LocationPermission.denied) {
+            permission = await Geolocator.requestPermission();
+          }
+          if (permission == LocationPermission.whileInUse ||
+              permission == LocationPermission.always) {
+            position = await Geolocator.getCurrentPosition(
+              locationSettings: const LocationSettings(
+                accuracy: LocationAccuracy.high,
+                timeLimit: Duration(seconds: 8),
+              ),
+            );
+          }
+        }
+      } catch (_) {
+        // Missing GPS evidence is rejected by the server when policy requires it.
+      }
     }
     await _store.enqueue(
       action,
