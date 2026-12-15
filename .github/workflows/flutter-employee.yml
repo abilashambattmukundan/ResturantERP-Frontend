@@ -43,9 +43,11 @@ jobs:
         run: |
           APP_AUTH_GRADLE=$(find "$HOME/.pub-cache/hosted/pub.dev" -path '*/flutter_appauth-*/android/build.gradle' -print -quit)
           test -n "$APP_AUTH_GRADLE"
-          grep -qE 'compileSdkVersion[[:space:]]+31' "$APP_AUTH_GRADLE"
-          sed -i -E 's/compileSdkVersion[[:space:]]+31/compileSdkVersion 35/' "$APP_AUTH_GRADLE"
-          grep -n 'compileSdkVersion' "$APP_AUTH_GRADLE"
+          echo "Patching $APP_AUTH_GRADLE"
+          grep -nE 'compileSdk(Version)?' "$APP_AUTH_GRADLE" || true
+          perl -0pi -e 's/(compileSdkVersion|compileSdk)\s*(?:=\s*)?\d+/$1 35/g' "$APP_AUTH_GRADLE"
+          grep -nE 'compileSdk(Version)?' "$APP_AUTH_GRADLE"
+          ! grep -Eq 'compileSdk(Version)?\s*(=\s*)?([0-9]|[12][0-9]|3[0-4])\b' "$APP_AUTH_GRADLE"
 
       - name: Format Dart sources
         run: dart format .
