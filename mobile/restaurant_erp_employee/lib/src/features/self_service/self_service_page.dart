@@ -354,7 +354,7 @@ class _LeaveRequestDialogState extends ConsumerState<_LeaveRequestDialog> {
             leaveTypeId: leaveTypeId,
             fromDate: fromDate,
             toDate: toDate,
-            days: toDate.difference(fromDate).inDays + 1,
+            days: (toDate.difference(fromDate).inDays + 1).toDouble(),
             reason: reason,
           );
       ref.invalidate(myLeaveRequestsProvider);
