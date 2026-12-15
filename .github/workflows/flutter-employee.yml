@@ -34,6 +34,7 @@ jobs:
         run: |
           flutter create --platforms=android,ios --project-name restaurant_erp_employee .
           sed -i '/defaultConfig {/a\        manifestPlaceholders["appAuthRedirectScheme"] = "com.restaurant.erp.employee"' android/app/build.gradle.kts
+          printf '%s\n' '-keep class net.sqlcipher.** { *; }' > android/app/proguard-rules.pro
 
       - name: Install dependencies
         run: flutter pub get
@@ -49,3 +50,40 @@ jobs:
 
       - name: Build Android debug APK
         run: flutter build apk --debug
+
+      - name: Build Android release APK
+        run: flutter build apk --release
+
+  validate-ios:
+    name: Analyze, test and build iOS
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: mobile/restaurant_erp_employee
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate iOS project
+        run: flutter create --platforms=ios --project-name restaurant_erp_employee .
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Format Dart sources
+        run: dart format .
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Test
+        run: flutter test --reporter expanded
+
+      - name: Build iOS without code signing
+        run: flutter build ios --no-codesign
