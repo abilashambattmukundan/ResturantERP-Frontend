@@ -20,6 +20,7 @@ class AttendanceHomePage extends ConsumerWidget {
     final selectedBranch = ref.watch(selectedBranchProvider);
     final attendance = ref.watch(myAttendanceProvider);
     final actions = ref.watch(attendanceActionsProvider);
+    final outbox = ref.watch(attendanceOutboxProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -146,6 +147,54 @@ class AttendanceHomePage extends ConsumerWidget {
                         ),
                       ),
                     ],
+                    outbox.when(
+                      loading: () => const SizedBox.shrink(),
+                      error: (error, stack) => const SizedBox.shrink(),
+                      data: (events) {
+                        if (events.isEmpty) return const SizedBox.shrink();
+                        return Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  'Offline attendance events',
+                                  style: Theme.of(context).textTheme.titleMedium,
+                                ),
+                                for (final event in events)
+                                  ListTile(
+                                    dense: true,
+                                    contentPadding: EdgeInsets.zero,
+                                    title: Text(event.action == 'punch-in'
+                                        ? 'Clock-in'
+                                        : 'Clock-out'),
+                                    subtitle: Text(
+                                      event.state == 'pending'
+                                          ? 'Pending sync'
+                                          : '${event.state}: ${event.message ?? 'Please review'}',
+                                    ),
+                                    trailing: event.state == 'pending'
+                                        ? const Icon(Icons.cloud_upload_outlined)
+                                        : IconButton(
+                                            tooltip: 'Retry event',
+                                            icon: const Icon(Icons.refresh_rounded),
+                                            onPressed: () async {
+                                              await ref
+                                                  .read(attendanceOutboxStoreProvider)
+                                                  .retry(event.eventId);
+                                              await ref
+                                                  .read(attendanceSyncServiceProvider)
+                                                  .syncPending(branchId: branch.id);
+                                            },
+                                          ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                     const SizedBox(height: 24),
                     Text(
                       'Recent attendance',
