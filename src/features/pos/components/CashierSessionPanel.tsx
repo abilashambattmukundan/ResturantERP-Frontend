@@ -30,7 +30,10 @@ export function CashierSessionPanel({ registerId }: { registerId: string }) {
     queryFn: async () => (await api.get<Session | null>(base + '/registers/' + registerId + '/session')).data ?? null,
     refetchInterval: 30000,
   });
-  const refresh = () => client.invalidateQueries({ queryKey: key });
+  const refresh = async () => {
+    await client.invalidateQueries({ queryKey: key });
+    await client.invalidateQueries({ queryKey: ['pos', 'registers', branchId] });
+  };
   const open = useMutation({
     mutationFn: async () => (await api.post(base + '/open', {
       openingFloat: Number(openingFloat), currencyCode: 'INR', registerId,
