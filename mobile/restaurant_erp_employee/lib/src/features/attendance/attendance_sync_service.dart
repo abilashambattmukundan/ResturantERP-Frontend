@@ -4,18 +4,22 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 
 import 'attendance_outbox_store.dart';
+import '../../core/security/session_store.dart';
 
 class AttendanceSyncService {
   AttendanceSyncService({
     required Dio dio,
     required AttendanceOutboxStore store,
+    required SessionStore sessionStore,
     required void Function() onChanged,
   })  : _dio = dio,
         _store = store,
+        _sessionStore = sessionStore,
         _onChanged = onChanged;
 
   final Dio _dio;
   final AttendanceOutboxStore _store;
+  final SessionStore _sessionStore;
   final void Function() _onChanged;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   bool _syncing = false;
@@ -38,7 +42,11 @@ class AttendanceSyncService {
     required String branchId,
     required String action,
   }) async {
-    await _store.enqueue(action, branchId: branchId);
+    final ownerScope = await _sessionStore.readIdentityScope();
+    if (ownerScope == null || ownerScope.isEmpty) {
+      throw StateError('Sign in again before recording attendance.');
+    }
+    await _store.enqueue(action, branchId: branchId, ownerScope: ownerScope);
     _onChanged();
     await syncPending(branchId: branchId);
   }
@@ -50,8 +58,14 @@ class AttendanceSyncService {
     }
     _syncing = true;
     try {
+      final ownerScope = await _sessionStore.readIdentityScope();
+      if (ownerScope == null || ownerScope.isEmpty) return;
       while (true) {
-        final events = await _store.pending(limit: 100, branchId: branchId);
+        final events = await _store.pending(
+          limit: 100,
+          ownerScope: ownerScope,
+          branchId: branchId,
+        );
         if (events.isEmpty) break;
         final resolvedBranch = branchId ?? events.first.branchId;
         if (resolvedBranch.isEmpty) break;
