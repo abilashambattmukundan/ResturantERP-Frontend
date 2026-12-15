@@ -5,7 +5,7 @@ void main() {
   group('AttendanceOutboxEvent', () {
     test('serializes a stable event identity and originating branch', () {
       final captured = DateTime.utc(2026, 12, 16, 8, 30);
-      const event = AttendanceOutboxEvent(
+      final event = AttendanceOutboxEvent(
         eventId: '8e1e3c36-7c7c-4cc4-98f7-12e9e3dd2b80',
         branchId: '7a2ed8f2-8a2f-4e13-a4a2-3e9e7f20a4f5',
         action: 'punch-in',
