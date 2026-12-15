@@ -140,6 +140,15 @@ class AttendanceOutboxStore {
     );
   }
 
+  Future<void> saveLastKnownOpen(String branchId, bool isOpen) =>
+      _secureStorage.write(
+        key: 'attendance_last_known_open_$branchId',
+        value: isOpen ? 'true' : 'false',
+      );
+
+  Future<bool> readLastKnownOpen(String branchId) async =>
+      await _secureStorage.read(key: 'attendance_last_known_open_$branchId') == 'true';
+
   Future<void> retry(String eventId) async {
     await (await database).update(
       'attendance_outbox',
