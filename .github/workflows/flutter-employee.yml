@@ -39,7 +39,8 @@ jobs:
       - name: Generate native platform projects
         run: |
           flutter create --platforms=android,ios --project-name restaurant_erp_employee .
-          sed -i '/<manifest xmlns=/a\\    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />' android/app/src/main/AndroidManifest.xml
+          sed -i '/<manifest xmlns=/a\\    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />' android/app/src/main/AndroidManifest.xml
+          sed -i '/<manifest xmlns=/a\\    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />' android/app/src/main/AndroidManifest.xml
           sed -i '/defaultConfig {/a\        manifestPlaceholders["appAuthRedirectScheme"] = "com.restaurant.erp.employee"' android/app/build.gradle.kts
           printf '%s\n' '-keep class net.sqlcipher.** { *; }' > android/app/proguard-rules.pro
 
