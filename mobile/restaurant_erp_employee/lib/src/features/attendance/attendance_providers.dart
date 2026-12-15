@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/api_client.dart';
@@ -7,6 +8,37 @@ import '../branch/branch_providers.dart';
 import 'attendance_record.dart';
 import 'attendance_correction_request.dart';
 import 'attendance_repository.dart';
+import 'attendance_outbox_store.dart';
+import 'attendance_sync_service.dart';
+
+final attendanceOutboxStoreProvider = Provider<AttendanceOutboxStore>((ref) {
+  final store = AttendanceOutboxStore(const FlutterSecureStorage());
+  ref.onDispose(() => store.close());
+  return store;
+});
+
+final attendanceOutboxProvider =
+    FutureProvider<List<AttendanceOutboxEvent>>((ref) {
+  return ref.watch(attendanceOutboxStoreProvider).all();
+});
+
+final attendanceSyncServiceProvider = Provider<AttendanceSyncService>((ref) {
+  final service = AttendanceSyncService(
+    dio: ref.watch(apiClientProvider),
+    store: ref.watch(attendanceOutboxStoreProvider),
+    branchResolver: () async {
+      final branch = await ref.read(selectedBranchProvider.future);
+      return branch?.id;
+    },
+    onChanged: () {
+      ref.invalidate(attendanceOutboxProvider);
+      ref.invalidate(myAttendanceProvider);
+    },
+  );
+  service.start();
+  ref.onDispose(service.dispose);
+  return service;
+});
 
 final attendanceRepositoryProvider = Provider<AttendanceRepository>(
   (ref) => AttendanceRepository(ref.watch(apiClientProvider)),
@@ -98,19 +130,13 @@ class AttendanceActionsNotifier extends AsyncNotifier<void> {
     }
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
-      final sessionStore = ref.read(sessionStoreProvider);
-      final requestId = await sessionStore.getOrCreateAttendanceRequestId(
-        punchIn: punchIn,
-      );
-      await ref.read(apiClientProvider).post<void>(
-        path,
-        queryParameters: <String, Object>{'branchId': branch.id},
-        options: Options(
-          headers: <String, String>{'Idempotency-Key': requestId},
-        ),
-      );
-      await sessionStore.clearAttendanceRequestId(punchIn: punchIn);
+      await ref.read(attendanceSyncServiceProvider).enqueueAndSync(
+            branchId: branch.id,
+            action: punchIn ? 'punch-in' : 'punch-out',
+          );
       ref.invalidate(myAttendanceProvider);
+      ref.invalidate(attendanceOutboxProvider);
     });
+    state.requireValue;
   }
 }
