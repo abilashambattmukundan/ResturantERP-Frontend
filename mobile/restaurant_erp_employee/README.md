@@ -1,6 +1,6 @@
 # RestaurantERP Employee — Flutter
 
-This directory contains the Flutter employee mobile application. The React/Vite application remains the web management client.
+This is the employee-facing mobile application. React/Vite remains the web management client.
 
 ## Requirements
 
@@ -8,27 +8,70 @@ This directory contains the Flutter employee mobile application. The React/Vite 
 - Android SDK for Android builds
 - Xcode on macOS for iOS builds
 
-## Run
+## Generate native projects
+
+The repository tracks the shared Dart application. Generate platform runners locally:
 
 ```sh
 cd mobile/restaurant_erp_employee
+flutter create --platforms=android,ios --project-name restaurant_erp_employee .
+```
+
+For Android AppAuth, set the appAuthRedirectScheme manifest placeholder in
+`android/app/build.gradle.kts` to `com.restaurant.erp.employee`. Register the
+matching redirect URI with the identity provider.
+
+## Configure OIDC
+
+Use a public mobile client with Authorization Code + PKCE. Do not embed a client
+secret in the mobile application.
+
+Pass these values at build time:
+
+```sh
+flutter run \
+  --dart-define=AUTH_ISSUER=https://login.microsoftonline.com/TENANT_ID/v2.0 \
+  --dart-define=AUTH_CLIENT_ID=PUBLIC_MOBILE_CLIENT_ID \
+  --dart-define=AUTH_REDIRECT_URL=com.restaurant.erp.employee:/oauthredirect \
+  --dart-define=RESTAURANT_ERP_API_BASE_URL=https://api.example.com
+```
+
+The issuer, public client ID and redirect URI must match the organization's
+identity-provider registration and API audience configuration. The current
+implementation prepares the OIDC PKCE flow; no live Entra sign-in has been
+performed as part of this work.
+
+## Run and validate
+
+```sh
 flutter pub get
+dart format .
 flutter analyze
 flutter test
 flutter run
 ```
 
-## Current status
+## Implemented mobile foundation
 
-The initial Material 3 attendance workspace and smoke test are scaffolded. Clock-in/out controls intentionally remain disabled until secure authentication, branch selection and the backend attendance contract are connected. Placeholder values are not attendance records.
+- Material 3 employee application shell.
+- OIDC authorization-code/PKCE sign-in integration and secure token storage.
+- Secure branch selection using the HRMS `GET /api/v1/hrms/branches` endpoint.
+- Attendance history using `GET /api/v1/hrms/my/attendance`.
+- Punch-in and punch-out using the existing HRMS attendance endpoints.
+- Sign-out and local session clearing.
+- Widget and model parsing tests.
+- CI workflow for Dart formatting, analysis, tests and Android debug build.
 
-## Planned feature modules
+## Remaining implementation
 
-- Authentication and secure session
-- Branch selection and attendance policy
-- Attendance punches and idempotent offline outbox
-- QR, optional PIN and optional GPS/geofence verification
-- Shift roster, breaks, overtime and correction requests
-- Leave and payslip self-service
+- Refresh-token lifecycle and account logout/revocation.
+- Idempotent offline attendance outbox and conflict reconciliation.
+- Shift roster and break display.
+- Leave request/balance and payslip self-service screens.
+- Attendance correction request workflow (backend contract extension).
+- QR challenge issuance/validation, optional PIN and optional geofence controls.
+- Platform-specific production configuration, iOS build and device acceptance.
 
-Never treat a queued offline punch as confirmed. Only the API response is authoritative.
+A queued or locally staged punch must never be displayed as confirmed. Only a
+successful API response is authoritative. Device location must be collected only
+when the configured branch attendance policy requires it.
