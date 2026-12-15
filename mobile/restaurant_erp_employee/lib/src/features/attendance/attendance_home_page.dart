@@ -16,6 +16,7 @@ class AttendanceHomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(attendanceSyncServiceProvider);
     final branches = ref.watch(availableBranchesProvider);
     final selectedBranch = ref.watch(selectedBranchProvider);
     final attendance = ref.watch(myAttendanceProvider);
