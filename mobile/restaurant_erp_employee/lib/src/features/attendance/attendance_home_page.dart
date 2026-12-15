@@ -75,7 +75,7 @@ class AttendanceHomePage extends ConsumerWidget {
                         DateUtils.isSameDay(record.workDate, DateTime.now()))
                     .firstOrNull;
                 final pendingEvents = outbox.valueOrNull
-                        ?.where((event) => event.state == 'pending')
+                        ?.where((event) => event.state == 'pending' && event.branchId == branch.id)
                         .toList(growable: false) ??
                     const [];
                 final latestPendingEvent = pendingEvents.firstOrNull;
