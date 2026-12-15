@@ -3,6 +3,7 @@ import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../security/auth_configuration.dart';
+import '../security/auth_providers.dart';
 import '../security/session_store.dart';
 
 final apiClientProvider = Provider<Dio>((ref) {
@@ -77,6 +78,7 @@ final apiClientProvider = Provider<Dio>((ref) {
           refreshInFlight = null;
           if (token == null || token.isEmpty) {
             await sessionStore.clearSession();
+            ref.invalidate(authenticatedProvider);
             handler.next(error);
             return;
           }
@@ -87,6 +89,7 @@ final apiClientProvider = Provider<Dio>((ref) {
           refreshInFlight = null;
           // Refresh failure requires an interactive sign-in. Never loop 401s.
           await sessionStore.clearSession();
+          ref.invalidate(authenticatedProvider);
           handler.next(error);
         }
       },
