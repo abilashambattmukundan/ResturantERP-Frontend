@@ -21,8 +21,13 @@ final authenticatedProvider =
 class AuthenticationNotifier extends AsyncNotifier<bool> {
   @override
   Future<bool> build() async {
-    final token = await ref.read(sessionStoreProvider).readAccessToken();
-    return token != null && token.isNotEmpty;
+    final store = ref.read(sessionStoreProvider);
+    final token = await store.readAccessToken();
+    if (token == null || token.isEmpty) return false;
+    if (await store.readIdentityScope() == null) {
+      await store.saveIdentityScopeFromToken(token);
+    }
+    return true;
   }
 
   Future<void> signIn() async {
