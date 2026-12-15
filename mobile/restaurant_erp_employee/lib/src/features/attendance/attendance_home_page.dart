@@ -190,7 +190,9 @@ class AttendanceHomePage extends ConsumerWidget {
                                     ),
                                     trailing: event.state == 'pending'
                                         ? const Icon(Icons.cloud_upload_outlined)
-                                        : IconButton(
+                                        : event.branchId.isEmpty
+                                            ? const Icon(Icons.warning_amber_rounded)
+                                            : IconButton(
                                             tooltip: 'Retry event',
                                             icon: const Icon(Icons.refresh_rounded),
                                             onPressed: () async {
