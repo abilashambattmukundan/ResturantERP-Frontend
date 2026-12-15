@@ -107,6 +107,10 @@ class AttendanceOutboxStore {
             action TEXT NOT NULL CHECK(action IN ('punch-in', 'punch-out')),
             captured_at_utc TEXT NOT NULL,
             timezone_offset_minutes INTEGER NOT NULL,
+            latitude REAL NULL,
+            longitude REAL NULL,
+            accuracy_meters INTEGER NULL,
+            location_captured_at_utc TEXT NULL,
             state TEXT NOT NULL CHECK(state IN ('pending', 'conflict', 'rejected')),
             message TEXT NULL,
             created_at_utc TEXT NOT NULL
