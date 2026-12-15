@@ -16,6 +16,8 @@ class AuthConfiguration {
       clientId.isNotEmpty &&
       redirectUrl.isNotEmpty;
 
+  static const String _apiScope = String.fromEnvironment('AUTH_API_SCOPE');
+
   static const AuthConfiguration current = AuthConfiguration(
     issuer: String.fromEnvironment('AUTH_ISSUER'),
     clientId: String.fromEnvironment('AUTH_CLIENT_ID'),
@@ -23,6 +25,11 @@ class AuthConfiguration {
       'AUTH_REDIRECT_URL',
       defaultValue: 'com.restaurant.erp.employee:/oauthredirect',
     ),
-    scopes: <String>['openid', 'profile', 'offline_access'],
+    scopes: <String>[
+      'openid',
+      'profile',
+      'offline_access',
+      if (_apiScope.isNotEmpty) _apiScope,
+    ],
   );
 }
