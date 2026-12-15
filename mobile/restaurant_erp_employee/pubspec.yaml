@@ -17,6 +17,7 @@ dependencies:
   connectivity_plus: ^6.1.3
   drift: ^2.25.1
   sqlite3_flutter_libs: ^0.5.30
+  sqflite_sqlcipher: ^3.1.0+1
   path_provider: ^2.1.5
   path: ^1.9.1
   geolocator: ^13.0.2
