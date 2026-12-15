@@ -30,6 +30,7 @@ class AuthService {
     if (accessToken == null || accessToken.isEmpty) {
       throw StateError('The identity provider did not return an access token.');
     }
+    await _sessionStore.saveIdentityScopeFromToken(accessToken);
     await _sessionStore.saveAccessToken(accessToken);
     final refreshToken = result.refreshToken;
     if (refreshToken != null && refreshToken.isNotEmpty) {
