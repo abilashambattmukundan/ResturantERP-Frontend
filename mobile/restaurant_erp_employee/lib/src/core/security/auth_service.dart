@@ -24,15 +24,14 @@ class AuthService {
         _configuration.redirectUrl,
         issuer: _configuration.issuer,
         scopes: _configuration.scopes,
-        preferEphemeralSession: false,
       ),
     );
-    final accessToken = result?.accessToken;
+    final accessToken = result.accessToken;
     if (accessToken == null || accessToken.isEmpty) {
       throw StateError('The identity provider did not return an access token.');
     }
     await _sessionStore.saveAccessToken(accessToken);
-    final refreshToken = result?.refreshToken;
+    final refreshToken = result.refreshToken;
     if (refreshToken != null && refreshToken.isNotEmpty) {
       await _sessionStore.saveRefreshToken(refreshToken);
     }
