@@ -104,6 +104,7 @@ class AttendanceOutboxStore {
     final now = DateTime.now();
     final event = AttendanceOutboxEvent(
       eventId: const Uuid().v4(),
+      branchId: branchId,
       action: action,
       capturedAtUtc: now.toUtc(),
       timezoneOffsetMinutes: now.timeZoneOffset.inMinutes,
