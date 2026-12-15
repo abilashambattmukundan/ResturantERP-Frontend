@@ -7,6 +7,7 @@ import '../branch/branch.dart';
 import '../branch/branch_providers.dart';
 import '../self_service/self_service_page.dart';
 import 'attendance_providers.dart';
+import 'attendance_correction_page.dart';
 import 'attendance_record.dart';
 
 class AttendanceHomePage extends ConsumerWidget {
@@ -170,6 +171,11 @@ class AttendanceHomePage extends ConsumerWidget {
                                         status: record.status,
                                         punchIn: record.punchInUtc,
                                         punchOut: record.punchOutUtc,
+                                        onRequestCorrection: () => Navigator.of(context).push(
+                                          MaterialPageRoute<void>(
+                                            builder: (context) => AttendanceCorrectionPage(record: record),
+                                          ),
+                                        ),
                                       ))
                                   .toList(growable: false),
                             ),
@@ -313,12 +319,14 @@ class _AttendanceRow extends StatelessWidget {
     required this.status,
     required this.punchIn,
     required this.punchOut,
+    required this.onRequestCorrection,
   });
 
   final DateTime date;
   final String status;
   final DateTime? punchIn;
   final DateTime? punchOut;
+  final VoidCallback onRequestCorrection;
 
   @override
   Widget build(BuildContext context) {
@@ -328,7 +336,10 @@ class _AttendanceRow extends StatelessWidget {
       child: ListTile(
         title: Text(DateFormat.yMMMd().format(date)),
         subtitle: Text('$punchInText  •  $punchOutText'),
-        trailing: Text(status),
+        trailing: TextButton(
+          onPressed: onRequestCorrection,
+          child: const Text('Request correction'),
+        ),
       ),
     );
   }
