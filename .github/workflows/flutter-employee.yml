@@ -49,16 +49,29 @@ jobs:
 
       - name: Align flutter_appauth Android compile SDK
         run: |
-          APP_AUTH_GRADLE=$(find "$HOME/.pub-cache/hosted/pub.dev" -path '*/flutter_appauth-*/android/build.gradle*' -print -quit)
-          if [ -n "$APP_AUTH_GRADLE" ]; then
-            echo "Checking $APP_AUTH_GRADLE"
-            grep -nE 'compileSdk(Version)?' "$APP_AUTH_GRADLE" || true
-            perl -0pi -e 's/(compileSdkVersion|compileSdk)\s*(?:=\s*)?\d+/$1 35/g' "$APP_AUTH_GRADLE"
-            grep -nE 'compileSdk(Version)?' "$APP_AUTH_GRADLE" || true
-          else
-            echo "flutter_appauth has no standalone Android Gradle file; continuing with the root compile SDK."
+          PUB_CACHE="$HOME/.pub-cache/hosted/pub.dev"
+          APP_AUTH_DIR="$(find "$PUB_CACHE" -mindepth 1 -maxdepth 1 -type d -name 'flutter_appauth-*' | sort -V | tail -n 1)"
+          if [ -z "$APP_AUTH_DIR" ]; then
+            echo "flutter_appauth package directory not found."
+            exit 1
           fi
-
+          APP_AUTH_GRADLE="$APP_AUTH_DIR/android/build.gradle"
+          if [ ! -f "$APP_AUTH_GRADLE" ]; then
+            APP_AUTH_GRADLE="$APP_AUTH_DIR/android/build.gradle.kts"
+          fi
+          if [ ! -f "$APP_AUTH_GRADLE" ]; then
+            echo "flutter_appauth Android library Gradle file not found in $APP_AUTH_DIR/android."
+            find "$APP_AUTH_DIR/android" -maxdepth 2 -type f -print || true
+            exit 1
+          fi
+          echo "Patching library Gradle file: $APP_AUTH_GRADLE"
+          grep -nE 'compileSdk(Version)?' "$APP_AUTH_GRADLE" || true
+          perl -0pi -e 's/(compileSdkVersion|compileSdk)\s*(?:=\s*)?\d+/$1 35/g' "$APP_AUTH_GRADLE"
+          grep -nE 'compileSdk(Version)?' "$APP_AUTH_GRADLE"
+          if ! grep -Eq '(compileSdkVersion|compileSdk)\s+35' "$APP_AUTH_GRADLE"; then
+            echo "Could not set flutter_appauth compile SDK to 35."
+            exit 1
+          fi
       - name: Prepare Android NDK with retry
         run: |
           NDK_VERSION="28.2.13676358"
