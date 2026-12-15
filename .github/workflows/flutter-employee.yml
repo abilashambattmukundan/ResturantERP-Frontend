@@ -39,6 +39,14 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Align flutter_appauth Android compile SDK
+        run: |
+          APP_AUTH_GRADLE=$(find "$HOME/.pub-cache/hosted/pub.dev" -path '*/flutter_appauth-*/android/build.gradle' -print -quit)
+          test -n "$APP_AUTH_GRADLE"
+          grep -qE 'compileSdkVersion[[:space:]]+31' "$APP_AUTH_GRADLE"
+          sed -i -E 's/compileSdkVersion[[:space:]]+31/compileSdkVersion 35/' "$APP_AUTH_GRADLE"
+          grep -n 'compileSdkVersion' "$APP_AUTH_GRADLE"
+
       - name: Format Dart sources
         run: dart format .
 
