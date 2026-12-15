@@ -32,7 +32,7 @@ Pass these values at build time:
 flutter run \
   --dart-define=AUTH_ISSUER=https://login.microsoftonline.com/TENANT_ID/v2.0 \
   --dart-define=AUTH_CLIENT_ID=PUBLIC_MOBILE_CLIENT_ID \
-  --dart-define=AUTH_REDIRECT_URL=com.restaurant.erp.employee:/oauthredirect \
+  --dart-define=AUTH_API_SCOPE=api://RESTAURANT_ERP_API/access_as_user \\\n  --dart-define=AUTH_REDIRECT_URL=com.restaurant.erp.employee:/oauthredirect \
   --dart-define=RESTAURANT_ERP_API_BASE_URL=https://api.example.com
 ```
 
