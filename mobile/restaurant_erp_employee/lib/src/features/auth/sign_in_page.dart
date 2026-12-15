@@ -20,7 +20,7 @@ class AuthenticationGate extends ConsumerWidget {
       ),
       data: (authenticated) => authenticated
           ? const AttendanceHomePage()
-          : const _SignInPage(
+          : _SignInPage(
               configurationError: !AuthConfiguration.current.isConfigured,
             ),
     );
