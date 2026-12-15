@@ -14,6 +14,10 @@ class AttendanceOutboxEvent {
     required this.timezoneOffsetMinutes,
     required this.state,
     this.message,
+    this.latitude,
+    this.longitude,
+    this.accuracyMeters,
+    this.locationCapturedAtUtc,
   });
 
   final String eventId;
@@ -24,12 +28,20 @@ class AttendanceOutboxEvent {
   final int timezoneOffsetMinutes;
   final String state;
   final String? message;
+  final double? latitude;
+  final double? longitude;
+  final int? accuracyMeters;
+  final DateTime? locationCapturedAtUtc;
 
-  Map<String, Object> toSyncJson() => <String, Object>{
+  Map<String, Object?> toSyncJson() => <String, Object?>{
         'eventId': eventId,
         'action': action,
         'capturedAtUtc': capturedAtUtc.toIso8601String(),
         'timezoneOffsetMinutes': timezoneOffsetMinutes,
+        'latitude': latitude,
+        'longitude': longitude,
+        'accuracyMeters': accuracyMeters,
+        'locationCapturedAtUtc': locationCapturedAtUtc?.toUtc().toIso8601String(),
       };
 
   factory AttendanceOutboxEvent.fromRow(Map<String, Object?> row) =>
@@ -42,6 +54,12 @@ class AttendanceOutboxEvent {
         timezoneOffsetMinutes: row['timezone_offset_minutes']! as int,
         state: row['state']! as String,
         message: row['message'] as String?,
+        latitude: row['latitude'] as double?,
+        longitude: row['longitude'] as double?,
+        accuracyMeters: row['accuracy_meters'] as int?,
+        locationCapturedAtUtc: row['location_captured_at_utc'] == null
+            ? null
+            : DateTime.parse(row['location_captured_at_utc']! as String).toUtc(),
       );
 }
 
@@ -79,7 +97,7 @@ class AttendanceOutboxStore {
     _database = await openDatabase(
       path,
       password: key,
-      version: 3,
+      version: 4,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE attendance_outbox (
@@ -116,12 +134,18 @@ class AttendanceOutboxStore {
             "UPDATE attendance_outbox SET state = 'rejected', message = 'Identity context unavailable; sign in and create a new punch.' WHERE owner_scope = '' AND state = 'pending'",
           );
         }
+        if (oldVersion < 4) {
+          await db.execute('ALTER TABLE attendance_outbox ADD COLUMN latitude REAL NULL');
+          await db.execute('ALTER TABLE attendance_outbox ADD COLUMN longitude REAL NULL');
+          await db.execute('ALTER TABLE attendance_outbox ADD COLUMN accuracy_meters INTEGER NULL');
+          await db.execute('ALTER TABLE attendance_outbox ADD COLUMN location_captured_at_utc TEXT NULL');
+        }
       },
     );
     return _database!;
   }
 
-  Future<AttendanceOutboxEvent> enqueue(String action, {required String branchId, required String ownerScope}) async {
+  Future<AttendanceOutboxEvent> enqueue(String action, {required String branchId, required String ownerScope, double? latitude, double? longitude, int? accuracyMeters, DateTime? locationCapturedAtUtc}) async {
     if (branchId.isEmpty) throw ArgumentError.value(branchId, 'branchId');
     if (ownerScope.isEmpty) throw ArgumentError.value(ownerScope, 'ownerScope');
     if (action != 'punch-in' && action != 'punch-out') {
@@ -136,6 +160,10 @@ class AttendanceOutboxStore {
       capturedAtUtc: now.toUtc(),
       timezoneOffsetMinutes: now.timeZoneOffset.inMinutes,
       state: 'pending',
+      latitude: latitude,
+      longitude: longitude,
+      accuracyMeters: accuracyMeters,
+      locationCapturedAtUtc: locationCapturedAtUtc?.toUtc(),
     );
     final db = await database;
     await db.insert('attendance_outbox', <String, Object?>{
@@ -145,6 +173,10 @@ class AttendanceOutboxStore {
       'action': event.action,
       'captured_at_utc': event.capturedAtUtc.toIso8601String(),
       'timezone_offset_minutes': event.timezoneOffsetMinutes,
+      'latitude': event.latitude,
+      'longitude': event.longitude,
+      'accuracy_meters': event.accuracyMeters,
+      'location_captured_at_utc': event.locationCapturedAtUtc?.toIso8601String(),
       'state': 'pending',
       'created_at_utc': DateTime.now().toUtc().toIso8601String(),
     });
