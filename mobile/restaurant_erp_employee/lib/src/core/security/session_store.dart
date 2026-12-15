@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:uuid/uuid.dart';
@@ -14,6 +16,7 @@ class SessionStore {
   static const String _accessTokenKey = 'employee_access_token';
   static const String _refreshTokenKey = 'employee_refresh_token';
   static const String _branchIdKey = 'employee_selected_branch_id';
+  static const String _identityScopeKey = 'employee_identity_scope';
   static const String _branchNameKey = 'employee_selected_branch_name';
   static const String _branchCodeKey = 'employee_selected_branch_code';
   static const String _branchTimeZoneKey = 'employee_selected_branch_timezone';
@@ -29,6 +32,34 @@ class SessionStore {
 
   Future<void> saveRefreshToken(String token) =>
       _storage.write(key: _refreshTokenKey, value: token);
+
+  Future<void> saveIdentityScopeFromToken(String accessToken) async {
+    // This decoded claim is only a local outbox partition key. The API still
+    // validates the signed bearer token and resolves identity server-side.
+    final parts = accessToken.split('.');
+    if (parts.length != 3) {
+      throw StateError('The access token is not a valid JWT.');
+    }
+    final payload = jsonDecode(
+      utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
+    );
+    if (payload is! Map<String, dynamic>) {
+      throw StateError('The access token does not contain identity claims.');
+    }
+    final tenantId = payload['tid']?.toString();
+    final objectId = payload['oid']?.toString();
+    if (tenantId == null || objectId == null ||
+        tenantId.isEmpty || objectId.isEmpty) {
+      throw StateError('The access token is missing tenant/object identity claims.');
+    }
+    await _storage.write(
+      key: _identityScopeKey,
+      value: '${tenantId.toLowerCase()}:${objectId.toLowerCase()}',
+    );
+  }
+
+  Future<String?> readIdentityScope() =>
+      _storage.read(key: _identityScopeKey);
 
   Future<void> clearAccessToken() => _storage.delete(key: _accessTokenKey);
 
@@ -90,6 +121,7 @@ class SessionStore {
   Future<void> clearSession() async {
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _refreshTokenKey);
+    await _storage.delete(key: _identityScopeKey);
     await clearBranchId();
   }
 }
