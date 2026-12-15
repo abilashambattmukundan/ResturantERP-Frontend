@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiErrorMessage } from '../../../lib/api';
-import { getApplicationBranches, getIdentityMe } from '../../../lib/identity';
+import { getApplicationBranches } from '../../../lib/identity';
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { OrderEntryWorkspace } from '../../../shared/components/OrderEntryWorkspace';
 import { CashierSessionPanel } from '../components/CashierSessionPanel';
@@ -13,12 +13,11 @@ import type { PaymentRequest } from '../../../shared/components/OrderEntryWorksp
 export function PosRegisterPage() {
  const branchId=useCurrentBranchId(); const client=useQueryClient();
  const [requestedRegisterId,setRequestedRegisterId]=useState(''); const [registerCode,setRegisterCode]=useState('COUNTER-2'); const [registerName,setRegisterName]=useState('Second counter'); const [registerError,setRegisterError]=useState('');
- const identity=useQuery({queryKey:['identity','me'],queryFn:getIdentityMe});
  const branchAccess=useQuery({queryKey:['identity','application-branches','pos'],queryFn:()=>getApplicationBranches('pos')});
  const registers=useQuery({queryKey:['pos','registers',branchId],queryFn:()=>posOrderService.listRegisters(branchId!),enabled:Boolean(branchId)});
  const activeRegisters=useMemo(()=>(registers.data??[]).filter(item=>item.isActive),[registers.data]);
  const selectedRegister=activeRegisters.find(item=>item.id===requestedRegisterId)??activeRegisters.find(item=>item.code==='MAIN')??activeRegisters[0];
- const canManageRegisters=identity.data?.isOrganizationAdmin===true||(branchAccess.data?.some(item=>item.id===branchId&&item.role?.toLowerCase()==='branchmanager')??false);
+ const canManageRegisters=branchAccess.data?.some(item=>item.id===branchId&&item.role?.toLowerCase()==='branchmanager')??false;
  const refreshRegisters=()=>client.invalidateQueries({queryKey:['pos','registers',branchId]});
  const createRegister=useMutation({mutationFn:()=>posOrderService.createRegister(branchId!,{code:registerCode.trim(),name:registerName.trim()}),onSuccess:async register=>{setRequestedRegisterId(register.id);setRegisterCode('');setRegisterName('');setRegisterError('');await refreshRegisters();},onError:error=>setRegisterError(apiErrorMessage(error))});
  const deactivateRegister=useMutation({mutationFn:(id:string)=>posOrderService.deactivateRegister(branchId!,id),onSuccess:async register=>{if(requestedRegisterId===register.id)setRequestedRegisterId('');setRegisterError('');await refreshRegisters();},onError:error=>setRegisterError(apiErrorMessage(error))});
