@@ -8,6 +8,7 @@ class AttendanceOutboxEvent {
   const AttendanceOutboxEvent({
     required this.eventId,
     required this.branchId,
+    required this.ownerScope,
     required this.action,
     required this.capturedAtUtc,
     required this.timezoneOffsetMinutes,
@@ -17,6 +18,7 @@ class AttendanceOutboxEvent {
 
   final String eventId;
   final String branchId;
+  final String ownerScope;
   final String action;
   final DateTime capturedAtUtc;
   final int timezoneOffsetMinutes;
@@ -34,6 +36,7 @@ class AttendanceOutboxEvent {
       AttendanceOutboxEvent(
         eventId: row['event_id']! as String,
         branchId: row['branch_id']! as String,
+        ownerScope: row['owner_scope']! as String,
         action: row['action']! as String,
         capturedAtUtc: DateTime.parse(row['captured_at_utc']! as String).toUtc(),
         timezoneOffsetMinutes: row['timezone_offset_minutes']! as int,
@@ -63,12 +66,13 @@ class AttendanceOutboxStore {
     _database = await openDatabase(
       path,
       password: key,
-      version: 2,
+      version: 3,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE attendance_outbox (
             event_id TEXT PRIMARY KEY NOT NULL,
             branch_id TEXT NOT NULL,
+            owner_scope TEXT NOT NULL,
             action TEXT NOT NULL CHECK(action IN ('punch-in', 'punch-out')),
             captured_at_utc TEXT NOT NULL,
             timezone_offset_minutes INTEGER NOT NULL,
@@ -91,13 +95,22 @@ class AttendanceOutboxStore {
             "UPDATE attendance_outbox SET state = 'rejected', message = 'Branch context unavailable; create a new punch.' WHERE branch_id = '' AND state = 'pending'",
           );
         }
+        if (oldVersion < 3) {
+          await db.execute(
+            "ALTER TABLE attendance_outbox ADD COLUMN owner_scope TEXT NOT NULL DEFAULT ''",
+          );
+          await db.execute(
+            "UPDATE attendance_outbox SET state = 'rejected', message = 'Identity context unavailable; sign in and create a new punch.' WHERE owner_scope = '' AND state = 'pending'",
+          );
+        }
       },
     );
     return _database!;
   }
 
-  Future<AttendanceOutboxEvent> enqueue(String action, {required String branchId}) async {
+  Future<AttendanceOutboxEvent> enqueue(String action, {required String branchId, required String ownerScope}) async {
     if (branchId.isEmpty) throw ArgumentError.value(branchId, 'branchId');
+    if (ownerScope.isEmpty) throw ArgumentError.value(ownerScope, 'ownerScope');
     if (action != 'punch-in' && action != 'punch-out') {
       throw ArgumentError.value(action, 'action');
     }
@@ -105,6 +118,7 @@ class AttendanceOutboxStore {
     final event = AttendanceOutboxEvent(
       eventId: const Uuid().v4(),
       branchId: branchId,
+      ownerScope: ownerScope,
       action: action,
       capturedAtUtc: now.toUtc(),
       timezoneOffsetMinutes: now.timeZoneOffset.inMinutes,
@@ -114,6 +128,7 @@ class AttendanceOutboxStore {
     await db.insert('attendance_outbox', <String, Object?>{
       'event_id': event.eventId,
       'branch_id': event.branchId,
+      'owner_scope': event.ownerScope,
       'action': event.action,
       'captured_at_utc': event.capturedAtUtc.toIso8601String(),
       'timezone_offset_minutes': event.timezoneOffsetMinutes,
@@ -123,20 +138,26 @@ class AttendanceOutboxStore {
     return event;
   }
 
-  Future<List<AttendanceOutboxEvent>> pending({int limit = 100, String? branchId}) async {
+  Future<List<AttendanceOutboxEvent>> pending({int limit = 100, required String ownerScope, String? branchId}) async {
     final rows = await (await database).query(
       'attendance_outbox',
-      where: branchId == null ? "state = 'pending'" : "state = 'pending' AND branch_id = ?",
-      whereArgs: branchId == null ? null : <Object?>[branchId],
+      where: branchId == null
+          ? "state = 'pending' AND owner_scope = ?"
+          : "state = 'pending' AND owner_scope = ? AND branch_id = ?",
+      whereArgs: branchId == null
+          ? <Object?>[ownerScope]
+          : <Object?>[ownerScope, branchId],
       orderBy: 'created_at_utc ASC',
       limit: limit,
     );
     return rows.map(AttendanceOutboxEvent.fromRow).toList(growable: false);
   }
 
-  Future<List<AttendanceOutboxEvent>> all() async {
+  Future<List<AttendanceOutboxEvent>> all({required String ownerScope}) async {
     final rows = await (await database).query(
       'attendance_outbox',
+      where: 'owner_scope = ?',
+      whereArgs: <Object?>[ownerScope],
       orderBy: 'created_at_utc DESC',
       limit: 100,
     );
