@@ -24,10 +24,6 @@ final attendanceSyncServiceProvider = Provider<AttendanceSyncService>((ref) {
   final service = AttendanceSyncService(
     dio: ref.watch(apiClientProvider),
     store: ref.watch(attendanceOutboxStoreProvider),
-    branchResolver: () async {
-      final branch = await ref.read(selectedBranchProvider.future);
-      return branch?.id;
-    },
     onChanged: () {
       ref.invalidate(attendanceOutboxProvider);
       ref.invalidate(myAttendanceProvider);
