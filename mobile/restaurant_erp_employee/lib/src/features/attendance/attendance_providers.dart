@@ -17,7 +17,7 @@ final attendanceOutboxStoreProvider = Provider<AttendanceOutboxStore>((ref) {
 });
 
 final attendanceOutboxProvider =
-    FutureProvider<List<AttendanceOutboxEvent>>((ref) {
+    FutureProvider<List<AttendanceOutboxEvent>>((ref) async {
   final ownerScope = await ref.watch(sessionStoreProvider).readIdentityScope();
   if (ownerScope == null) return const <AttendanceOutboxEvent>[];
   return ref.watch(attendanceOutboxStoreProvider).all(ownerScope: ownerScope);
