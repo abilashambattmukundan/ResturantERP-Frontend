@@ -118,6 +118,32 @@ class SessionStore {
         key: punchIn ? _punchInRequestIdKey : _punchOutRequestIdKey,
       );
 
+  Future<void> saveAttendanceLocationRequirement(String branchId, bool required) async {
+    await _storage.write(
+      key: 'attendance_location_required_$branchId',
+      value: required ? 'true' : 'false',
+    );
+    await _storage.write(
+      key: 'attendance_location_requirement_checked_$branchId',
+      value: DateTime.now().toUtc().toIso8601String(),
+    );
+  }
+
+  Future<bool?> readAttendanceLocationRequirement(String branchId) async {
+    final value = await _storage.read(key: 'attendance_location_required_$branchId');
+    final checkedAt = await _storage.read(
+      key: 'attendance_location_requirement_checked_$branchId',
+    );
+    if (value == null || checkedAt == null) return null;
+    final checked = DateTime.tryParse(checkedAt)?.toUtc();
+    if (checked == null || DateTime.now().toUtc().difference(checked) > const Duration(hours: 24)) {
+      return null;
+    }
+    if (value == 'true') return true;
+    if (value == 'false') return false;
+    return null;
+  }
+
   Future<void> clearSession() async {
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _refreshTokenKey);
