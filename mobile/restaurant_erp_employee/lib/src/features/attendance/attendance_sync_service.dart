@@ -9,16 +9,13 @@ class AttendanceSyncService {
   AttendanceSyncService({
     required Dio dio,
     required AttendanceOutboxStore store,
-    required Future<String?> Function() branchResolver,
     required void Function() onChanged,
   })  : _dio = dio,
         _store = store,
-        _branchResolver = branchResolver,
         _onChanged = onChanged;
 
   final Dio _dio;
   final AttendanceOutboxStore _store;
-  final Future<String?> Function() _branchResolver;
   final void Function() _onChanged;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   bool _syncing = false;
@@ -40,7 +37,7 @@ class AttendanceSyncService {
     required String branchId,
     required String action,
   }) async {
-    await _store.enqueue(action);
+    await _store.enqueue(action, branchId: branchId);
     _onChanged();
     await syncPending(branchId: branchId);
   }
@@ -49,23 +46,25 @@ class AttendanceSyncService {
     if (_syncing) return;
     _syncing = true;
     try {
-      final resolvedBranch = branchId ?? await _branchResolver();
-      if (resolvedBranch == null || resolvedBranch.isEmpty) return;
       while (true) {
-        final events = await _store.pending(limit: 100);
+        final events = await _store.pending(limit: 100, branchId: branchId);
         if (events.isEmpty) break;
+        final resolvedBranch = branchId ?? events.first.branchId;
+        if (resolvedBranch.isEmpty) break;
+        final batchEvents = events.where((event) => event.branchId == resolvedBranch).toList(growable: false);
+        if (batchEvents.isEmpty) break;
         final response = await _dio.post<Map<String, dynamic>>(
           '/api/v1/hrms/attendance/sync',
           queryParameters: <String, Object>{'branchId': resolvedBranch},
           data: <String, Object>{
-            'events': events.map((event) => event.toSyncJson()).toList(),
+            'events': batchEvents.map((event) => event.toSyncJson()).toList(),
           },
         );
         final outcomes = response.data?['outcomes'];
         if (outcomes is! List) {
           throw const FormatException('Attendance sync response is invalid.');
         }
-        if (outcomes.length != events.length) break;
+        if (outcomes.length != batchEvents.length) break;
         for (final item in outcomes) {
           if (item is! Map) continue;
           final eventId = item['eventId']?.toString();
