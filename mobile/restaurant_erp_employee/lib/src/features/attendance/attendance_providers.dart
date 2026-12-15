@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/api_client.dart';
+import '../../core/security/session_store.dart';
+import 'package:uuid/uuid.dart';
 import '../branch/branch_providers.dart';
 import 'attendance_record.dart';
 import 'attendance_repository.dart';
@@ -28,21 +30,35 @@ class AttendanceActionsNotifier extends AsyncNotifier<void> {
   @override
   Future<void> build() async {}
 
-  Future<void> punchIn() => _submit('/api/v1/hrms/attendance/punch-in');
+  Future<void> punchIn() => _submit(
+        '/api/v1/hrms/attendance/punch-in',
+        punchIn: true,
+      );
 
-  Future<void> punchOut() => _submit('/api/v1/hrms/attendance/punch-out');
+  Future<void> punchOut() => _submit(
+        '/api/v1/hrms/attendance/punch-out',
+        punchIn: false,
+      );
 
-  Future<void> _submit(String path) async {
+  Future<void> _submit(String path, {required bool punchIn}) async {
     final branch = await ref.read(selectedBranchProvider.future);
     if (branch == null) {
       throw StateError('Select a branch before recording attendance.');
     }
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
+      final sessionStore = ref.read(sessionStoreProvider);
+      final requestId = await sessionStore.getOrCreateAttendanceRequestId(
+        punchIn: punchIn,
+      );
       await ref.read(apiClientProvider).post<void>(
         path,
         queryParameters: <String, Object>{'branchId': branch.id},
+        options: Options(
+          headers: <String, String>{'Idempotency-Key': requestId},
+        ),
       );
+      await sessionStore.clearAttendanceRequestId(punchIn: punchIn);
       ref.invalidate(myAttendanceProvider);
     });
   }
