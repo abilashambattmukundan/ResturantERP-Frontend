@@ -6,6 +6,8 @@ import { useCurrentBranchId } from '../../../lib/use-branch';
 import { OrderEntryWorkspace } from '../../../shared/components/OrderEntryWorkspace';
 import { CashierSessionPanel } from '../components/CashierSessionPanel';
 import { PosRefundPanel } from '../components/PosRefundPanel';
+import { PosDiscountPolicyPanel } from '../components/PosDiscountPolicyPanel';
+import { PosOrderDiscountPanel } from '../components/PosOrderDiscountPanel';
 import { posOrderService } from '../services/pos-api';
 import type { PaymentRequest } from '../../../shared/components/OrderEntryWorkspace';
 export function PosRegisterPage() {
@@ -43,5 +45,7 @@ export function PosRegisterPage() {
   </section>
   <CashierSessionPanel registerId={selectedRegister?.id??''}/>
   <OrderEntryWorkspace mode="pos" startPayment={startPayment} paymentActions={order=><PosRefundPanel branchId={branchId} registerId={selectedRegister?.id??null} payments={order.payments??[]}/>}/>
+  <PosDiscountPolicyPanel />
+  <PosOrderDiscountPanel />
  </>;
 }
