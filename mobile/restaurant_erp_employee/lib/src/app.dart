@@ -1,24 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
-import 'features/attendance/attendance_home_page.dart';
-
-final GoRouter _router = GoRouter(
-  routes: <RouteBase>[
-    GoRoute(
-      path: '/',
-      name: 'attendance',
-      builder: (context, state) => const AttendanceHomePage(),
-    ),
-  ],
-);
+import 'features/auth/sign_in_page.dart';
 
 class RestaurantErpEmployeeApp extends StatelessWidget {
   const RestaurantErpEmployeeApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
+    return MaterialApp(
       title: 'RestaurantERP Employee',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -36,7 +25,6 @@ class RestaurantErpEmployeeApp extends StatelessWidget {
           ),
         ),
       ),
-      routerConfig: _router,
+      home: const AuthenticationGate(),
     );
   }
-}
