@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/api_client.dart';
 import '../../core/security/session_store.dart';
-import 'package:uuid/uuid.dart';
 import '../branch/branch_providers.dart';
 import 'attendance_record.dart';
 import 'attendance_repository.dart';
