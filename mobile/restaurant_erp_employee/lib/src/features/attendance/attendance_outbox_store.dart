@@ -54,8 +54,8 @@ class AttendanceOutboxEvent {
         timezoneOffsetMinutes: row['timezone_offset_minutes']! as int,
         state: row['state']! as String,
         message: row['message'] as String?,
-        latitude: row['latitude'] as double?,
-        longitude: row['longitude'] as double?,
+        latitude: (row['latitude'] as num?)?.toDouble(),
+        longitude: (row['longitude'] as num?)?.toDouble(),
         accuracyMeters: row['accuracy_meters'] as int?,
         locationCapturedAtUtc: row['location_captured_at_utc'] == null
             ? null
