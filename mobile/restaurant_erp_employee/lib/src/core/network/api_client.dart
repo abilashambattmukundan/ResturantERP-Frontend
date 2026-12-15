@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../security/auth_configuration.dart';
 import '../security/session_store.dart';
 
 final apiClientProvider = Provider<Dio>((ref) {
@@ -9,6 +11,9 @@ final apiClientProvider = Provider<Dio>((ref) {
     'RESTAURANT_ERP_API_BASE_URL',
     defaultValue: 'https://localhost:7001',
   );
+  final configuration = AuthConfiguration.current;
+  final appAuth = const FlutterAppAuth();
+  Future<void>? refreshInFlight;
 
   final dio = Dio(
     BaseOptions(
@@ -23,6 +28,32 @@ final apiClientProvider = Provider<Dio>((ref) {
     ),
   );
 
+  Future<String?> renewSession() async {
+    final refreshToken = await sessionStore.readRefreshToken();
+    if (refreshToken == null || refreshToken.isEmpty ||
+        !configuration.isConfigured) {
+      return null;
+    }
+    final result = await appAuth.token(
+      TokenRequest(
+        configuration.clientId,
+        configuration.redirectUrl,
+        issuer: configuration.issuer,
+        refreshToken: refreshToken,
+        scopes: configuration.scopes,
+      ),
+    );
+    final accessToken = result.accessToken;
+    if (accessToken == null || accessToken.isEmpty) return null;
+    await sessionStore.saveIdentityScopeFromToken(accessToken);
+    await sessionStore.saveAccessToken(accessToken);
+    final rotatedRefreshToken = result.refreshToken;
+    if (rotatedRefreshToken != null && rotatedRefreshToken.isNotEmpty) {
+      await sessionStore.saveRefreshToken(rotatedRefreshToken);
+    }
+    return accessToken;
+  }
+
   dio.interceptors.add(
     InterceptorsWrapper(
       onRequest: (options, handler) async {
@@ -31,6 +62,36 @@ final apiClientProvider = Provider<Dio>((ref) {
           options.headers['Authorization'] = 'Bearer $token';
         }
         handler.next(options);
+      },
+      onError: (error, handler) async {
+        final request = error.requestOptions;
+        if (error.response?.statusCode != 401 ||
+            request.extra['authRetry'] == true) {
+          handler.next(error);
+          return;
+        }
+
+        try {
+          // Share one refresh operation across concurrent 401 responses.
+          refreshInFlight ??= renewSession().then<void>((_) {});
+          try {
+            await refreshInFlight;
+          } finally {
+            refreshInFlight = null;
+          }
+          final token = await sessionStore.readAccessToken();
+          if (token == null || token.isEmpty) {
+            handler.next(error);
+            return;
+          }
+          request.extra['authRetry'] = true;
+          request.headers['Authorization'] = 'Bearer $token';
+          handler.resolve(await dio.fetch<dynamic>(request));
+        } catch (_) {
+          // Refresh failure requires an interactive sign-in. Never loop 401s.
+          await sessionStore.clearSession();
+          handler.next(error);
+        }
       },
     ),
   );
