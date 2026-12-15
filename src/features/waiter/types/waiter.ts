@@ -4,3 +4,9 @@ export type WaiterTableLookup = {
   diningAreaName: string;
   seatingCapacity: number;
 };
+
+export type WaiterStaffDirectoryEntry = {
+  objectId: string;
+  assignedTableCount: number;
+  displayName?: string | null;
+};
