@@ -54,6 +54,7 @@ class AttendanceActionsNotifier extends AsyncNotifier<void> {
           );
       ref.invalidate(myAttendanceCorrectionRequestsProvider);
     });
+    state.requireValue;
   }
 
   Future<void> submitCorrection({
@@ -77,6 +78,7 @@ class AttendanceActionsNotifier extends AsyncNotifier<void> {
           );
       ref.invalidate(myAttendanceCorrectionRequestsProvider);
     });
+    state.requireValue;
   }
 
   Future<void> punchIn() => _submit(
