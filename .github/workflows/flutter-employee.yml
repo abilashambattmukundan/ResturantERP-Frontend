@@ -1,6 +1,12 @@
 name: Flutter Employee App
 
 on:
+  push:
+    branches:
+      - feat/flutter-employee-attendance-app
+    paths:
+      - "mobile/restaurant_erp_employee/**"
+      - ".github/workflows/flutter-employee.yml"
   pull_request:
     paths:
       - "mobile/restaurant_erp_employee/**"
@@ -84,6 +90,10 @@ jobs:
 
       - name: Generate iOS project
         run: flutter create --platforms=ios --project-name restaurant_erp_employee .
+
+      - name: Configure iOS location permission
+        run: |
+          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string Attendance location is used only when your branch requires geofence validation." ios/Runner/Info.plist
 
       - name: Install dependencies
         run: flutter pub get
