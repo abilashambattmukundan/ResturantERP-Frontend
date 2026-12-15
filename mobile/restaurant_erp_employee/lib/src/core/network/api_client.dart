@@ -13,7 +13,7 @@ final apiClientProvider = Provider<Dio>((ref) {
   );
   final configuration = AuthConfiguration.current;
   final appAuth = const FlutterAppAuth();
-  Future<void>? refreshInFlight;
+  Future<String?>? refreshInFlight;
 
   final dio = Dio(
     BaseOptions(
@@ -73,14 +73,10 @@ final apiClientProvider = Provider<Dio>((ref) {
 
         try {
           // Share one refresh operation across concurrent 401 responses.
-          refreshInFlight ??= renewSession().then<void>((_) {});
-          try {
-            await refreshInFlight;
-          } finally {
-            refreshInFlight = null;
-          }
-          final token = await sessionStore.readAccessToken();
+          final token = await (refreshInFlight ??= renewSession());
+          refreshInFlight = null;
           if (token == null || token.isEmpty) {
+            await sessionStore.clearSession();
             handler.next(error);
             return;
           }
