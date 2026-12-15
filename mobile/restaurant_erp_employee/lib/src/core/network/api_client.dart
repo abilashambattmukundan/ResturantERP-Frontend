@@ -1,12 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../security/session_store.dart';
-
-final sessionStoreProvider = Provider<SessionStore>(
-  (ref) => SessionStore(const FlutterSecureStorage()),
-);
 
 final apiClientProvider = Provider<Dio>((ref) {
   final sessionStore = ref.watch(sessionStoreProvider);
