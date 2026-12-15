@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 class AttendanceOutboxEvent {
   const AttendanceOutboxEvent({
     required this.eventId,
+    required this.branchId,
     required this.action,
     required this.capturedAtUtc,
     required this.timezoneOffsetMinutes,
@@ -15,6 +16,7 @@ class AttendanceOutboxEvent {
   });
 
   final String eventId;
+  final String branchId;
   final String action;
   final DateTime capturedAtUtc;
   final int timezoneOffsetMinutes;
@@ -31,6 +33,7 @@ class AttendanceOutboxEvent {
   factory AttendanceOutboxEvent.fromRow(Map<String, Object?> row) =>
       AttendanceOutboxEvent(
         eventId: row['event_id']! as String,
+        branchId: row['branch_id']! as String,
         action: row['action']! as String,
         capturedAtUtc: DateTime.parse(row['captured_at_utc']! as String).toUtc(),
         timezoneOffsetMinutes: row['timezone_offset_minutes']! as int,
@@ -60,11 +63,12 @@ class AttendanceOutboxStore {
     _database = await openDatabase(
       path,
       password: key,
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE attendance_outbox (
             event_id TEXT PRIMARY KEY NOT NULL,
+            branch_id TEXT NOT NULL,
             action TEXT NOT NULL CHECK(action IN ('punch-in', 'punch-out')),
             captured_at_utc TEXT NOT NULL,
             timezone_offset_minutes INTEGER NOT NULL,
@@ -78,11 +82,19 @@ class AttendanceOutboxStore {
           'ON attendance_outbox(state, created_at_utc)',
         );
       },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute(
+            "ALTER TABLE attendance_outbox ADD COLUMN branch_id TEXT NOT NULL DEFAULT ''",
+          );
+        }
+      },
     );
     return _database!;
   }
 
-  Future<AttendanceOutboxEvent> enqueue(String action) async {
+  Future<AttendanceOutboxEvent> enqueue(String action, {required String branchId}) async {
+    if (branchId.isEmpty) throw ArgumentError.value(branchId, 'branchId');
     if (action != 'punch-in' && action != 'punch-out') {
       throw ArgumentError.value(action, 'action');
     }
@@ -97,6 +109,7 @@ class AttendanceOutboxStore {
     final db = await database;
     await db.insert('attendance_outbox', <String, Object?>{
       'event_id': event.eventId,
+      'branch_id': event.branchId,
       'action': event.action,
       'captured_at_utc': event.capturedAtUtc.toIso8601String(),
       'timezone_offset_minutes': event.timezoneOffsetMinutes,
@@ -106,10 +119,11 @@ class AttendanceOutboxStore {
     return event;
   }
 
-  Future<List<AttendanceOutboxEvent>> pending({int limit = 100}) async {
+  Future<List<AttendanceOutboxEvent>> pending({int limit = 100, String? branchId}) async {
     final rows = await (await database).query(
       'attendance_outbox',
-      where: "state = 'pending'",
+      where: branchId == null ? "state = 'pending'" : "state = 'pending' AND branch_id = ?",
+      whereArgs: branchId == null ? null : <Object?>[branchId],
       orderBy: 'created_at_utc ASC',
       limit: limit,
     );
