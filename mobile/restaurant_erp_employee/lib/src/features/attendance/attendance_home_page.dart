@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../core/security/auth_providers.dart';
 import '../branch/branch.dart';
 import '../branch/branch_providers.dart';
+import '../self_service/self_service_page.dart';
 import 'attendance_providers.dart';
 import 'attendance_record.dart';
 
@@ -71,6 +72,7 @@ class AttendanceHomePage extends ConsumerWidget {
                     .firstOrNull;
                 final isPunchedIn = todayRecord?.punchInUtc != null &&
                     todayRecord?.punchOutUtc == null;
+                final canPunch = attendance.hasValue && !attendance.isLoading;
                 return ListView(
                   padding: const EdgeInsets.all(20),
                   children: <Widget>[
@@ -102,7 +104,7 @@ class AttendanceHomePage extends ConsumerWidget {
                       children: <Widget>[
                         Expanded(
                           child: FilledButton.icon(
-                            onPressed: actions.isLoading || isPunchedIn
+                            onPressed: !canPunch || actions.isLoading || isPunchedIn
                                 ? null
                                 : () => _runAction(
                                       context,
@@ -118,7 +120,7 @@ class AttendanceHomePage extends ConsumerWidget {
                         const SizedBox(width: 12),
                         Expanded(
                           child: OutlinedButton.icon(
-                            onPressed: actions.isLoading || !isPunchedIn
+                            onPressed: !canPunch || actions.isLoading || !isPunchedIn
                                 ? null
                                 : () => _runAction(
                                       context,
@@ -173,22 +175,25 @@ class AttendanceHomePage extends ConsumerWidget {
                             ),
                     ),
                     const SizedBox(height: 24),
-                    const _ServiceTile(
+                    _ServiceTile(
                       icon: Icons.calendar_month_rounded,
                       title: 'My shifts',
                       subtitle: 'View your upcoming roster',
+                      onTap: () => _openServices(context, 0),
                     ),
                     const SizedBox(height: 10),
-                    const _ServiceTile(
+                    _ServiceTile(
                       icon: Icons.event_available_rounded,
                       title: 'Leave requests',
                       subtitle: 'Apply for leave and check decisions',
+                      onTap: () => _openServices(context, 1),
                     ),
                     const SizedBox(height: 10),
-                    const _ServiceTile(
+                    _ServiceTile(
                       icon: Icons.receipt_long_rounded,
                       title: 'Payslips',
                       subtitle: 'Access approved monthly payslips',
+                      onTap: () => _openServices(context, 2),
                     ),
                   ],
                 );
@@ -196,6 +201,14 @@ class AttendanceHomePage extends ConsumerWidget {
             );
           },
         ),
+      ),
+    );
+  }
+
+  void _openServices(BuildContext context, int tab) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => EmployeeSelfServicePage(initialTab: tab),
       ),
     );
   }
@@ -326,11 +339,13 @@ class _ServiceTile extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.subtitle,
+    required this.onTap,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -340,6 +355,7 @@ class _ServiceTile extends StatelessWidget {
         title: Text(title),
         subtitle: Text(subtitle),
         trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: onTap,
       ),
     );
   }
