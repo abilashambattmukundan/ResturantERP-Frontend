@@ -42,6 +42,20 @@ class AttendanceActionsNotifier extends AsyncNotifier<void> {
   Future<void> build() async {}
 
 
+
+  Future<void> cancelCorrectionRequest(String requestId) async {
+    final branch = await ref.read(selectedBranchProvider.future);
+    if (branch == null) throw StateError('Select a branch before cancelling a request.');
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      await ref.read(attendanceRepositoryProvider).cancelCorrectionRequest(
+            branchId: branch.id,
+            requestId: requestId,
+          );
+      ref.invalidate(myAttendanceCorrectionRequestsProvider);
+    });
+  }
+
   Future<void> submitCorrection({
     required String attendanceId,
     required String status,
