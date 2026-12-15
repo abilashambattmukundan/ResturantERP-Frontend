@@ -8,6 +8,7 @@ import '../branch/branch_providers.dart';
 import '../self_service/self_service_page.dart';
 import 'attendance_providers.dart';
 import 'attendance_correction_page.dart';
+import 'attendance_correction_requests_page.dart';
 import 'attendance_record.dart';
 
 class AttendanceHomePage extends ConsumerWidget {
@@ -181,6 +182,17 @@ class AttendanceHomePage extends ConsumerWidget {
                             ),
                     ),
                     const SizedBox(height: 24),
+                    _ServiceTile(
+                      icon: Icons.fact_check_outlined,
+                      title: 'Correction requests',
+                      subtitle: 'Review the status of your requests',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (context) => const AttendanceCorrectionRequestsPage(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
                     _ServiceTile(
                       icon: Icons.calendar_month_rounded,
                       title: 'My shifts',
