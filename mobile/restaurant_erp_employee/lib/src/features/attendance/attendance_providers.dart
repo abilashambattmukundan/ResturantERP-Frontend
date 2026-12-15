@@ -45,11 +45,27 @@ final attendanceRepositoryProvider = Provider<AttendanceRepository>(
 final myAttendanceProvider = FutureProvider<List<AttendanceRecord>>((ref) async {
   final branch = await ref.watch(selectedBranchProvider.future);
   if (branch == null) return const <AttendanceRecord>[];
-  return ref.watch(attendanceRepositoryProvider).getMyAttendance(
+  final records = await ref.watch(attendanceRepositoryProvider).getMyAttendance(
         branchId: branch.id,
         from: DateTime.now().subtract(const Duration(days: 30)),
         to: DateTime.now(),
       );
+  final today = DateTime.now();
+  final current = records.where((record) =>
+      record.workDate.year == today.year &&
+      record.workDate.month == today.month &&
+      record.workDate.day == today.day).firstOrNull;
+  await ref.read(attendanceOutboxStoreProvider).saveLastKnownOpen(
+        branch.id,
+        current?.punchInUtc != null && current?.punchOutUtc == null,
+      );
+  return records;
+});
+
+final attendanceCachedOpenProvider = FutureProvider<bool>((ref) async {
+  final branch = await ref.watch(selectedBranchProvider.future);
+  if (branch == null) return false;
+  return ref.watch(attendanceOutboxStoreProvider).readLastKnownOpen(branch.id);
 });
 
 
