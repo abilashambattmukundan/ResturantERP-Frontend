@@ -43,6 +43,24 @@ Do not release the frontend entitlement integration until backend PR #42 is merg
 - `POST /api/v1/customer/subscription-checkouts` — create an idempotent one-time checkout for selected organization-owned branches.
 - `GET /api/v1/customer/subscription-checkouts/{checkoutId}` — poll payment/provisioning state. Frontend must not activate entitlements from the browser callback; the signed Razorpay webhook is authoritative.
 
+## POS registers, till sessions and refund settlement — backend PR #53
+
+The POS register selector and cashier panel in this branch require backend PR #53, stacked after the Operations, Waiter and Token Display integration chain.
+
+- `GET /api/v1/branches/{branchId}/pos/cashier-session/registers` — list branch registers and open-session status.
+- `POST /api/v1/branches/{branchId}/pos/cashier-session/registers` — manager creates a register with `{ code, name }`.
+- `POST /api/v1/branches/{branchId}/pos/cashier-session/registers/{registerId}/deactivate` — manager deactivates a non-Main register after its till is closed.
+- `GET /api/v1/branches/{branchId}/pos/cashier-session/registers/{registerId}/session` — fetch the selected register's open session.
+- `POST /api/v1/branches/{branchId}/pos/cashier-session/open` — open a till with `{ openingFloat, currencyCode, registerId }`.
+- `POST /api/v1/branches/{branchId}/pos/cashier-session/movements` — record idempotent paid-in/paid-out cash movement with `registerId`.
+- `POST /api/v1/branches/{branchId}/pos/cashier-session/close` — close and reconcile the selected register's drawer.
+- `POST /api/v1/branches/{branchId}/pos/cashier-session/orders/{orderId}/payments` — create POS cash/card/UPI payment with `registerId`.
+- `POST /api/v1/orders/{orderId}/receipt/print` — record a receipt print/reprint (requires a captured payment).
+- `GET /api/v1/orders/{orderId}/receipt/print-history` — retrieve the audited print number and timestamp history. The POS workspace displays this as the Receipt Archive.
+- Refund request, approve/reject, cash/provider settlement and provider reconciliation use `/pos/cashier-session/payments/{paymentId}/refund-requests` routes.
+
+Omitting `registerId` on legacy till/payment requests defaults to the protected Main Register. New POS UI always sends the selected register ID. Each branch can have multiple concurrent open tills, but only one per physical register. Cash drawer calculations and cash refund payouts are register-scoped.
+
 ## Authorization constraints
 
 Staff tokens are Microsoft Entra API access tokens. Production API access must validate issuer, tenant, audience, lifetime, signature and the approved calling client ID (`azp`). The backend resolves active membership and application-specific branch roles from PostgreSQL using the immutable tenant/object ID pair. Never trust client-supplied organization IDs, emails or token-provided RestaurantERP roles.

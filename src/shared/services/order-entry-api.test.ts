@@ -17,4 +17,11 @@ describe('shared order entry API', () => {
     await orderEntryService.startPayment('order-1', payload);
     expect(api.post).toHaveBeenCalledWith('/orders/order-1/payments', payload);
   });
+  it('loads audited POS receipt print and reprint history', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: [{ actorObjectId: 'staff-1', occurredAtUtc: '2026-12-15T09:00:00Z', printNumber: 2 }] } as never);
+    const history = await orderEntryService.receiptPrintHistory('order-1');
+    expect(api.get).toHaveBeenCalledWith('/orders/order-1/receipt/print-history');
+    expect(history[0].printNumber).toBe(2);
+  });
+
 });
