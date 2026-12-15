@@ -134,3 +134,23 @@ Cashier session access uses the POS `payments` entitlement. Backend also rejects
 - The credential is held only in component memory, is not placed in the URL, browser storage, or React Query cache key, and the public-feed query cache is cleared on disconnect.
 - The public view displays only order number and preparation/ready status. It does not expose customer identity, payment data, table identifiers or internal order IDs.
 - Re-enter the credential after a page reload. Persistent credential installation in a managed device vault, remote health/last-seen telemetry, and physical kiosk acceptance remain production tasks.
+
+
+## Existing Waiter bill-split recovery (2026-12-14)
+
+- Waiter Order now accepts an existing order ID and reloads the order from the branch-authorized order API.
+- The page then loads the persisted bill split through the Waiter branch/order bill-split endpoint and initializes the bill panel from the server response.
+- Draft splits restore their persisted participant allocations and continue to use server-calculated line amounts; finalized splits restore guest balances and payment state.
+- No split data or payment balances are reconstructed from browser storage. If the order is outside the selected branch or the split is unavailable, the API error is shown and no local success state is fabricated.
+- Frontend CI run #49270092413 passed all eight application jobs on the updated Waiter branch head, including TypeScript, component-size, feature-boundary, application-isolation, unit tests and app builds.
+- Operational limitation: recovery currently requires the order UUID. A staff-friendly branch-scoped order-number search endpoint and UX remains a separate follow-up.
+
+
+## POS cashier-session payment enforcement (2026-12-14)
+
+- POS checkout must call `POST /api/v1/branches/{branchId}/pos/cashier-session/orders/{orderId}/payments`.
+- The backend verifies the order belongs to the selected branch and requires an open cashier session before accepting the POS payment request.
+- Waiter checkout continues to use `POST /api/v1/orders/{orderId}/payments`; do not route Waiter payments through the POS register endpoint.
+- The register lifecycle remains `GET /api/v1/branches/{branchId}/pos/cashier-session/`, `POST .../open`, `POST .../movements`, and `POST .../close`.
+- Frontend POS CI run 49271074042 passed all eight application jobs, including the POS build and validation.
+- Backend CI run 49271106433 is validating the API and PostgreSQL integration test suite; do not treat the backend change as accepted until that run succeeds.

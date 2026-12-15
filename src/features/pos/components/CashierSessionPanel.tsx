@@ -6,13 +6,13 @@ import { endpoints } from '../../../lib/endpoints';
 
 type Movement = { id: string; type: 'PaidIn' | 'PaidOut'; amount: number; reason: string; occurredAtUtc: string };
 type Session = {
-  id: string; branchId: string; openingFloat: number; cashSales: number; paidIn: number; paidOut: number;
+  id: string; branchId: string; registerId: string; registerCode: string; registerName: string; openingFloat: number; cashSales: number; paidIn: number; paidOut: number;
   expectedClosingCash: number; actualClosingCash: number | null; cashVariance: number | null;
   currencyCode: string; openedAtUtc: string; closedAtUtc: string | null; isOpen: boolean; movements: Movement[];
 };
 const money = (value: number, currency: string) => new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(value);
 
-export function CashierSessionPanel() {
+export function CashierSessionPanel({ registerId }: { registerId: string }) {
   const branchId = useCurrentBranchId();
   const client = useQueryClient();
   const [openingFloat, setOpeningFloat] = useState('0');
@@ -22,42 +22,42 @@ export function CashierSessionPanel() {
   const [actualCash, setActualCash] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
-  const key = ['pos', 'cashier-session', branchId];
+  const key = ['pos', 'cashier-session', branchId, registerId];
   const base = endpoints.cashierSession(branchId);
   const session = useQuery({
     queryKey: key,
-    enabled: Boolean(branchId),
-    queryFn: async () => (await api.get<Session | null>(base + '/')).data ?? null,
+    enabled: Boolean(branchId && registerId),
+    queryFn: async () => (await api.get<Session | null>(base + '/registers/' + registerId + '/session')).data ?? null,
     refetchInterval: 30000,
   });
   const refresh = () => client.invalidateQueries({ queryKey: key });
   const open = useMutation({
     mutationFn: async () => (await api.post(base + '/open', {
-      openingFloat: Number(openingFloat), currencyCode: 'INR',
+      openingFloat: Number(openingFloat), currencyCode: 'INR', registerId,
     })).data,
     onSuccess: () => { setError(''); refresh(); },
     onError: e => setError(apiErrorMessage(e)),
   });
   const movement = useMutation({
     mutationFn: async () => (await api.post(base + '/movements', {
-      type: movementType, amount: Number(movementAmount), reason: movementReason.trim(), idempotencyKey: crypto.randomUUID(),
+      type: movementType, amount: Number(movementAmount), reason: movementReason.trim(), idempotencyKey: crypto.randomUUID(), registerId,
     })).data,
     onSuccess: () => { setMovementAmount(''); setMovementReason(''); setError(''); refresh(); },
     onError: e => setError(apiErrorMessage(e)),
   });
   const close = useMutation({
     mutationFn: async () => (await api.post(base + '/close', {
-      actualClosingCash: Number(actualCash), note: note.trim() || null,
+      actualClosingCash: Number(actualCash), note: note.trim() || null, registerId,
     })).data,
     onSuccess: () => { setError(''); refresh(); },
     onError: e => setError(apiErrorMessage(e)),
   });
-  if (!branchId) return null;
+  if (!branchId || !registerId) return null;
   if (session.isLoading) return <section className="feature-panel"><p>Loading cashier session…</p></section>;
   if (session.isError) return <section className="feature-panel"><h2>Cashier session</h2><p className="error-text">{apiErrorMessage(session.error)}</p><button className="subtle-action" onClick={() => session.refetch()}>Retry</button></section>;
   const current = session.data;
   return <section className="feature-panel cashier-session-panel">
-    <div className="feature-panel-heading"><div><h2>Cashier session</h2><p>Register float, cash movements and end-of-shift reconciliation.</p></div><span className="status-pill">{current?.isOpen ? 'Register open' : 'Register closed'}</span></div>
+    <div className="feature-panel-heading"><div><h2>Cashier session · {current?.registerName ?? 'Selected register'}</h2><p>Register float, cash movements and end-of-shift reconciliation.</p></div><span className="status-pill">{current?.isOpen ? 'Register open' : 'Register closed'}</span></div>
     {!current ? <div className="form-grid">
       <label>Opening cash float (INR)<input type="number" min="0" step="0.01" value={openingFloat} onChange={e => setOpeningFloat(e.target.value)} /></label>
       <div className="action-row"><button className="primary-action" disabled={open.isPending || !Number.isFinite(Number(openingFloat)) || Number(openingFloat) < 0} onClick={() => open.mutate()}>{open.isPending ? 'Opening…' : 'Open register'}</button></div>
