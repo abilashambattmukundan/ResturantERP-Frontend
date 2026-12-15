@@ -55,6 +55,8 @@ The POS register selector and cashier panel in this branch require backend PR #5
 - `POST /api/v1/branches/{branchId}/pos/cashier-session/movements` — record idempotent paid-in/paid-out cash movement with `registerId`.
 - `POST /api/v1/branches/{branchId}/pos/cashier-session/close` — close and reconcile the selected register's drawer.
 - `POST /api/v1/branches/{branchId}/pos/cashier-session/orders/{orderId}/payments` — create POS cash/card/UPI payment with `registerId`.
+- `POST /api/v1/orders/{orderId}/receipt/print` — record a receipt print/reprint (requires a captured payment).
+- `GET /api/v1/orders/{orderId}/receipt/print-history` — retrieve the audited print number and timestamp history. The POS workspace displays this as the Receipt Archive.
 - Refund request, approve/reject, cash/provider settlement and provider reconciliation use `/pos/cashier-session/payments/{paymentId}/refund-requests` routes.
 
 Omitting `registerId` on legacy till/payment requests defaults to the protected Main Register. New POS UI always sends the selected register ID. Each branch can have multiple concurrent open tills, but only one per physical register. Cash drawer calculations and cash refund payouts are register-scoped.
