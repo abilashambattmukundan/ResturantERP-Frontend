@@ -66,18 +66,19 @@ flutter run
 - Automatic synchronization when connectivity returns, with manual retry for rejected/conflicting events.
 - Cached last-confirmed punch state to permit offline clock actions without presenting queued punches as confirmed.
 - Sign-out and local session clearing.
+- Employee QR challenge generation with a 60-second expiry and kiosk pairing QR scanning.
+- Manager kiosk enrollment, secure credential storage, rotation, revocation and employee QR redemption.
+- Six-digit attendance PIN enrollment/change/verification with server-enforced lockout.
 - Widget and model parsing tests.
-- CI workflow for Dart formatting, analysis, tests and Android debug build.
+- CI workflow for Dart formatting, analysis, Android emulator persistence tests, Android debug/release builds and iOS build validation.
 
-## Remaining implementation
+## Remaining acceptance work
 
-- Refresh-token lifecycle and account logout/revocation.
-- Real-device validation of SQLCipher storage, connectivity transitions, process termination and clock skew.
-- Shift roster and break display.
-- Leave request/balance and payslip self-service screens.
-- Attendance correction request workflow (backend contract extension).
-- QR challenge issuance/validation, optional PIN and optional geofence controls.
-- Platform-specific production configuration, iOS build and device acceptance.
+- Live Entra sign-in and refresh-token expiry/revocation against the organization's registered tenant.
+- Real-device validation of SQLCipher storage, connectivity transitions, process termination, camera permissions, QR expiry and device clock skew.
+- Shift break display and production roster acceptance.
+- Verify PIN policy enforcement in the organization's attendance rules before making PIN mandatory for punches.
+- Production build configuration, iOS/Android store signing and device acceptance.
 
 A queued or locally staged punch must never be displayed as confirmed. Only a
 successful API response is authoritative. Device location must be collected only
