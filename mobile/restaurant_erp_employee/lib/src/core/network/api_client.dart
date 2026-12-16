@@ -48,6 +48,10 @@ final apiClientProvider = Provider<Dio>((ref) {
     if (accessToken == null || accessToken.isEmpty) return null;
     await sessionStore.saveIdentityScopeFromToken(accessToken);
     await sessionStore.saveAccessToken(accessToken);
+    final idToken = result.idToken;
+    if (idToken != null && idToken.isNotEmpty) {
+      await sessionStore.saveIdToken(idToken);
+    }
     final rotatedRefreshToken = result.refreshToken;
     if (rotatedRefreshToken != null && rotatedRefreshToken.isNotEmpty) {
       await sessionStore.saveRefreshToken(rotatedRefreshToken);
