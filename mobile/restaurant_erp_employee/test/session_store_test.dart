@@ -79,4 +79,26 @@ void main() {
     expect(await store.readBranchId(), isNull);
     expect(await store.readBranchSnapshot(), isNull);
   });
+
+  test('stores kiosk credentials scoped to branch and clears them', () async {
+    await store.saveAttendanceKioskCredential(
+      branchId: 'branch-1',
+      deviceId: 'device-1',
+      credential: 'one-time-secret',
+    );
+
+    expect(
+      await store.readAttendanceKioskCredential(branchId: 'branch-1'),
+      <String, String>{
+        'deviceId': 'device-1',
+        'credential': 'one-time-secret',
+      },
+    );
+    expect(await store.readAttendanceKioskCredential(branchId: 'branch-2'), isNull);
+
+    await store.clearAttendanceKioskCredential();
+    expect(await store.readAttendanceKioskCredential(branchId: 'branch-1'), isNull);
+  });
+
+
 }
