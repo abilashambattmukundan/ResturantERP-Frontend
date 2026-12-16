@@ -90,6 +90,14 @@ void main() {
     );
 
     expect(
+      await store.readAnyAttendanceKioskCredential(),
+      <String, String>{
+        'branchId': 'branch-1',
+        'deviceId': 'device-1',
+        'credential': 'one-time-secret',
+      },
+    );
+    expect(
       await store.readAttendanceKioskCredential(branchId: 'branch-1'),
       <String, String>{
         'deviceId': 'device-1',
