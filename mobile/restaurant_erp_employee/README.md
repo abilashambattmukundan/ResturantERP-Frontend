@@ -67,7 +67,7 @@ flutter run
 - Cached last-confirmed punch state to permit offline clock actions without presenting queued punches as confirmed.
 - Sign-out and local session clearing.
 - Employee QR challenge generation with a 60-second expiry and kiosk pairing QR scanning.
-- Manager kiosk enrollment, secure credential storage, rotation, revocation and employee QR redemption.
+- Manager kiosk enrollment, secure credential storage, rotation and revocation; dedicated kiosk mode remains available after employee sign-out and redeems employee QR challenges without a user session.
 - Six-digit attendance PIN enrollment/change/verification with server-enforced lockout.
 - Widget and model parsing tests.
 - CI workflow for Dart formatting, analysis, Android emulator persistence tests, Android debug/release builds and iOS build validation.
