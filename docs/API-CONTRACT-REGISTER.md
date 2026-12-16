@@ -2,11 +2,11 @@
 
 ## Integration targets
 
-- Frontend operational integration: `feat/kitchen-production-dispatch-costing`.
-- Backend operational integration: `integration/backend-waiter-pos-operations`.
-- Both integration branches are synchronized with their respective `main` branches. Operational feature work remains on feature branches; this document does not authorize a production release or a merge into `main`.
+- Frontend integration head: `feat/flutter-employee-attendance-app` (tracked by [PR #14](https://github.com/abilashambattmukundan/ResturantERP-Frontend/pull/14)).
+- Backend integration: `main` (integrated through [PR #59](https://github.com/abilashambattmukundan/RestaurantERP-Backend/pull/59), merge commit `63b06d9`).
+- Backend post-merge CI and the frontend eight-module CI have passed. Flutter Android/iOS native validation is tracked separately in PR #14.
 
-A frontend build or mocked API test is not proof of deployed backend availability. Use the paired runtime acceptance gates below before production approval.
+A green CI result proves the checked source and tests, not a customer deployment or physical device acceptance. Use the paired runtime acceptance gates below before production approval.
 
 ## Shared application access
 
@@ -77,6 +77,16 @@ Operations access is application-licensed and branch-scoped. Totals remain separ
 
 HRMS is a separately licensed application with branch-scoped employee, recruitment, attendance, shift, leave, payroll, payslip, payout and self-service routes under `/api/v1/hrms`. It uses HRMS-specific branch discovery and capability checks; do not substitute Management branch administration.
 
+Employee attendance security routes:
+
+- Manager device administration: `GET/POST /api/v1/hrms/attendance/devices?branchId={id}`, `POST /api/v1/hrms/attendance/devices/{deviceId}/rotate?branchId={id}`, and `DELETE /api/v1/hrms/attendance/devices/{deviceId}?branchId={id}`.
+- Employee QR challenge: `POST /api/v1/hrms/my/attendance/qr-challenges?branchId={id}` with `{ deviceId }`; the challenge expires after 60 seconds and is one-use.
+- Kiosk redemption: `POST /api/v1/hrms/attendance/kiosk/{branchId}/devices/{deviceId}/qr/redeem` with `X-Kiosk-Credential`. This route is transport-anonymous but requires the one-time-issued, branch/device-bound kiosk secret; it atomically consumes the challenge and returns employee identity. QR redemption verifies presence/identity; it does not itself create a punch. The employee must still use the normal authenticated punch workflow and satisfy branch GPS policy.
+- Employee PIN: `PUT /api/v1/hrms/my/attendance-pin?branchId={id}` and `POST /api/v1/hrms/my/attendance-pin/verify?branchId={id}`.
+- Manager PIN reset: `POST /api/v1/hrms/attendance/employees/{employeeId}/pin/reset?branchId={id}`.
+
+Device credentials and QR tokens are stored only as hashes on the server; raw kiosk credentials are returned once and held in platform secure storage on the device. Rotation/revocation, challenge replay protection, branch/tenant checks, PIN hashing/lockout and audit events are enforced by the backend.
+
 See backend `docs/hrms-api.md` for the detailed contract.
 
 ## Automated validation
@@ -93,7 +103,7 @@ The backend integration branch must pass API build, unit tests, PostgreSQL integ
 - Exercise Waiter reassignment, physical table merge/release, split allocations, participant payments and guest receipts.
 - Exercise Kitchen station routing, dispatch, recipe approval/version activation, costing, yield variance and inventory handover.
 - Exercise anonymous guest checkout, payment retry, signed webhook settlement and guest-token status.
-- Enroll a real kiosk device; verify credential rotation/revocation and the public display feed on a physical screen.
+- Enroll a real attendance kiosk; test QR pairing, one-time challenge expiry/replay rejection, secure credential persistence after sign-out, rotation/revocation and camera permissions on physical devices.
 - Validate Operations shift lifecycle, branch-local business dates, pulse metrics and analytics against representative transactions.
 - Validate HRMS employee lifecycle, attendance automation, leave, payroll approval, payslips and external payout reconciliation.
 - Complete backup/restore, telemetry/alerting, load/resilience, security review and accounting/payroll review.
