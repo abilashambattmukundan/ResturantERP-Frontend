@@ -10,6 +10,7 @@ import 'attendance_providers.dart';
 import 'attendance_correction_page.dart';
 import 'attendance_correction_requests_page.dart';
 import 'attendance_record.dart';
+import 'attendance_security_page.dart';
 
 class AttendanceHomePage extends ConsumerWidget {
   const AttendanceHomePage({super.key});
@@ -33,6 +34,20 @@ class AttendanceHomePage extends ConsumerWidget {
             onPressed: () => ref.invalidate(myAttendanceProvider),
             icon: const Icon(Icons.refresh_rounded),
           ),
+          IconButton(
+            tooltip: 'Attendance security',
+            onPressed: selectedBranch.valueOrNull == null
+                ? null
+                : () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => AttendanceSecurityPage(
+                          branchId: selectedBranch.valueOrNull!.id,
+                        ),
+                      ),
+                    ),
+            icon: const Icon(Icons.qr_code_2_rounded),
+          ),
+
           IconButton(
             tooltip: 'Sign out',
             onPressed: () =>
