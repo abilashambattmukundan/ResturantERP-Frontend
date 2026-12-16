@@ -22,6 +22,9 @@ class SessionStore {
   static const String _branchTimeZoneKey = 'employee_selected_branch_timezone';
   static const String _punchInRequestIdKey = 'employee_punch_in_request_id';
   static const String _punchOutRequestIdKey = 'employee_punch_out_request_id';
+  static const String _kioskDeviceIdKey = 'attendance_kiosk_device_id';
+  static const String _kioskCredentialKey = 'attendance_kiosk_credential';
+  static const String _kioskBranchIdKey = 'attendance_kiosk_branch_id';
 
   Future<String?> readAccessToken() => _storage.read(key: _accessTokenKey);
 
@@ -142,6 +145,33 @@ class SessionStore {
     if (value == 'true') return true;
     if (value == 'false') return false;
     return null;
+  }
+
+  Future<void> saveAttendanceKioskCredential({
+    required String branchId,
+    required String deviceId,
+    required String credential,
+  }) async {
+    await _storage.write(key: _kioskBranchIdKey, value: branchId);
+    await _storage.write(key: _kioskDeviceIdKey, value: deviceId);
+    await _storage.write(key: _kioskCredentialKey, value: credential);
+  }
+
+  Future<Map<String, String>?> readAttendanceKioskCredential({
+    required String branchId,
+  }) async {
+    final savedBranchId = await _storage.read(key: _kioskBranchIdKey);
+    final deviceId = await _storage.read(key: _kioskDeviceIdKey);
+    final credential = await _storage.read(key: _kioskCredentialKey);
+    if (savedBranchId != branchId || deviceId == null || deviceId.isEmpty ||
+        credential == null || credential.isEmpty) return null;
+    return <String, String>{'deviceId': deviceId, 'credential': credential};
+  }
+
+  Future<void> clearAttendanceKioskCredential() async {
+    await _storage.delete(key: _kioskBranchIdKey);
+    await _storage.delete(key: _kioskDeviceIdKey);
+    await _storage.delete(key: _kioskCredentialKey);
   }
 
   Future<void> clearSession() async {
