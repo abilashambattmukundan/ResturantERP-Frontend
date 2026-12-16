@@ -48,6 +48,28 @@ jobs:
           sed -i '/defaultConfig {/a\        manifestPlaceholders["appAuthRedirectScheme"] = "com.restaurant.erp.employee"' android/app/build.gradle.kts
           printf '%s\n' '-keep class net.sqlcipher.** { *; }' > android/app/proguard-rules.pro
 
+      - name: Configure Android OIDC redirect scheme
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          for name in ("build.gradle.kts", "build.gradle"):
+              path = Path("android/app") / name
+              if not path.exists():
+                  continue
+              content = path.read_text()
+              if "appAuthRedirectScheme" not in content:
+                  if name.endswith(".kts"):
+                      line = '        manifestPlaceholders["appAuthRedirectScheme"] = "com.restaurant.erp.employee"'
+                  else:
+                      line = '        manifestPlaceholders = [appAuthRedirectScheme: "com.restaurant.erp.employee"]'
+                  content = content.replace("defaultConfig {", "defaultConfig {\\n" + line, 1)
+                  path.write_text(content)
+              if "appAuthRedirectScheme" not in path.read_text():
+                  raise SystemExit("Android AppAuth redirect scheme was not configured.")
+              print(f"Configured AppAuth redirect scheme in {path}")
+          PY
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -204,6 +226,11 @@ jobs:
           sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*/IPHONEOS_DEPLOYMENT_TARGET = 15.5/g' ios/Runner.xcodeproj/project.pbxproj
           /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string Attendance location is used only when your branch requires geofence validation." ios/Runner/Info.plist
           /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string Camera is used to scan attendance kiosk and employee QR codes." ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" ios/Runner/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" ios/Runner/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" ios/Runner/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string com.restaurant.erp.employee" ios/Runner/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes:0:CFBundleURLSchemes:0" ios/Runner/Info.plist | grep -Fx "com.restaurant.erp.employee"
 
       - name: Install dependencies
         run: flutter pub get
