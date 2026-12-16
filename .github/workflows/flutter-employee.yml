@@ -23,6 +23,8 @@ jobs:
   validate:
     name: Analyze, test and build Android
     runs-on: ubuntu-24.04
+    env:
+      ANDROID_I_WANT_MY_TCG: "yes"
     defaults:
       run:
         working-directory: mobile/restaurant_erp_employee
