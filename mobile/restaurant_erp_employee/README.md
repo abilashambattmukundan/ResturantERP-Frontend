@@ -74,7 +74,7 @@ flutter run
 
 ## Remaining acceptance work
 
-- Live Entra sign-in and refresh-token expiry/revocation against the organization's registered tenant.
+- Live Entra sign-in and RP-initiated logout callback against the organization's registered tenant. The app attempts the OIDC end-session endpoint and always clears local access, refresh and ID tokens; provider-side refresh-token revocation remains controlled by the identity provider/admin policy.
 - Real-device validation of SQLCipher storage, connectivity transitions, process termination, camera permissions, QR expiry and device clock skew.
 - Shift break display and production roster acceptance.
 - Verify PIN policy enforcement in the organization's attendance rules before making PIN mandatory for punches.
