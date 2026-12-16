@@ -26,7 +26,7 @@ class _AttendanceSecurityPageState extends ConsumerState<AttendanceSecurityPage>
   final _deviceName = TextEditingController(text: 'Attendance Kiosk');
   final _newPin = TextEditingController();
   final _currentPin = TextEditingController();
-  final _verifyPin = TextEditingController();
+  final _verifyPinController = TextEditingController();
   bool _busy = false;
   String? _challenge;
   DateTime? _expiresAt;
@@ -49,7 +49,7 @@ class _AttendanceSecurityPageState extends ConsumerState<AttendanceSecurityPage>
     _deviceName.dispose();
     _newPin.dispose();
     _currentPin.dispose();
-    _verifyPin.dispose();
+    _verifyPinController.dispose();
     super.dispose();
   }
 
@@ -246,7 +246,7 @@ class _AttendanceSecurityPageState extends ConsumerState<AttendanceSecurityPage>
   }
 
   Future<void> _verifyPin() async {
-    final pin = _verifyPin.text;
+    final pin = _verifyPinController.text;
     if (!RegExp(r'^\d{6}$').hasMatch(pin)) {
       _messageToUser('Enter your six-digit PIN.', error: true);
       return;
@@ -255,7 +255,7 @@ class _AttendanceSecurityPageState extends ConsumerState<AttendanceSecurityPage>
     try {
       await ref.read(attendanceSecurityRepositoryProvider)
           .verifyPin(branchId: widget.branchId, pin: pin);
-      _verifyPin.clear();
+      _verifyPinController.clear();
       _messageToUser('Attendance PIN verified.');
     } catch (error) {
       _messageToUser('PIN verification failed. Repeated failures may lock verification for 15 minutes.', error: true);
@@ -352,7 +352,7 @@ class _AttendanceSecurityPageState extends ConsumerState<AttendanceSecurityPage>
                     maxLength: 6, decoration: const InputDecoration(labelText: 'Current PIN (if already enrolled)', border: OutlineInputBorder())),
                   FilledButton(onPressed: _busy ? null : _savePin, child: const Text('Save or change PIN')),
                   const Divider(height: 24),
-                  TextField(controller: _verifyPin, obscureText: true, keyboardType: TextInputType.number,
+                  TextField(controller: _verifyPinController, obscureText: true, keyboardType: TextInputType.number,
                     maxLength: 6, decoration: const InputDecoration(labelText: 'Verify PIN', border: OutlineInputBorder())),
                   FilledButton.tonal(onPressed: _busy ? null : _verifyPin, child: const Text('Verify PIN')),
                 ]),
