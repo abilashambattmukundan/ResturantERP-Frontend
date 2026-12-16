@@ -113,11 +113,29 @@ jobs:
       - name: Test
         run: flutter test --reporter expanded
 
-      - name: Build Android debug APK
-        run: flutter build apk --debug
+      - name: Build Android debug APK with dependency retry
+        run: |
+          for attempt in 1 2 3; do
+            if flutter build apk --debug; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Android debug build failed (often transient Maven throttling); retrying in $((attempt * 30)) seconds."
+              sleep $((attempt * 30))
+            fi
+          done
+          echo "Android debug build failed after three attempts."
+          exit 1
 
-      - name: Build Android release APK
-        run: flutter build apk --release
+      - name: Build Android release APK with dependency retry
+        run: |
+          for attempt in 1 2 3; do
+            if flutter build apk --release; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Android release build failed (often transient Maven throttling); retrying in $((attempt * 30)) seconds."
+              sleep $((attempt * 30))
+            fi
+          done
+          echo "Android release build failed after three attempts."
+          exit 1
 
       - name: Verify SQLCipher persistence on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -126,7 +144,7 @@ jobs:
           arch: x86_64
           profile: pixel_2
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -wipe-data
-          script: flutter test integration_test/attendance_outbox_persistence_test.dart
+          script: cd "$GITHUB_WORKSPACE/mobile/restaurant_erp_employee" && flutter test integration_test/attendance_outbox_persistence_test.dart
 
   validate-ios:
     name: Analyze, test and build iOS
