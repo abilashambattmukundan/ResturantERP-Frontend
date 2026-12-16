@@ -37,3 +37,12 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+# Use the platform-provided SQLite library on Apple CI targets. The app's
+# encrypted attendance database continues to use sqflite_sqlcipher.
+hooks:
+  user_defines:
+    sqlite3:
+      source:
+        ios: system
+        macos: system
