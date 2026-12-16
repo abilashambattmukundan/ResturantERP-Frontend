@@ -67,7 +67,8 @@ class _AttendanceKioskPageState extends ConsumerState<AttendanceKioskPage> {
         _message = employeeCode + ' successfully verified.';
         _error = false;
       });
-    } catch (error) {
+    } catch (_) {
+      if (!mounted) return;
       setState(() {
         _message = 'Verification failed. The QR may be expired, already used, or this kiosk may have been revoked.';
         _error = true;
