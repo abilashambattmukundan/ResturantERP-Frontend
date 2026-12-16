@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/security/auth_configuration.dart';
 import '../../core/security/auth_providers.dart';
 import '../attendance/attendance_home_page.dart';
+import '../attendance/attendance_kiosk_page.dart';
 
 class AuthenticationGate extends ConsumerWidget {
   const AuthenticationGate({super.key});
@@ -77,6 +78,16 @@ class _SignInPage extends ConsumerWidget {
                       icon: const Icon(Icons.lock_open_rounded),
                       label: const Text('Sign in securely'),
                     ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const AttendanceKioskPage(),
+                      ),
+                    ),
+                    icon: const Icon(Icons.point_of_sale_rounded),
+                    label: const Text('Open attendance kiosk'),
+                  ),
                   if (authentication.hasError) ...<Widget>[
                     const SizedBox(height: 12),
                     Text(
