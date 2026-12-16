@@ -17,9 +17,11 @@ cd mobile/restaurant_erp_employee
 flutter create --platforms=android,ios --project-name restaurant_erp_employee .
 ```
 
-For Android AppAuth, set the appAuthRedirectScheme manifest placeholder in
-`android/app/build.gradle.kts` to `com.restaurant.erp.employee`. Register the
-matching redirect URI with the identity provider.
+For Android AppAuth, set the `appAuthRedirectScheme` manifest placeholder in
+`android/app/build.gradle.kts` to `com.restaurant.erp.employee`. On iOS, register
+`com.restaurant.erp.employee` under `CFBundleURLTypes` in `ios/Runner/Info.plist`.
+The CI workflow applies both native settings for its generated runners. Register
+the matching redirect URI and post-logout redirect URI with the identity provider.
 
 For Android release builds using SQLCipher, ensure `android/app/proguard-rules.pro`
 contains `-keep class net.sqlcipher.** { *; }`. The Flutter CI workflow creates this
