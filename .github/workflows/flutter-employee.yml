@@ -120,9 +120,10 @@ jobs:
       - name: Verify SQLCipher persistence on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 34
           arch: x86_64
           profile: pixel_2
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -wipe-data
           script: flutter test integration_test/attendance_outbox_persistence_test.dart
 
   validate-ios:
@@ -144,8 +145,15 @@ jobs:
       - name: Generate iOS project
         run: flutter create --platforms=ios --project-name restaurant_erp_employee .
 
-      - name: Configure iOS location permission
+      - name: Configure iOS deployment target and location permission
         run: |
+          sed -i '' "s/platform :ios, .*/platform :ios, '15.5'/" ios/Podfile
+          if ! grep -q "^platform :ios, '15.5'" ios/Podfile; then
+            sed -i '' "1i\\
+          platform :ios, '15.5'\\
+          " ios/Podfile
+          fi
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*/IPHONEOS_DEPLOYMENT_TARGET = 15.5/g' ios/Runner.xcodeproj/project.pbxproj
           /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string Attendance location is used only when your branch requires geofence validation." ios/Runner/Info.plist
 
       - name: Install dependencies
