@@ -63,7 +63,7 @@ jobs:
                       line = '        manifestPlaceholders["appAuthRedirectScheme"] = "com.restaurant.erp.employee"'
                   else:
                       line = '        manifestPlaceholders = [appAuthRedirectScheme: "com.restaurant.erp.employee"]'
-                  content = content.replace("defaultConfig {", "defaultConfig {\\n" + line, 1)
+                  content = content.replace("defaultConfig {", "defaultConfig {\n" + line, 1)
                   path.write_text(content)
               if "appAuthRedirectScheme" not in path.read_text():
                   raise SystemExit("Android AppAuth redirect scheme was not configured.")
