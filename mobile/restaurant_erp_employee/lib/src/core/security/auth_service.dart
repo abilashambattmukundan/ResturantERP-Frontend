@@ -36,9 +36,30 @@ class AuthService {
     if (refreshToken != null && refreshToken.isNotEmpty) {
       await _sessionStore.saveRefreshToken(refreshToken);
     }
+    final idToken = result.idToken;
+    if (idToken != null && idToken.isNotEmpty) {
+      await _sessionStore.saveIdToken(idToken);
+    }
   }
 
-  Future<void> signOut() => _sessionStore.clearSession();
+  Future<void> signOut() async {
+    try {
+      final idToken = await _sessionStore.readIdToken();
+      if (idToken != null && idToken.isNotEmpty && _configuration.isConfigured) {
+        await _appAuth.endSession(
+          EndSessionRequest(
+            idTokenHint: idToken,
+            postLogoutRedirectUrl: _configuration.redirectUrl,
+            issuer: _configuration.issuer,
+          ),
+        );
+      }
+    } catch (_) {
+      // Local sign-out must still complete if the identity provider is unreachable.
+    } finally {
+      await _sessionStore.clearSession();
+    }
+  }
 
   void _ensureConfigured() {
     if (!_configuration.isConfigured) {
