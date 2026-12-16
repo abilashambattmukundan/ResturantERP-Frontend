@@ -43,6 +43,7 @@ jobs:
         run: |
           flutter create --platforms=android,ios --project-name restaurant_erp_employee .
           sed -i '/<manifest xmlns=/a\\    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />' android/app/src/main/AndroidManifest.xml
+          sed -i '/<manifest xmlns=/a\\    <uses-permission android:name="android.permission.CAMERA" />' android/app/src/main/AndroidManifest.xml
           sed -i '/<manifest xmlns=/a\\    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />' android/app/src/main/AndroidManifest.xml
           sed -i '/defaultConfig {/a\        manifestPlaceholders["appAuthRedirectScheme"] = "com.restaurant.erp.employee"' android/app/build.gradle.kts
           printf '%s\n' '-keep class net.sqlcipher.** { *; }' > android/app/proguard-rules.pro
@@ -177,6 +178,7 @@ jobs:
           fi
           sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*/IPHONEOS_DEPLOYMENT_TARGET = 15.5/g' ios/Runner.xcodeproj/project.pbxproj
           /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string Attendance location is used only when your branch requires geofence validation." ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string Camera is used to scan attendance kiosk and employee QR codes." ios/Runner/Info.plist
 
       - name: Install dependencies
         run: flutter pub get
