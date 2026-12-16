@@ -174,6 +174,21 @@ class SessionStore {
     return <String, String>{'deviceId': deviceId, 'credential': credential};
   }
 
+  Future<Map<String, String>?> readAnyAttendanceKioskCredential() async {
+    final branchId = await _storage.read(key: _kioskBranchIdKey);
+    final deviceId = await _storage.read(key: _kioskDeviceIdKey);
+    final credential = await _storage.read(key: _kioskCredentialKey);
+    if (branchId == null || branchId.isEmpty || deviceId == null ||
+        deviceId.isEmpty || credential == null || credential.isEmpty) {
+      return null;
+    }
+    return <String, String>{
+      'branchId': branchId,
+      'deviceId': deviceId,
+      'credential': credential,
+    };
+  }
+
   Future<void> clearAttendanceKioskCredential() async {
     await _storage.delete(key: _kioskBranchIdKey);
     await _storage.delete(key: _kioskDeviceIdKey);
