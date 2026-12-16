@@ -61,6 +61,7 @@ void main() {
   test('clears access, refresh, identity and branch session data', () async {
     await store.saveAccessToken('access-token');
     await store.saveRefreshToken('refresh-token');
+    await store.saveIdToken('id-token');
     await store.saveIdentityScopeFromToken(
       _jwt({'tid': 'tenant-a', 'oid': 'employee-7'}),
     );
@@ -75,6 +76,7 @@ void main() {
 
     expect(await store.readAccessToken(), isNull);
     expect(await store.readRefreshToken(), isNull);
+    expect(await store.readIdToken(), isNull);
     expect(await store.readIdentityScope(), isNull);
     expect(await store.readBranchId(), isNull);
     expect(await store.readBranchSnapshot(), isNull);
