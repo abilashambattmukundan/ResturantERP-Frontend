@@ -15,6 +15,7 @@ class SessionStore {
 
   static const String _accessTokenKey = 'employee_access_token';
   static const String _refreshTokenKey = 'employee_refresh_token';
+  static const String _idTokenKey = 'employee_id_token';
   static const String _branchIdKey = 'employee_selected_branch_id';
   static const String _identityScopeKey = 'employee_identity_scope';
   static const String _branchNameKey = 'employee_selected_branch_name';
@@ -35,6 +36,11 @@ class SessionStore {
 
   Future<void> saveRefreshToken(String token) =>
       _storage.write(key: _refreshTokenKey, value: token);
+
+  Future<String?> readIdToken() => _storage.read(key: _idTokenKey);
+
+  Future<void> saveIdToken(String token) =>
+      _storage.write(key: _idTokenKey, value: token);
 
   Future<void> saveIdentityScopeFromToken(String accessToken) async {
     // This decoded claim is only a local outbox partition key. The API still
@@ -177,6 +183,7 @@ class SessionStore {
   Future<void> clearSession() async {
     await _storage.delete(key: _accessTokenKey);
     await _storage.delete(key: _refreshTokenKey);
+    await _storage.delete(key: _idTokenKey);
     await _storage.delete(key: _identityScopeKey);
     await clearBranchId();
   }
