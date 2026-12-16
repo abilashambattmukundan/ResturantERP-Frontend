@@ -39,7 +39,10 @@ class AuthenticationNotifier extends AsyncNotifier<bool> {
   }
 
   Future<void> signOut() async {
-    await ref.read(authServiceProvider).signOut();
-    state = const AsyncData(false);
+    try {
+      await ref.read(authServiceProvider).signOut();
+    } finally {
+      state = const AsyncData(false);
+    }
   }
 }
