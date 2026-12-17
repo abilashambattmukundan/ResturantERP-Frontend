@@ -1,8 +1,13 @@
 import axios from 'axios';
-import { acquireStaffToken } from './auth';
-export const api = axios.create({ baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1', timeout: 25000, headers: { 'Content-Type': 'application/json' } });
+import { acquireApiToken } from './auth';
+
+export const api = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
+  timeout: 25000,
+  headers: { 'Content-Type': 'application/json' },
+});
 api.interceptors.request.use(async (config) => {
-  const token = await acquireStaffToken();
+  const token = await acquireApiToken();
   if (token) config.headers.Authorization = 'Bearer ' + token;
   return config;
 });
@@ -20,6 +25,7 @@ export function apiErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'An unexpected error occurred.';
 }
 
+// Public requests never inherit staff or administrator credentials.
 export const publicApi = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
   timeout: 25000,
