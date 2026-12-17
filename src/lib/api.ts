@@ -2,7 +2,7 @@ import axios from 'axios';
 import { acquirePlatformAdminToken, acquireStaffToken, clearLocalSession, refreshStaffSession } from './auth';
 
 const baseURL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
-const defaultHeaders = { 'Content-Type': 'application/json' };
+const defaultHeaders = { 'Content-Type': 'application/json', 'X-Requested-With': 'RestaurantERP' };
 
 export const api = axios.create({ baseURL, timeout: 25000, headers: defaultHeaders });
 api.interceptors.request.use(async (config) => {
