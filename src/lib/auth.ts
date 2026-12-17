@@ -102,8 +102,11 @@ export async function signInPlatformAdmin(): Promise<void> {
   await msal.loginRedirect({ scopes: adminScopes, prompt: 'select_account' });
 }
 
-export async function acquireApiToken(): Promise<string | null> {
-  if (staffAccessToken) return staffAccessToken;
+export async function acquireStaffToken(): Promise<string | null> {
+  return staffAccessToken;
+}
+
+export async function acquirePlatformAdminToken(): Promise<string | null> {
   if (!platformAdminAuthConfigured) return null;
   await initializePlatformAdminAuth();
   const account = activeAccount();
