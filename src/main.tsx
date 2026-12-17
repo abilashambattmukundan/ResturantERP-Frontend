@@ -23,7 +23,9 @@ const queryClient = new QueryClient({
 });
 
 async function start() {
-  await initializeAuthentication();
+  const appCode = import.meta.env.VITE_APP_CODE || 'management';
+  // Guest checkout must not trigger staff refresh or administrator identity traffic.
+  if (appCode !== 'online-ordering') await initializeAuthentication();
   const application = await loadApplication();
   registerSW({ immediate: true });
   const App = application.default;
