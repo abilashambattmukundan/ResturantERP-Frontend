@@ -2,9 +2,9 @@ import { api } from '../../lib/api';
 export const diningService = {
   resolveQr: async (branchId:string,qrIdentifier:string) => (await api.get('/branches/'+branchId+'/dining-tables/qr/'+encodeURIComponent(qrIdentifier))).data,
   waiterFloor: async (branchId:string) => (await api.get('/branches/'+branchId+'/waiter/floor')).data,
-  waiterStaff: async (branchId:string): Promise<{ objectId: string; assignedTableCount: number; displayName?: string | null }[]> => (await api.get<{ objectId: string; assignedTableCount: number; displayName?: string | null }[]>('/branches/'+branchId+'/waiter/floor/staff')).data,
+  waiterStaff: async (branchId:string): Promise<{ userId: string; assignedTableCount: number; displayName?: string | null }[]> => (await api.get<{ userId: string; assignedTableCount: number; displayName?: string | null }[]>('/branches/'+branchId+'/waiter/floor/staff')).data,
   assignWaiterToMe: async (branchId:string,tableId:string) => (await api.post('/branches/'+branchId+'/waiter/floor/tables/'+tableId+'/assign-to-me')).data,
-  assignWaiter: async (branchId:string,tableId:string,waiterObjectId:string) => (await api.post('/branches/'+branchId+'/waiter/floor/tables/'+tableId+'/assign',{waiterObjectId})).data,
+  assignWaiter: async (branchId:string,tableId:string,waiterUserId:string) => (await api.post('/branches/'+branchId+'/waiter/floor/tables/'+tableId+'/assign',{waiterUserId})).data,
   releaseWaiterAssignment: async (branchId:string,tableId:string) => (await api.delete('/branches/'+branchId+'/waiter/floor/tables/'+tableId+'/assignment')).data,
   transferTableOrders: async (branchId:string,tableId:string,targetTableId:string) => (await api.post('/branches/'+branchId+'/waiter/floor/tables/'+tableId+'/transfer',{targetTableId})).data,
   mergeTableOrders: async (branchId:string,targetTableId:string,sourceTableIds:string[]) => (await api.post('/branches/'+branchId+'/waiter/floor/tables/merge',{targetTableId,sourceTableIds})).data,
