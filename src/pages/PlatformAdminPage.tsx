@@ -24,8 +24,8 @@ export function PlatformAdminPage() {
     }
     platformAdminApi.get<PlatformAdminIdentity>('/platform/identity/me')
       .then(({ data }) => {
-        if (!data.roles?.includes('PlatformAdministrator')) {
-          throw new Error('This Entra identity is not assigned the PlatformAdministrator role.');
+        if (!data.roles?.includes('SystemProvisioner')) {
+          throw new Error('This Entra identity is not assigned the SystemProvisioner role.');
         }
         if (alive) setIdentity(data);
       })
