@@ -9,9 +9,9 @@ import {
 } from './management-schemas';
 
 describe('management validation schemas', () => {
-  it('requires a valid Entra object ID and UUID branch grants', () => {
-    expect(createUserSchema.safeParse({ objectId: 'not-a-guid', role: 'Cashier', branchIds: [] }).success).toBe(false);
-    expect(createUserSchema.safeParse({ objectId: 'a2f4d3a2-8e9f-4c6b-8b6f-2e6c9d4a1f10', role: 'Cashier', branchIds: [] }).success).toBe(true);
+  it('requires a valid email, display name, temporary password and UUID branch grants', () => {
+    expect(createUserSchema.safeParse({ email: 'not-an-email', displayName: 'Cashier', password: 'short', role: 'Cashier', branchIds: [] }).success).toBe(false);
+    expect(createUserSchema.safeParse({ email: 'cashier@example.test', displayName: 'Cashier', password: 'a secure temporary password', role: 'Cashier', branchIds: [] }).success).toBe(true);
   });
 
   it('validates product identifiers, fulfilment and preparation bounds', () => {
