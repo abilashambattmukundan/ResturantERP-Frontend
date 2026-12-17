@@ -13,7 +13,7 @@ The web application uses the following API contract:
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/api/v1/auth/staff/login` | Verify the restaurant user's email/password; return a short-lived access token and set an HttpOnly refresh cookie. |
+| POST | `/api/v1/auth/staff/login` | Verify the restaurant user's email/password and requested application code; return a short-lived application-bound access token and set an HttpOnly refresh cookie. |
 | POST | `/api/v1/auth/staff/refresh` | Rotate the refresh cookie and return a new short-lived access token. |
 | POST | `/api/v1/auth/staff/logout` | Revoke the refresh session and clear its cookie. |
 | POST | `/api/v1/auth/staff/password/forgot` | Start password recovery; always return a generic response to prevent account enumeration. |
@@ -22,7 +22,7 @@ The web application uses the following API contract:
 
 The access token is held in JavaScript memory only. It is not written to localStorage, sessionStorage, IndexedDB or the service-worker cache. The refresh token must be stored only in a server-issued HttpOnly, Secure, SameSite cookie. The browser sends that cookie only to the configured API origin. Access-token refresh is single-flight and a failed refresh clears the in-memory session.
 
-The backend must enforce CSRF protection for cookie-authenticated refresh/logout endpoints, validate the Origin/Referer policy, rotate refresh tokens on every use, persist only a hash of refresh tokens, detect reuse, revoke the token family and audit login, logout, reset and suspicious events. Password reset responses must not disclose whether an email exists.
+The backend requires an exact configured Origin and `X-Requested-With: RestaurantERP` on staff login, refresh, logout and password-recovery requests. It rotates refresh tokens on every use, persists only token hashes, detects reuse, revokes the token family and audits login, logout, reset and suspicious events. Each access token is bound to the selected RestaurantERP application code. Password reset responses must not disclose whether an email exists.
 
 ## Platform administrator session
 
@@ -44,4 +44,4 @@ A successful login is not sufficient for application access. Restaurant routes r
 
 ## Deployment note
 
-For cross-origin web/API deployments, the API must allow the exact web origin with credentials. The refresh cookie must use Secure and HttpOnly attributes, a deliberate SameSite policy and a narrow Path/Domain. Do not use wildcard CORS origins with credentials. HTTPS is mandatory outside local development.
+For cross-origin web/API deployments, the API must allow the exact web origin with credentials. The refresh cookie must be Secure and HttpOnly, use a deliberate SameSite policy, `Path=/` and no Domain attribute (the HTTPS cookie uses the `__Host-` prefix). Do not use wildcard CORS origins with credentials. HTTPS is mandatory outside local development.
