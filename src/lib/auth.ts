@@ -111,10 +111,9 @@ export async function restoreStaffSession(): Promise<boolean> {
 
 export async function signInPlatformAdmin(): Promise<void> {
   if (!platformAdminAuthConfigured) throw new Error('Platform administrator Entra configuration is incomplete.');
-  // Revoke any restaurant staff refresh session before switching identity domains.
-  if (staffAccessToken) {
-    await authTransport.post('/auth/staff/logout', { applicationCode: applicationCode() });
-  }
+  // Always revoke the browser's app-scoped refresh cookie before switching identity
+  // domains, even when the in-memory access token was lost during a failed restore.
+  await authTransport.post('/auth/staff/logout', { applicationCode: applicationCode() });
   staffAccessToken = null;
   staffAccessTokenExpiresAt = 0;
   publishAuthChange();
