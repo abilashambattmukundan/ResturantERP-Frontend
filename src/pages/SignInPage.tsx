@@ -1,20 +1,81 @@
-import { useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { currentApp } from '../config/apps';
-import { authConfigured, signIn } from '../lib/auth';
+import { apiErrorMessage } from '../lib/api';
+import { currentAuthKind, platformAdminAuthConfigured, signInPlatformAdmin, signInStaff } from '../lib/auth';
+
+type SignInMode = 'staff' | 'platform-admin';
+
 export function SignInPage() {
+  const [mode, setMode] = useState<SignInMode>('staff');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  async function beginSignIn() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const kind = currentAuthKind();
+    if (kind === 'platform-admin') navigate('/platform-admin', { replace: true });
+    else if (kind === 'staff') navigate('/', { replace: true });
+  }, [navigate]);
+
+  async function submitStaff(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     setError('');
-    try { await signIn(); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : 'Sign-in could not be started.'); }
+    setBusy(true);
+    try {
+      await signInStaff(email, password, currentApp.code);
+      navigate('/', { replace: true });
+    } catch (reason) {
+      setError(apiErrorMessage(reason));
+    } finally {
+      setBusy(false);
+    }
   }
+
+  async function beginPlatformAdminSignIn() {
+    setError('');
+    setBusy(true);
+    try {
+      await signInPlatformAdmin();
+    } catch (reason) {
+      setError(apiErrorMessage(reason));
+      setBusy(false);
+    }
+  }
+
   return <main className="signin"><section className="signin-card">
-    <div className="brand-mark">R</div><div className="eyebrow">RESTAURANTOS WORKFORCE ACCESS</div>
+    <div className="brand-mark">R</div>
+    <div className="eyebrow">RESTAURANTERP WORKSPACE ACCESS</div>
     <h1>Welcome back.</h1>
-    <p>Sign in with your organization’s Microsoft Entra identity. Your effective organization membership, app entitlement, role and branch access are verified by the backend.</p>
-    <button className="primary-button" disabled={!authConfigured} onClick={beginSignIn}>Continue with Microsoft Entra</button>
-    {!authConfigured && <small>Entra is not configured for this app deployment. Set its tenant ID, client ID, authority and API scopes before enabling staff sign-in.</small>}
+    <p>Choose the account type you use to access RestaurantERP.</p>
+    <div className="signin-mode-switch" role="tablist" aria-label="Account type">
+      <button type="button" role="tab" aria-selected={mode === 'staff'} className={mode === 'staff' ? 'active' : ''} onClick={() => { setMode('staff'); setError(''); }}>
+        Restaurant team
+      </button>
+      <button type="button" role="tab" aria-selected={mode === 'platform-admin'} className={mode === 'platform-admin' ? 'active' : ''} onClick={() => { setMode('platform-admin'); setError(''); }}>
+        Platform administrator
+      </button>
+    </div>
+
+    {mode === 'staff' ? <form className="signin-credentials" onSubmit={submitStaff}>
+      <label htmlFor="staff-email">Work email</label>
+      <input id="staff-email" name="email" type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required />
+      <label htmlFor="staff-password">Password</label>
+      <input id="staff-password" name="password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+      <button className="primary-button" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in to RestaurantERP'}</button>
+      <small>Restaurant owners, managers and employees use accounts created and managed by their organization.</small>
+      <Link to="/forgot-password">Forgot password?</Link>
+    </form> : <div className="signin-admin">
+      <p>Restricted access for authorized RestaurantERP platform administrators. Restaurant owners and employees must use their RestaurantERP account.</p>
+      <button className="primary-button" type="button" disabled={busy || !platformAdminAuthConfigured} onClick={beginPlatformAdminSignIn}>
+        {busy ? 'Redirecting…' : 'Continue with Microsoft Entra'}
+      </button>
+      {!platformAdminAuthConfigured && <small>Platform administrator identity configuration is unavailable in this deployment.</small>}
+    </div>}
+
     {error && <p role="alert" className="error-text">{error}</p>}
-    <small>Workspace: {currentApp.name}. Customer Online Ordering uses guest checkout and does not require staff sign-in.</small>
+    <small>Workspace: {currentApp.name}. Customer Online Ordering remains available to guests without sign-in.</small>
   </section></main>;
 }
