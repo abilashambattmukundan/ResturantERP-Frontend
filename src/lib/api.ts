@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { acquireApiToken } from './auth';
+import { acquireApiToken, clearLocalSession } from './auth';
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
@@ -13,7 +13,10 @@ api.interceptors.request.use(async (config) => {
 });
 api.interceptors.response.use((response) => response, (error) => {
   const status = error?.response?.status;
-  if (status === 401) window.dispatchEvent(new CustomEvent('restaurant:unauthorized'));
+  if (status === 401) {
+    clearLocalSession();
+    window.dispatchEvent(new CustomEvent('restaurant:unauthorized'));
+  }
   if (status === 403) window.dispatchEvent(new CustomEvent('restaurant:forbidden'));
   return Promise.reject(error);
 });
