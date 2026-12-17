@@ -197,8 +197,9 @@ jobs:
           script: cd "$GITHUB_WORKSPACE/mobile/restaurant_erp_employee" && flutter test --timeout 5m integration_test/attendance_outbox_persistence_test.dart
 
   validate-ios:
-    name: Analyze, test and build iOS
-    runs-on: macos-latest
+    name: Analyze, test and build iOS (Intel runner)
+    # Avoid the currently constrained macOS arm64 hosted-runner pool.
+    runs-on: macos-15-intel
     timeout-minutes: 60
     defaults:
       run:
