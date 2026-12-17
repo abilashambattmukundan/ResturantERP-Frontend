@@ -26,11 +26,12 @@ describe('RestaurantERP-managed web authentication', () => {
   it('authenticates restaurant staff using the ERP credential endpoint, not Entra', async () => {
     post.mockResolvedValueOnce({ data: { accessToken: 'staff-access-token', expiresAtUtc: '2099-01-01T00:00:00.000Z' } });
 
-    await signInStaff('  CASHIER@EXAMPLE.COM ', 'correct horse battery staple');
+    await signInStaff('  CASHIER@EXAMPLE.COM ', 'correct horse battery staple', 'pos');
 
     expect(post).toHaveBeenCalledWith('/auth/staff/login', {
       email: 'cashier@example.com',
       password: 'correct horse battery staple',
+      applicationCode: 'pos',
     });
     expect(currentAuthKind()).toBe('staff');
   });
