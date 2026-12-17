@@ -16,7 +16,7 @@ export function ProtectedRoute() {
     window.addEventListener('restaurant:auth-changed', syncAuthentication);
     window.addEventListener('restaurant:unauthorized', syncAuthentication);
 
-    if (!authenticated) {
+    if (!authenticated || currentAuthKind() !== 'staff') {
       setLoading(false);
       return () => {
         alive = false;
@@ -27,6 +27,9 @@ export function ProtectedRoute() {
 
     Promise.all([getIdentityMe(), getApplicationAccess()])
       .then(([me, applications]) => {
+        if (me.authProvider !== 'restaurant-erp' || me.isPlatformAdministrator) {
+          throw new Error('This workspace requires a RestaurantERP-managed staff account.');
+        }
         const app = applications.find((item) => item.applicationCode === currentApp.code);
         if (!app?.isSubscriptionEffective) {
           throw new Error('This application does not have an active commercial subscription for this organization.');
@@ -46,14 +49,12 @@ export function ProtectedRoute() {
   }, [authenticated]);
 
   if (currentApp.code === 'online-ordering') return <Outlet />;
-  if (!authenticated) return <Navigate to="/signin" replace />;
+  const authKind = currentAuthKind();
+  if (authKind === 'platform-admin') return <Navigate to="/platform-admin" replace />;
+  if (!authenticated || authKind !== 'staff') return <Navigate to="/signin" replace />;
   if (loading) return <div className="auth-state">Verifying RestaurantERP identity, organization membership and application subscription…</div>;
   if (error || !identity) {
     return <div className="auth-state"><h2>Workspace access unavailable</h2><p>{error || 'Your account has no active RestaurantERP membership.'}</p><button onClick={() => window.location.assign('/signin')}>Return to sign in</button></div>;
-  }
-  const authKind = currentAuthKind();
-  if (authKind === 'platform-admin' && !identity.isPlatformAdministrator) {
-    return <div className="auth-state"><h2>Administrator access required</h2><p>This Entra identity is not authorized for platform administration.</p><button onClick={() => window.location.assign('/signin')}>Return to sign in</button></div>;
   }
   return <Outlet />;
 }
