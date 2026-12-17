@@ -7,7 +7,6 @@ const authority = import.meta.env.VITE_ENTRA_AUTHORITY || (tenantId ? 'https://l
 const adminScopes = (import.meta.env.VITE_ENTRA_ADMIN_SCOPES ?? import.meta.env.VITE_ENTRA_SCOPES ?? '')
   .split(',').map((value) => value.trim()).filter(Boolean);
 export const platformAdminAuthConfigured = Boolean(tenantId && clientId && authority && adminScopes.length);
-// Kept as a compatibility alias for existing app bootstrap callers. Entra is not staff authentication.
 export const authConfigured = platformAdminAuthConfigured;
 
 const appOrigin = typeof window === 'undefined' ? 'http://localhost' : window.location.origin;
@@ -43,10 +42,7 @@ export async function initializePlatformAdminAuth(): Promise<void> {
   await msal.initialize();
   const result = await msal.handleRedirectPromise();
   if (result?.account) msal.setActiveAccount(result.account);
-  if (!msal.getActiveAccount()) {
-    const account = msal.getAllAccounts()[0];
-    if (account) msal.setActiveAccount(account);
-  }
+  // Do not silently activate a cached administrator account on a shared restaurant workstation.
   initialized = true;
 }
 
@@ -77,6 +73,7 @@ export async function signInStaff(email: string, password: string): Promise<void
   });
   if (!response.data?.accessToken) throw new Error('The RestaurantERP authentication service returned an invalid session.');
   staffAccessToken = response.data.accessToken;
+  msal.setActiveAccount(null);
   publishAuthChange();
 }
 
@@ -98,9 +95,9 @@ export async function restoreStaffSession(): Promise<boolean> {
 }
 
 export async function signInPlatformAdmin(): Promise<void> {
-  if (!platformAdminAuthConfigured) {
-    throw new Error('Platform administrator Entra configuration is incomplete.');
-  }
+  if (!platformAdminAuthConfigured) throw new Error('Platform administrator Entra configuration is incomplete.');
+  staffAccessToken = null;
+  publishAuthChange();
   await initializePlatformAdminAuth();
   await msal.loginRedirect({ scopes: adminScopes, prompt: 'select_account' });
 }
@@ -142,6 +139,7 @@ export async function signOut(): Promise<void> {
 }
 
 export function clearLocalSession(): void {
+  if (!staffAccessToken) return;
   staffAccessToken = null;
   publishAuthChange();
 }
