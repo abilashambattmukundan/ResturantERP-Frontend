@@ -44,4 +44,4 @@ A successful login is not sufficient for application access. Restaurant routes r
 
 ## Deployment note
 
-For cross-origin web/API deployments, the API must allow the exact web origin with credentials. The refresh cookie must be Secure and HttpOnly, use a deliberate SameSite policy, `Path=/` and no Domain attribute (the HTTPS cookie uses the `__Host-` prefix). Do not use wildcard CORS origins with credentials. HTTPS is mandatory outside local development.
+For cross-origin web/API deployments, the API must allow the exact web origin with credentials. The refresh cookie is isolated per application so a user can stay signed in to multiple RestaurantERP surfaces simultaneously. It must be Secure and HttpOnly, use a deliberate SameSite policy, `Path=/` and no Domain attribute (the HTTPS cookie uses the `__Host-` prefix). Refresh and logout requests include the current application code. Do not use wildcard CORS origins with credentials. HTTPS is mandatory outside local development.
