@@ -19,7 +19,7 @@ export function ResetPasswordPage() {
     if (password !== confirmation) return setError('The passwords do not match.');
     setBusy(true);
     try {
-      await authTransport.post('/auth/staff/password/reset', { token, newPassword: password });
+      await publicApi.post('/auth/staff/password/reset', { token, newPassword: password });
       setSubmitted(true);
     } catch (reason) {
       setError(apiErrorMessage(reason));
