@@ -73,7 +73,7 @@ export function HrmsAttendancePage() {
     {message && <p className={message.includes('accepted') || message.includes('saved') || message.includes('completed') ? 'success-text' : 'error-text'} role="status">{message}</p>}
 
     <section className="feature-panel">
-      <div className="feature-panel-heading"><div><h2>My attendance actions</h2><p>Employee punches are resolved against the authenticated Entra identity and linked employee record.</p></div></div>
+      <div className="feature-panel-heading"><div><h2>My attendance actions</h2><p>Employee punches are resolved against the authenticated RestaurantERP account and linked employee record.</p></div></div>
       <div className="action-row"><button className="primary-action" disabled={punch.isPending} onClick={() => punch.mutate('in')}>Punch in</button><button className="subtle-action" disabled={punch.isPending} onClick={() => punch.mutate('out')}>Punch out</button></div>
     </section>
 
