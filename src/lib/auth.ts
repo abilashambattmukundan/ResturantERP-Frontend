@@ -111,9 +111,11 @@ export async function restoreStaffSession(): Promise<boolean> {
 
 export async function signInPlatformAdmin(): Promise<void> {
   if (!platformAdminAuthConfigured) throw new Error('Platform administrator Entra configuration is incomplete.');
-  // Always revoke the browser's app-scoped refresh cookie before switching identity
-  // domains, even when the in-memory access token was lost during a failed restore.
-  await authTransport.post('/auth/staff/logout', { applicationCode: applicationCode() });
+  // Revoke a staff session when this deployment has a customer API configured.
+  // A platform-only deployment must not call a customer endpoint to start Entra login.
+  if (staffAccessToken || (import.meta.env.VITE_API_BASE_URL ?? '').trim()) {
+    await authTransport.post('/auth/staff/logout', { applicationCode: applicationCode() });
+  }
   staffAccessToken = null;
   staffAccessTokenExpiresAt = 0;
   publishAuthChange();
