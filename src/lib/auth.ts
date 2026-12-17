@@ -27,9 +27,10 @@ const authTransport = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
-type StaffLoginResponse = { accessToken: string; expiresAtUtc?: string };
+type StaffLoginResponse = { accessToken: string; expiresAtUtc: string };
 export type AuthKind = 'staff' | 'platform-admin' | 'anonymous';
 let staffAccessToken: string | null = null;
+let staffAccessTokenExpiresAt = 0;
 let initialized = false;
 let restorePromise: Promise<boolean> | null = null;
 
@@ -71,27 +72,36 @@ export async function signInStaff(email: string, password: string): Promise<void
     email: normalizedEmail,
     password,
   });
-  if (!response.data?.accessToken) throw new Error('The RestaurantERP authentication service returned an invalid session.');
+  if (!response.data?.accessToken || !Number.isFinite(Date.parse(response.data.expiresAtUtc))) throw new Error('The RestaurantERP authentication service returned an invalid session.');
   staffAccessToken = response.data.accessToken;
+  staffAccessTokenExpiresAt = Date.parse(response.data.expiresAtUtc);
   msal.setActiveAccount(null);
   publishAuthChange();
 }
 
-export async function restoreStaffSession(): Promise<boolean> {
-  if (staffAccessToken) return true;
+export async function refreshStaffSession(force = false): Promise<boolean> {
+  if (!force && staffAccessToken && staffAccessTokenExpiresAt > Date.now() + 30000) return true;
   if (restorePromise) return restorePromise;
   restorePromise = authTransport.post<StaffLoginResponse>('/auth/staff/refresh')
     .then(({ data }) => {
-      staffAccessToken = data?.accessToken || null;
+      if (!data?.accessToken || !Number.isFinite(Date.parse(data.expiresAtUtc))) throw new Error('Invalid refreshed session response.');
+      staffAccessToken = data.accessToken;
+      staffAccessTokenExpiresAt = Date.parse(data.expiresAtUtc);
       publishAuthChange();
-      return Boolean(staffAccessToken);
+      return true;
     })
     .catch(() => {
       staffAccessToken = null;
+      staffAccessTokenExpiresAt = 0;
+      publishAuthChange();
       return false;
     })
     .finally(() => { restorePromise = null; });
   return restorePromise;
+}
+
+export async function restoreStaffSession(): Promise<boolean> {
+  return refreshStaffSession(false);
 }
 
 export async function signInPlatformAdmin(): Promise<void> {
@@ -103,6 +113,9 @@ export async function signInPlatformAdmin(): Promise<void> {
 }
 
 export async function acquireStaffToken(): Promise<string | null> {
+  if (!staffAccessToken || staffAccessTokenExpiresAt <= Date.now() + 30000) {
+    await refreshStaffSession(false);
+  }
   return staffAccessToken;
 }
 
@@ -128,6 +141,7 @@ export async function signOut(): Promise<void> {
     try { await authTransport.post('/auth/staff/logout'); }
     finally {
       staffAccessToken = null;
+      staffAccessTokenExpiresAt = 0;
       publishAuthChange();
       window.location.assign('/signin');
     }
@@ -144,5 +158,6 @@ export async function signOut(): Promise<void> {
 export function clearLocalSession(): void {
   if (!staffAccessToken) return;
   staffAccessToken = null;
+  staffAccessTokenExpiresAt = 0;
   publishAuthChange();
 }
