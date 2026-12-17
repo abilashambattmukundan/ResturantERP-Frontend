@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { currentApp } from '../config/apps';
 import { apiErrorMessage } from '../lib/api';
