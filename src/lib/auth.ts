@@ -145,7 +145,7 @@ export async function acquirePlatformAdminToken(): Promise<string | null> {
 
 export async function signOut(): Promise<void> {
   if (staffAccessToken) {
-    try { await authTransport.post('/auth/staff/logout'); }
+    try { await authTransport.post('/auth/staff/logout', { applicationCode: currentApp.code }); }
     finally {
       staffAccessToken = null;
       staffAccessTokenExpiresAt = 0;
