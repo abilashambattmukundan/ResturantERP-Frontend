@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { currentApp } from '../config/apps';
 import { PublicClientApplication, type AccountInfo, type AuthenticationResult, type Configuration } from '@azure/msal-browser';
 
 const tenantId = import.meta.env.VITE_PLATFORM_ADMIN_ENTRA_TENANT_ID ?? '';
@@ -20,7 +21,7 @@ const config: Configuration = {
   cache: { cacheLocation: 'sessionStorage', storeAuthStateInCookie: false },
 };
 export const msal = new PublicClientApplication(config);
-const authTransport = axios.create({
+export const authTransport = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
   timeout: 25000,
   withCredentials: true,
@@ -83,7 +84,7 @@ export async function signInStaff(email: string, password: string, applicationCo
 export async function refreshStaffSession(force = false): Promise<boolean> {
   if (!force && staffAccessToken && staffAccessTokenExpiresAt > Date.now() + 30000) return true;
   if (restorePromise) return restorePromise;
-  restorePromise = authTransport.post<StaffLoginResponse>('/auth/staff/refresh')
+  restorePromise = authTransport.post<StaffLoginResponse>('/auth/staff/refresh', { applicationCode: currentApp.code })
     .then(({ data }) => {
       if (!data?.accessToken || !Number.isFinite(Date.parse(data.expiresAtUtc))) throw new Error('Invalid refreshed session response.');
       staffAccessToken = data.accessToken;
@@ -109,7 +110,7 @@ export async function signInPlatformAdmin(): Promise<void> {
   if (!platformAdminAuthConfigured) throw new Error('Platform administrator Entra configuration is incomplete.');
   // Revoke any restaurant staff refresh session before switching identity domains.
   if (staffAccessToken) {
-    await authTransport.post('/auth/staff/logout');
+    await authTransport.post('/auth/staff/logout', { applicationCode: currentApp.code });
   }
   staffAccessToken = null;
   staffAccessTokenExpiresAt = 0;
