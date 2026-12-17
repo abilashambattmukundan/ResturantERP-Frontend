@@ -7,6 +7,7 @@ export type IdentityMe = {
   organizationId: string;
   role: string;
   isPlatformAdministrator: boolean;
+  isPlatformAdministrator: boolean;
   isOrganizationAdmin: boolean;
   branchIds: string[];
   branchRoles: Array<{ branchId: string; role: string; permissions: string[] }>;
