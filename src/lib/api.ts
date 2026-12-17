@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { acquirePlatformAdminToken, acquireStaffToken, clearLocalSession } from './auth';
+import { acquirePlatformAdminToken, acquireStaffToken, clearLocalSession, refreshStaffSession } from './auth';
 
 const baseURL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 const defaultHeaders = { 'Content-Type': 'application/json' };
@@ -11,9 +11,12 @@ api.interceptors.request.use(async (config) => {
   if (token) config.headers.Authorization = 'Bearer ' + token;
   return config;
 });
-api.interceptors.response.use((response) => response, (error) => {
+api.interceptors.response.use((response) => response, async (error) => {
   const status = error?.response?.status;
-  if (status === 401) {
+  const request = error?.config as (typeof error.config & { _restaurantRetried?: boolean }) | undefined;
+  if (status === 401 && request && !request._restaurantRetried) {
+    request._restaurantRetried = true;
+    if (await refreshStaffSession(true)) return api.request(request);
     clearLocalSession();
     window.dispatchEvent(new CustomEvent('restaurant:unauthorized'));
   }
