@@ -1,13 +1,13 @@
 import axios from 'axios';
-import { acquireApiToken, clearLocalSession } from './auth';
+import { acquirePlatformAdminToken, acquireStaffToken, clearLocalSession } from './auth';
 
-export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
-  timeout: 25000,
-  headers: { 'Content-Type': 'application/json' },
-});
+const baseURL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+const defaultHeaders = { 'Content-Type': 'application/json' };
+
+export const api = axios.create({ baseURL, timeout: 25000, headers: defaultHeaders });
 api.interceptors.request.use(async (config) => {
-  const token = await acquireApiToken();
+  // Restaurant APIs accept only RestaurantERP-issued staff sessions.
+  const token = await acquireStaffToken();
   if (token) config.headers.Authorization = 'Bearer ' + token;
   return config;
 });
@@ -20,6 +20,15 @@ api.interceptors.response.use((response) => response, (error) => {
   if (status === 403) window.dispatchEvent(new CustomEvent('restaurant:forbidden'));
   return Promise.reject(error);
 });
+
+export const platformAdminApi = axios.create({ baseURL, timeout: 25000, headers: defaultHeaders });
+platformAdminApi.interceptors.request.use(async (config) => {
+  // Entra tokens are sent only through this isolated platform-administration client.
+  const token = await acquirePlatformAdminToken();
+  if (token) config.headers.Authorization = 'Bearer ' + token;
+  return config;
+});
+
 export function apiErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data as { detail?: string; title?: string; message?: string } | undefined;
@@ -29,8 +38,4 @@ export function apiErrorMessage(error: unknown): string {
 }
 
 // Public requests never inherit staff or administrator credentials.
-export const publicApi = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
-  timeout: 25000,
-  headers: { 'Content-Type': 'application/json' },
-});
+export const publicApi = axios.create({ baseURL, timeout: 25000, headers: defaultHeaders });
