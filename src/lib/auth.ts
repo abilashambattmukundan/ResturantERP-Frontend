@@ -10,6 +10,7 @@ export const platformAdminAuthConfigured = Boolean(tenantId && clientId && autho
 export const authConfigured = platformAdminAuthConfigured;
 
 const appOrigin = typeof window === 'undefined' ? 'http://localhost' : window.location.origin;
+const applicationCode = (): string => (import.meta.env.VITE_APP_CODE || 'management').trim().toLowerCase();
 const config: Configuration = {
   auth: {
     clientId: clientId || '00000000-0000-0000-0000-000000000000',
@@ -83,7 +84,7 @@ export async function signInStaff(email: string, password: string, applicationCo
 export async function refreshStaffSession(force = false): Promise<boolean> {
   if (!force && staffAccessToken && staffAccessTokenExpiresAt > Date.now() + 30000) return true;
   if (restorePromise) return restorePromise;
-  restorePromise = authTransport.post<StaffLoginResponse>('/auth/staff/refresh')
+  restorePromise = authTransport.post<StaffLoginResponse>('/auth/staff/refresh', { applicationCode: applicationCode() })
     .then(({ data }) => {
       if (!data?.accessToken || !Number.isFinite(Date.parse(data.expiresAtUtc))) throw new Error('Invalid refreshed session response.');
       staffAccessToken = data.accessToken;
@@ -109,7 +110,7 @@ export async function signInPlatformAdmin(): Promise<void> {
   if (!platformAdminAuthConfigured) throw new Error('Platform administrator Entra configuration is incomplete.');
   // Revoke any restaurant staff refresh session before switching identity domains.
   if (staffAccessToken) {
-    await authTransport.post('/auth/staff/logout');
+    await authTransport.post('/auth/staff/logout', { applicationCode: applicationCode() });
   }
   staffAccessToken = null;
   staffAccessTokenExpiresAt = 0;
@@ -144,7 +145,7 @@ export async function acquirePlatformAdminToken(): Promise<string | null> {
 
 export async function signOut(): Promise<void> {
   if (staffAccessToken) {
-    try { await authTransport.post('/auth/staff/logout'); }
+    try { await authTransport.post('/auth/staff/logout', { applicationCode: applicationCode() }); }
     finally {
       staffAccessToken = null;
       staffAccessTokenExpiresAt = 0;
