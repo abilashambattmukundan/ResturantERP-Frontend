@@ -1,6 +1,7 @@
 import { api } from '../../../lib/api';
 
-export type HrmsEmployee = { id: string; employeeCode: string; firstName: string; lastName: string; status: string; departmentName?: string; designationName?: string };
+export type HrmsEmployee = { id: string; employeeCode: string; firstName: string; lastName: string; status: string; departmentName?: string; designationName?: string; hasLinkedAccount?: boolean };
+export type HrmsEmployeeAccount = { userId: string; email: string; displayName: string; role: string };
 
 export const hrmsService = {
   myProfile: async (branchId: string) => (await api.get('/hrms/my/profile', { params: { branchId } })).data,
@@ -28,8 +29,9 @@ export const hrmsAdminService = {
   updateDesignation: async (branchId:string, id:string, body:unknown) => (await api.put('/hrms/designations/'+id,body,{params:{branchId}})).data,
   setDesignationStatus: async (branchId:string, id:string, isActive:boolean) => (await api.patch('/hrms/designations/'+id+'/status',{isActive},{params:{branchId}})).data,
   createEmployee: async (branchId:string, body:unknown) => (await api.post('/hrms/employees',body,{params:{branchId}})).data,
+  employeeAccounts: async (branchId:string): Promise<HrmsEmployeeAccount[]> => (await api.get<HrmsEmployeeAccount[]>('/hrms/employee-accounts',{params:{branchId}})).data,
   updateEmployee: async (branchId:string, employeeId:string, body:unknown) => (await api.put('/hrms/employees/'+employeeId,body,{params:{branchId}})).data,
-  linkEmployeeIdentity: async (branchId:string, employeeId:string, body:{tenantId:string;objectId:string}) => (await api.post('/hrms/employees/'+employeeId+'/link-identity',body,{params:{branchId}})).data,
+  linkEmployeeUser: async (branchId:string, employeeId:string, body:{userId:string}) => (await api.post('/hrms/employees/'+employeeId+'/link-user',body,{params:{branchId}})).data,
   setEmployeeStatus: async (branchId:string, employeeId:string, status:string, effectiveDate?:string) => (await api.patch('/hrms/employees/'+employeeId+'/status',{status,effectiveDate},{params:{branchId}})).data,
   branchAttendance: async (branchId:string, date:string) => (await api.get('/hrms/attendance',{params:{branchId,date}})).data,
   punchIn: async (branchId:string) => (await api.post('/hrms/attendance/punch-in',{}, {params:{branchId}})).data,
