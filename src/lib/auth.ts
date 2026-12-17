@@ -24,7 +24,7 @@ const authTransport = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
   timeout: 25000,
   withCredentials: true,
-  headers: { 'Content-Type': 'application/json' },
+  headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'RestaurantERP' },
 });
 
 type StaffLoginResponse = { accessToken: string; expiresAtUtc: string };
@@ -65,12 +65,13 @@ export function hasAuthenticatedSession(): boolean {
   return currentAuthKind() !== 'anonymous';
 }
 
-export async function signInStaff(email: string, password: string): Promise<void> {
+export async function signInStaff(email: string, password: string, applicationCode: string): Promise<void> {
   const normalizedEmail = email.trim().toLowerCase();
-  if (!normalizedEmail || !password) throw new Error('Enter your work email and password.');
+  if (!normalizedEmail || !password || !applicationCode) throw new Error('Enter your work email and password.');
   const response = await authTransport.post<StaffLoginResponse>('/auth/staff/login', {
     email: normalizedEmail,
     password,
+    applicationCode,
   });
   if (!response.data?.accessToken || !Number.isFinite(Date.parse(response.data.expiresAtUtc))) throw new Error('The RestaurantERP authentication service returned an invalid session.');
   staffAccessToken = response.data.accessToken;
