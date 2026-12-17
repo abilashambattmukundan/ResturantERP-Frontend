@@ -13,7 +13,7 @@ export function ForgotPasswordPage() {
     setBusy(true);
     setError('');
     try {
-      await publicApi.post('/auth/staff/password/forgot', { email: email.trim().toLowerCase() });
+      await authTransport.post('/auth/staff/password/forgot', { email: email.trim().toLowerCase() });
       setSubmitted(true);
     } catch (reason) {
       setError(apiErrorMessage(reason));
