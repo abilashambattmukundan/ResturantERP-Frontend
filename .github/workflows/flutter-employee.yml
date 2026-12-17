@@ -195,12 +195,7 @@ jobs:
           profile: pixel_2
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -wipe-data
           script: |
-            cd "$GITHUB_WORKSPACE/mobile/restaurant_erp_employee"
-            flutter test --verbose --timeout 5m integration_test/attendance_outbox_persistence_test.dart || {
-              echo "SQLCipher integration test failed; collecting Android emulator logs."
-              adb logcat -d -t 1500 || true
-              exit 1
-            }
+            cd "$GITHUB_WORKSPACE/mobile/restaurant_erp_employee" && flutter test --verbose --timeout 5m integration_test/attendance_outbox_persistence_test.dart || (echo "SQLCipher integration test failed; collecting Android emulator logs."; adb logcat -d -t 1500 || true; exit 1)
 
   validate-ios:
     name: Analyze, test and build iOS (Intel runner)
