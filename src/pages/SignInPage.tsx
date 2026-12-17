@@ -1,8 +1,8 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { currentApp } from '../config/apps';
 import { apiErrorMessage } from '../lib/api';
-import { platformAdminAuthConfigured, signInPlatformAdmin, signInStaff } from '../lib/auth';
+import { currentAuthKind, platformAdminAuthConfigured, signInPlatformAdmin, signInStaff } from '../lib/auth';
 
 type SignInMode = 'staff' | 'platform-admin';
 
@@ -13,6 +13,12 @@ export function SignInPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const kind = currentAuthKind();
+    if (kind === 'platform-admin') navigate('/platform-admin', { replace: true });
+    else if (kind === 'staff') navigate('/', { replace: true });
+  }, [navigate]);
 
   async function submitStaff(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
