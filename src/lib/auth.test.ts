@@ -40,7 +40,7 @@ describe('RestaurantERP-managed web authentication', () => {
     post.mockResolvedValueOnce({ data: { accessToken: 'rotated-access-token', expiresAtUtc: '2099-01-01T00:00:00.000Z' } });
 
     await expect(restoreStaffSession()).resolves.toBe(true);
-    expect(post).toHaveBeenCalledWith('/auth/staff/refresh');
+    expect(post).toHaveBeenCalledWith('/auth/staff/refresh', { applicationCode: 'management' });
     expect(currentAuthKind()).toBe('staff');
   });
 
