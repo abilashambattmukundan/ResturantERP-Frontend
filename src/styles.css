@@ -399,3 +399,65 @@
   .store-product-bottom { align-items: stretch; flex-direction: column; }
   .store-product-bottom button { width: 100%; }
 }
+
+
+/* Split RestaurantERP-managed staff access from the platform administrator identity flow. */
+.signin-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 22px 0;
+  padding: 5px;
+  border: 1px solid var(--line, rgba(148,163,184,.22));
+  border-radius: 12px;
+  background: var(--surface-raised, rgba(148,163,184,.06));
+}
+.signin-mode-switch button {
+  min-width: 0;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--muted, #94a3b8);
+  background: transparent;
+  font: inherit;
+  font-size: .88rem;
+  cursor: pointer;
+}
+.signin-mode-switch button.active {
+  color: var(--text, #f8fafc);
+  background: var(--surface, rgba(148,163,184,.15));
+  box-shadow: 0 1px 4px rgba(0,0,0,.18);
+}
+.signin-credentials, .signin-admin {
+  display: grid;
+  gap: 10px;
+  text-align: left;
+}
+.signin-credentials label {
+  margin-top: 4px;
+  font-size: .88rem;
+  font-weight: 600;
+}
+.signin-credentials input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 13px;
+  border: 1px solid var(--line, rgba(148,163,184,.28));
+  border-radius: 9px;
+  color: var(--text, #f8fafc);
+  background: var(--surface-raised, rgba(148,163,184,.07));
+  font: inherit;
+}
+.signin-credentials button, .signin-admin button { margin-top: 10px; }
+.signin-credentials small, .signin-admin p, .signin-admin small {
+  color: var(--muted, #94a3b8);
+  line-height: 1.55;
+}
+.signin-credentials a, .signin-card > a {
+  justify-self: start;
+  color: var(--accent, #93c5fd);
+  font-size: .9rem;
+}
+@media (max-width: 420px) {
+  .signin-mode-switch button { font-size: .78rem; }
+}

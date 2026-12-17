@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
 import { registerSW } from 'virtual:pwa-register';
-import { authConfigured, initializeAuth } from './lib/auth';
+import { initializeAuthentication } from './lib/auth';
 import './styles.css';
 
 async function loadApplication() {
@@ -23,7 +23,9 @@ const queryClient = new QueryClient({
 });
 
 async function start() {
-  if (authConfigured) await initializeAuth();
+  const appCode = import.meta.env.VITE_APP_CODE || 'management';
+  // Guest checkout must not trigger staff refresh or administrator identity traffic.
+  if (appCode !== 'online-ordering') await initializeAuthentication();
   const application = await loadApplication();
   registerSW({ immediate: true });
   const App = application.default;

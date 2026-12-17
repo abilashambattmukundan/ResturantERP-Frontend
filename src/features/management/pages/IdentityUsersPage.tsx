@@ -6,7 +6,7 @@ import { createUserSchema } from '../schemas/management-schemas';
 import { getApplicationAccess, getBranches } from '../../../lib/identity';
 import { apiErrorMessage } from '../../../lib/api';
 
-const roles = ['OrganizationAdmin','BranchManager','Cashier','Waiter','KitchenStaff','InventoryManager','Accountant','HrManager','PayrollManager','Employee'];
+const roles = ['OrganizationAdmin','BranchManager','Cashier','Waiter','KitchenStaff','InventoryManager','Accountant','HrManager','PayrollManager','TokenDisplayStaff','Employee'];
 const applicationRoles: Record<string, string[]> = {
   management: ['BranchManager', 'Accountant', 'InventoryManager'],
   pos: ['BranchManager', 'Cashier'],
@@ -27,11 +27,13 @@ const applicationLabels: Record<string, string> = {
   operations: 'Operations',
   hrms: 'HRMS',
 };
-type UserRecord = { id: string; tenantId: string; objectId: string; role: string; isActive: boolean; branchIds: string[]; createdAtUtc: string };
+type UserRecord = { id: string; email: string; displayName: string; role: string; isActive: boolean; branchIds: string[]; createdAtUtc: string };
 
 export function IdentityUsersPage() {
   const queryClient = useQueryClient();
-  const [objectId, setObjectId] = useState('');
+  const [email, setEmail] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [password, setPassword] = useState('');
   const [role, setRole] = useState('Cashier');
   const [branchIds, setBranchIds] = useState<string[]>([]);
   const [selectedUserId, setSelectedUserId] = useState('');
@@ -56,11 +58,13 @@ export function IdentityUsersPage() {
 
   const create = useMutation({
     mutationFn: () => {
-      const payload = createUserSchema.parse({ objectId, role, branchIds: role === 'OrganizationAdmin' ? [] : branchIds });
+      const payload = createUserSchema.parse({ email, displayName, password, role, branchIds: role === 'OrganizationAdmin' ? [] : branchIds });
       return organizationService.createUser(payload);
     },
     onSuccess: async () => {
-      setObjectId('');
+      setEmail('');
+      setDisplayName('');
+      setPassword('');
       setBranchIds([]);
       setError('');
       await queryClient.invalidateQueries({ queryKey: ['management','identity','users'] });
@@ -100,16 +104,16 @@ export function IdentityUsersPage() {
   };
 
   return <div className="feature-page">
-    <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line"/>ACCESS CONTROL</div><h1>Users & roles</h1><p>Manage Entra-linked staff membership and independent application roles at each permitted branch.</p></div><span className="status-pill">Database authoritative</span></div>
-    <section className="feature-panel"><div className="feature-panel-heading"><div><h2>Add organization user</h2><p>Use the user's Microsoft Entra object ID. Email matching is not supported.</p></div></div>
-      <div className="form-grid"><label>Entra object ID<input value={objectId} onChange={e=>setObjectId(e.target.value)} placeholder="00000000-0000-0000-0000-000000000000"/></label><label>Initial organization role<select value={role} onChange={e=>setRole(e.target.value)}>{roles.map(item=><option key={item}>{item}</option>)}</select></label>
+    <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line"/>ACCESS CONTROL</div><h1>Users & roles</h1><p>Create RestaurantERP-managed staff accounts and assign organization, application and branch permissions.</p></div><span className="status-pill">Database authoritative</span></div>
+    <section className="feature-panel"><div className="feature-panel-heading"><div><h2>Add organization user</h2><p>Create a RestaurantERP account with an organization-managed email and initial password.</p></div></div>
+      <div className="form-grid"><label>Work email<input type="email" autoComplete="off" value={email} onChange={e=>setEmail(e.target.value)} placeholder="staff@restaurant.com"/></label><label>Display name<input value={displayName} onChange={e=>setDisplayName(e.target.value)} placeholder="Staff member name"/></label><label>Initial password<input type="password" autoComplete="new-password" minLength={12} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 12 characters"/></label><label>Initial organization role<select value={role} onChange={e=>setRole(e.target.value)}>{roles.map(item=><option key={item}>{item}</option>)}</select></label>
       {role !== 'OrganizationAdmin' && <label className="span-two">Initial permitted branches<div className="branch-checks">{(branches.data ?? []).map((b) => <label key={b.id} className="check-option"><input type="checkbox" checked={branchIds.includes(b.id)} onChange={e=>setBranchIds(current=>e.target.checked?[...current,b.id]:current.filter(id=>id!==b.id))}/>{b.name}</label>)}</div></label>}
-      </div>{error && <p className="error-text" role="alert">{error}</p>}<button className="primary-action" disabled={create.isPending || !objectId.trim()} onClick={()=>create.mutate()}>{create.isPending?'Creating…':'Create membership'}</button>
+      </div>{error && <p className="error-text" role="alert">{error}</p>}<button className="primary-action" disabled={create.isPending || !email.trim() || !displayName.trim() || password.length < 12} onClick={()=>create.mutate()}>{create.isPending?'Creating…':'Create RestaurantERP account'}</button>
     </section>
     <section className="feature-panel">
       <div className="feature-panel-heading"><div><h2>Application-specific branch roles</h2><p>Assign a distinct role for each application and branch. The backend validates the subscription, branch entitlement and membership before saving the change.</p></div></div>
       <div className="form-grid">
-        <label>Staff membership<select value={selectedUserId} onChange={e=>setSelectedUserId(e.target.value)}><option value="">Select staff member</option>{rows.map(user=><option key={user.id} value={user.id}>{user.objectId} · {user.role}</option>)}</select></label>
+        <label>Staff membership<select value={selectedUserId} onChange={e=>setSelectedUserId(e.target.value)}><option value="">Select staff member</option>{rows.map(user=><option key={user.id} value={user.id}>{user.displayName} · {user.email} · {user.role}</option>)}</select></label>
         <label>Application<select value={applicationCode} onChange={e=>handleApplicationChange(e.target.value)}>{Object.entries(applicationLabels).map(([code,label])=><option key={code} value={code}>{label}</option>)}</select></label>
         <label>Entitled branch<select value={branchId} onChange={e=>setBranchId(e.target.value)}><option value="">Select branch</option>{availableBranches.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
         <label>Application role<select value={applicationRole} onChange={e=>setApplicationRole(e.target.value)}>{roleOptions.map(item=><option key={item} value={item}>{item}</option>)}</select></label>
@@ -125,7 +129,7 @@ export function IdentityUsersPage() {
     </section>
     <section className="feature-panel"><div className="feature-panel-heading"><div><h2>Organization memberships</h2><p>{rows.length} user records returned by the backend.</p></div><button className="subtle-action" onClick={()=>users.refetch()}>Refresh</button></div>
       {users.isLoading ? <div className="empty-state">Loading staff memberships…</div> : users.isError ? <div className="error-state">{apiErrorMessage(users.error)}</div> : rows.length === 0 ? <div className="empty-state">No staff memberships found.</div> :
-      <div className="table-wrap"><table className="data-table"><thead><tr><th>Identity object ID</th><th>Role</th><th>Branch grants</th><th>Status</th><th>Action</th></tr></thead><tbody>{rows.map(user=><tr key={user.id}><td><code>{user.objectId}</code></td><td>{user.role}</td><td>{user.role==='OrganizationAdmin'?'All organization branches':user.branchIds.length+' branch(es)'}</td><td><span className={user.isActive?'state-active':'state-inactive'}>{user.isActive?'Active':'Inactive'}</span></td><td><button className="table-action" disabled={toggle.isPending} onClick={()=>toggle.mutate(user)}>{user.isActive?'Deactivate':'Activate'}</button></td></tr>)}</tbody></table></div>}
+      <div className="table-wrap"><table className="data-table"><thead><tr><th>Staff account</th><th>Role</th><th>Branch grants</th><th>Status</th><th>Action</th></tr></thead><tbody>{rows.map(user=><tr key={user.id}><td><strong>{user.displayName}</strong><br/><code>{user.email}</code></td><td>{user.role}</td><td>{user.role==='OrganizationAdmin'?'All organization branches':user.branchIds.length+' branch(es)'}</td><td><span className={user.isActive?'state-active':'state-inactive'}>{user.isActive?'Active':'Inactive'}</span></td><td><button className="table-action" disabled={toggle.isPending} onClick={()=>toggle.mutate(user)}>{user.isActive?'Deactivate':'Activate'}</button></td></tr>)}</tbody></table></div>}
     </section>
   </div>;
 }
