@@ -1,0 +1,251 @@
+name: Flutter Employee App
+
+on:
+  push:
+    branches:
+      - feat/flutter-employee-attendance-app
+    paths:
+      - "mobile/restaurant_erp_employee/**"
+      - ".github/workflows/flutter-employee.yml"
+  pull_request:
+    paths:
+      - "mobile/restaurant_erp_employee/**"
+      - ".github/workflows/flutter-employee.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-employee-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Analyze, test and build Android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      ANDROID_I_WANT_MY_TCG: "yes"
+    defaults:
+      run:
+        working-directory: mobile/restaurant_erp_employee
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate native platform projects
+        run: |
+          flutter create --platforms=android,ios --project-name restaurant_erp_employee .
+          sed -i '/<manifest xmlns=/a\\    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />' android/app/src/main/AndroidManifest.xml
+          sed -i '/<manifest xmlns=/a\\    <uses-permission android:name="android.permission.CAMERA" />' android/app/src/main/AndroidManifest.xml
+          sed -i '/<manifest xmlns=/a\\    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />' android/app/src/main/AndroidManifest.xml
+          sed -i '/defaultConfig {/a\        manifestPlaceholders["appAuthRedirectScheme"] = "com.restaurant.erp.employee"' android/app/build.gradle.kts
+          printf '%s\n' '-keep class net.sqlcipher.** { *; }' > android/app/proguard-rules.pro
+
+      - name: Configure Android OIDC redirect scheme
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          for name in ("build.gradle.kts", "build.gradle"):
+              path = Path("android/app") / name
+              if not path.exists():
+                  continue
+              content = path.read_text()
+              if "appAuthRedirectScheme" not in content:
+                  if name.endswith(".kts"):
+                      line = '        manifestPlaceholders["appAuthRedirectScheme"] = "com.restaurant.erp.employee"'
+                  else:
+                      line = '        manifestPlaceholders = [appAuthRedirectScheme: "com.restaurant.erp.employee"]'
+                  content = content.replace("defaultConfig {", "defaultConfig {\n" + line, 1)
+                  path.write_text(content)
+              if "appAuthRedirectScheme" not in path.read_text():
+                  raise SystemExit("Android AppAuth redirect scheme was not configured.")
+              print(f"Configured AppAuth redirect scheme in {path}")
+          PY
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Align flutter_appauth Android compile SDK
+        run: |
+          PUB_CACHE="$HOME/.pub-cache/hosted/pub.dev"
+          APP_AUTH_DIR="$(find "$PUB_CACHE" -mindepth 1 -maxdepth 1 -type d -name 'flutter_appauth-*' | sort -V | tail -n 1)"
+          if [ -z "$APP_AUTH_DIR" ]; then
+            echo "flutter_appauth package directory not found."
+            exit 1
+          fi
+          APP_AUTH_GRADLE="$APP_AUTH_DIR/android/build.gradle"
+          if [ ! -f "$APP_AUTH_GRADLE" ]; then
+            APP_AUTH_GRADLE="$APP_AUTH_DIR/android/build.gradle.kts"
+          fi
+          if [ ! -f "$APP_AUTH_GRADLE" ]; then
+            echo "flutter_appauth Android library Gradle file not found in $APP_AUTH_DIR/android."
+            find "$APP_AUTH_DIR/android" -maxdepth 2 -type f -print || true
+            exit 1
+          fi
+          echo "Patching library Gradle file: $APP_AUTH_GRADLE"
+          grep -nE 'compileSdk(Version)?' "$APP_AUTH_GRADLE" || true
+          perl -0pi -e 's/(compileSdkVersion|compileSdk)\s*(?:=\s*)?\d+/$1 35/g' "$APP_AUTH_GRADLE"
+          grep -nE 'compileSdk(Version)?' "$APP_AUTH_GRADLE"
+          if ! grep -Eq '(compileSdkVersion|compileSdk)\s+35' "$APP_AUTH_GRADLE"; then
+            echo "Could not set flutter_appauth compile SDK to 35."
+            exit 1
+          fi
+      - name: Prepare Android NDK with retry
+        run: |
+          NDK_VERSION="28.2.13676358"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/Android/Sdk}}"
+          NDK_PATH="$SDK_ROOT/ndk/$NDK_VERSION"
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager -path '*/bin/sdkmanager' -print -quit 2>/dev/null || true)"
+          fi
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Android sdkmanager was not found under $SDK_ROOT/cmdline-tools."
+            find "$SDK_ROOT" -maxdepth 4 -type f -name sdkmanager -print 2>/dev/null || true
+            exit 1
+          fi
+          echo "Using Android SDK manager: $SDKMANAGER"
+          for attempt in 1 2 3; do
+            if [ -d "$NDK_PATH" ] && [ -f "$NDK_PATH/source.properties" ]; then
+              echo "NDK $NDK_VERSION is already installed."
+              exit 0
+            fi
+            rm -rf "$NDK_PATH"
+            if yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "ndk;$NDK_VERSION"; then
+              test -f "$NDK_PATH/source.properties" && exit 0
+            fi
+            echo "NDK installation attempt $attempt failed; retrying."
+            sleep 10
+          done
+          echo "Could not install Android NDK $NDK_VERSION after three attempts."
+          exit 1
+
+      - name: Configure resilient Maven Central mirrors
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          android = Path("android")
+          for name in ("settings.gradle.kts", "settings.gradle", "build.gradle.kts", "build.gradle"):
+              path = android / name
+              if not path.exists():
+                  continue
+              content = path.read_text()
+              if "maven-central.storage-download.googleapis.com" in content:
+                  continue
+              if name.endswith(".kts"):
+                  mirror = 'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }'
+              else:
+                  mirror = "maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2/') }"
+              if "repositories {" not in content:
+                  raise SystemExit(f"No repositories block found in {path}")
+              content = content.replace("repositories {", "repositories {\n        " + mirror, 1)
+              path.write_text(content)
+              print(f"Configured Maven Central mirror in {path}")
+          PY
+          grep -R "maven-central.storage-download.googleapis.com" -n android/settings.gradle* android/build.gradle*
+
+      - name: Format Dart sources
+        run: dart format .
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Test
+        run: flutter test --reporter expanded
+
+      - name: Build Android debug APK with dependency retry
+        run: |
+          for attempt in 1 2 3 4; do
+            if flutter build apk --debug; then exit 0; fi
+            if [ "$attempt" -lt 4 ]; then
+              echo "Android debug build failed; retrying in $((attempt * 30)) seconds."
+              sleep $((attempt * 30))
+            fi
+          done
+          echo "Android debug build failed after four attempts."
+          exit 1
+
+      - name: Build Android release APK with dependency retry
+        run: |
+          for attempt in 1 2 3 4; do
+            if flutter build apk --release; then exit 0; fi
+            if [ "$attempt" -lt 4 ]; then
+              echo "Android release build failed; retrying in $((attempt * 30)) seconds."
+              sleep $((attempt * 30))
+            fi
+          done
+          echo "Android release build failed after four attempts."
+          exit 1
+
+      - name: Verify SQLCipher persistence on Android emulator
+        timeout-minutes: 30
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -wipe-data
+          script: |
+            cd "$GITHUB_WORKSPACE/mobile/restaurant_erp_employee" && flutter test --verbose --timeout 5m integration_test/attendance_outbox_persistence_test.dart || (echo "SQLCipher integration test failed; collecting Android emulator logs."; adb logcat -d -t 1500 || true; exit 1)
+
+  validate-ios:
+    name: Analyze, test and build iOS (Intel runner)
+    # Avoid the currently constrained macOS arm64 hosted-runner pool.
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile/restaurant_erp_employee
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate iOS project
+        run: flutter create --platforms=ios --project-name restaurant_erp_employee .
+
+      - name: Configure iOS deployment target and location permission
+        run: |
+          sed -i '' "s/platform :ios, .*/platform :ios, '15.5'/" ios/Podfile
+          if ! grep -q "^platform :ios, '15.5'" ios/Podfile; then
+            sed -i '' "1i\\
+          platform :ios, '15.5'\\
+          " ios/Podfile
+          fi
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*/IPHONEOS_DEPLOYMENT_TARGET = 15.5/g' ios/Runner.xcodeproj/project.pbxproj
+          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string Attendance location is used only when your branch requires geofence validation." ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string Camera is used to scan attendance kiosk and employee QR codes." ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" ios/Runner/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" ios/Runner/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" ios/Runner/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string com.restaurant.erp.employee" ios/Runner/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes:0:CFBundleURLSchemes:0" ios/Runner/Info.plist | grep -Fx "com.restaurant.erp.employee"
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Format Dart sources
+        run: dart format .
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Test
+        run: flutter test --reporter expanded
+
+      - name: Build iOS without code signing
+        run: flutter build ios --no-codesign

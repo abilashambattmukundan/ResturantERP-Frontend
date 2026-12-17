@@ -6,6 +6,9 @@ export interface TokenDisplayDevice {
   name: string;
   isActive: boolean;
   createdAtUtc: string;
+  lastSeenAtUtc?: string | null;
+  lastRotatedAtUtc: string;
+  credentialExpiresAtUtc: string;
   revokedAtUtc?: string | null;
 }
 

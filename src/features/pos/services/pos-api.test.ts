@@ -9,13 +9,7 @@ describe('POS register API', () => {
   await posOrderService.listRegisters('branch-1');
   expect(api.get).toHaveBeenCalledWith('/branches/branch-1/pos/cashier-session/registers');
  });
- it('creates and deactivates registers using manager endpoints', async () => {
-  vi.mocked(api.post).mockResolvedValue({data:{id:'register-1'}} as never);
-  await posOrderService.createRegister('branch-1',{code:'COUNTER-2',name:'Second counter'});
-  await posOrderService.deactivateRegister('branch-1','register-1');
-  expect(api.post).toHaveBeenNthCalledWith(1,'/branches/branch-1/pos/cashier-session/registers',{code:'COUNTER-2',name:'Second counter'});
-  expect(api.post).toHaveBeenNthCalledWith(2,'/branches/branch-1/pos/cashier-session/registers/register-1/deactivate');
- });
+
  it('routes POS payments and refund lifecycle to branch-scoped endpoints', async () => {
   vi.mocked(api.post).mockResolvedValue({data:{id:'payment-1'}} as never);
   await posOrderService.startPosPayment('branch-1','order-1',{method:'Cash',idempotencyKey:'pay-key',registerId:'register-2'});
@@ -33,5 +27,11 @@ describe('POS register API', () => {
    {idempotencyKey:'settle-key',registerId:'register-2'});
   expect(api.post).toHaveBeenNthCalledWith(5,'/branches/branch-1/pos/cashier-session/payments/payment-1/refund-requests/refund-1/reconcile-provider',{});
  });
-
+ it('creates and deactivates registers using manager endpoints', async () => {
+  vi.mocked(api.post).mockResolvedValue({data:{id:'register-1'}} as never);
+  await posOrderService.createRegister('branch-1',{code:'COUNTER-2',name:'Second counter'});
+  await posOrderService.deactivateRegister('branch-1','register-1');
+  expect(api.post).toHaveBeenNthCalledWith(1,'/branches/branch-1/pos/cashier-session/registers',{code:'COUNTER-2',name:'Second counter'});
+  expect(api.post).toHaveBeenNthCalledWith(2,'/branches/branch-1/pos/cashier-session/registers/register-1/deactivate');
+ });
 });

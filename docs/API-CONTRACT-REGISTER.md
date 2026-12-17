@@ -1,84 +1,111 @@
-# API Contract Register
+# RestaurantERP API and integration contract register
 
-This register distinguishes contracts mapped on backend `main` from contracts introduced on backend PR #42. Do not infer endpoints, verbs or payloads from UI components.
+## Integration targets
 
-## Backend main — currently mapped
+- Frontend integration head: `feat/flutter-employee-attendance-app` (tracked by [PR #14](https://github.com/abilashambattmukundan/ResturantERP-Frontend/pull/14)).
+- Backend integration: `main` (integrated through [PR #59](https://github.com/abilashambattmukundan/RestaurantERP-Backend/pull/59), merge commit `63b06d9`).
+- Backend post-merge CI and the frontend eight-module CI have passed. Flutter Android/iOS native validation is tracked separately in PR #14.
 
-- Staff identity: `GET /api/v1/identity/me`.
-- Organization and signed installation license: `GET /api/v1/organizations/current`, `GET /api/v1/organizations/current/license`.
-- Legacy branch administration: `GET /api/v1/branches/` and branch CRUD. This route requires Management entitlement; it is not a universal app branch-discovery endpoint.
-- Catalog: `/api/v1/catalog`; see backend `docs/catalog-and-fulfilment.md`.
-- Staff orders: `POST /api/v1/branches/{branchId}/orders/`, `GET /api/v1/orders/{orderId}`, confirm, cancel and staff payment routes.
-- Kitchen: `GET /api/v1/branches/{branchId}/kitchen/tickets`, `PATCH /api/v1/branches/{branchId}/kitchen/tickets/{ticketId}/status`.
-- Guest order create/payment: `POST /api/v1/public/branches/{branchId}/orders` and `POST /api/v1/public/branches/{branchId}/orders/{orderId}/payments`.
-- Dining: `/api/v1/branches/{branchId}/dining-areas` and `dining-tables`; see backend `docs/dining-area-pricing-api.md`.
-- HRMS: `/api/v1/hrms`; see backend `docs/hrms-api.md`.
+A green CI result proves the checked source and tests, not a customer deployment or physical device acceptance. Use the paired runtime acceptance gates below before production approval.
 
-## Backend PR #42 — target contract, not yet released on main
+## Shared application access
 
-The frontend branch integrates with these contracts from backend commit `0a1096164d1a6eca9afbd4e805d8a3eb9d431448`:
+Authenticated workspaces use Microsoft Entra API access tokens, application-client binding, active database-backed organization membership, signed application entitlements and branch-scoped roles. The backend must resolve membership and branch access from immutable tenant/object identity; never trust client-supplied organization IDs, emails or token-provided RestaurantERP roles.
 
-- `GET /api/v1/me/applications` — `CurrentApplicationAccessResponse[]`; each record includes `applicationCode`, `subscriptionStatus`, `isSubscriptionEffective`, `features` and branch access summary.
-- `GET /api/v1/applications/{applicationCode}/branches` — object containing `application`, `organizationId` and `branches[]`; each branch has `id`, `name`, `code`, `timeZoneId`, `role`, `isEnabled`, `features`.
-- `GET /api/v1/branches/{branchId}/operations/menu?channel=DineIn|Takeaway|Delivery` — staff menu; POS and Waiter client binding and application role determine access.
-- `GET /api/v1/branches/{branchId}/waiter/floor` — Waiter-only floor configuration read; does not use Management-only dining administration routes.
-- `GET /api/v1/public/branches/{branchId}/menu` — anonymous Online Ordering menu.
-- `GET /api/v1/public/branches/{branchId}/orders/{orderId}/status` — anonymous guest status, protected by `X-Guest-Order-Token`.
-- `GET /api/v1/branches/{branchId}/token-display/active-orders` — Token Display app binding, role and commercial feature protected.
+Application branch discovery uses:
 
-Do not release the frontend entitlement integration until backend PR #42 is merged, deployed and its production CI gates pass. Do not substitute the Management-scoped `/branches/` route when application branch access is needed.
+- `GET /api/v1/applications/{application}/branches` — application-scoped active branches and caller branch grants.
 
-### Commercial administration and checkout — backend PR #42 target
+The legacy Management branch administration route is not a substitute for application-specific branch discovery.
 
-- `GET /api/v1/subscriptions/applications` — list organization application subscriptions.
-- `GET /api/v1/subscriptions/applications/{applicationCode}/branches` — list all branch entitlements for one application.
-- `PUT /api/v1/subscriptions/applications/{applicationCode}/branches/{branchId}` — enable/disable a branch and configure a subset of subscribed features.
-- `POST /api/v1/subscriptions/applications/{applicationCode}/cancel` — cancel one application subscription without affecting other applications.
-- `GET /api/v1/subscriptions/audit-events?take=...` — recent subscription and access audit events.
+## Operational application contracts
 
-- `GET /api/v1/subscriptions/users/{membershipId}/applications/roles` — list active and revoked app/branch role assignments for one membership.
-- `PUT /api/v1/subscriptions/users/{membershipId}/applications/{applicationCode}/branches/{branchId}/role` — assign or replace one app/branch role.
-- `DELETE /api/v1/subscriptions/users/{membershipId}/applications/{applicationCode}/branches/{branchId}/role` — revoke the assignment without deleting its audit history.
-- `GET /api/v1/customer/subscription-bundles` — active server-priced bundle catalogue.
-- `POST /api/v1/customer/subscription-checkouts` — create an idempotent one-time checkout for selected organization-owned branches.
-- `GET /api/v1/customer/subscription-checkouts/{checkoutId}` — poll payment/provisioning state. Frontend must not activate entitlements from the browser callback; the signed Razorpay webhook is authoritative.
+### POS
 
-## POS registers, till sessions and refund settlement — backend PR #53
+- Register administration: `/api/v1/branches/{branchId}/pos/cashier-session/registers`.
+- Register session reads: `/api/v1/branches/{branchId}/pos/cashier-session/registers/{registerId}/session`.
+- Open/close till and cash movements: `/api/v1/branches/{branchId}/pos/cashier-session/open`, `/movements`, and `/close`.
+- Payment: `POST /api/v1/branches/{branchId}/pos/cashier-session/orders/{orderId}/payments`; the selected register is sent with the payment request.
+- Discount policy administration and order approvals: `/api/v1/branches/{branchId}/pos/discount-policies` and `/api/v1/branches/{branchId}/pos/orders`.
+- Refund request, approval/rejection, cash/provider settlement and provider reconciliation use `/api/v1/branches/{branchId}/pos/cashier-session/payments/{paymentId}/refund-requests` and its decision/settlement subroutes.
+- Receipt print and audited print history: `POST /api/v1/orders/{orderId}/receipt/print` and `GET /api/v1/orders/{orderId}/receipt/print-history`.
 
-The POS register selector and cashier panel in this branch require backend PR #53, stacked after the Operations, Waiter and Token Display integration chain.
+Register creation/deactivation is BranchManager-only. Cashier operations require the appropriate branch role and an open session on the selected register. The Main Register remains the protected default for legacy requests that omit a register ID.
 
-- `GET /api/v1/branches/{branchId}/pos/cashier-session/registers` — list branch registers and open-session status.
-- `POST /api/v1/branches/{branchId}/pos/cashier-session/registers` — manager creates a register with `{ code, name }`.
-- `POST /api/v1/branches/{branchId}/pos/cashier-session/registers/{registerId}/deactivate` — manager deactivates a non-Main register after its till is closed.
-- `GET /api/v1/branches/{branchId}/pos/cashier-session/registers/{registerId}/session` — fetch the selected register's open session.
-- `POST /api/v1/branches/{branchId}/pos/cashier-session/open` — open a till with `{ openingFloat, currencyCode, registerId }`.
-- `POST /api/v1/branches/{branchId}/pos/cashier-session/movements` — record idempotent paid-in/paid-out cash movement with `registerId`.
-- `POST /api/v1/branches/{branchId}/pos/cashier-session/close` — close and reconcile the selected register's drawer.
-- `POST /api/v1/branches/{branchId}/pos/cashier-session/orders/{orderId}/payments` — create POS cash/card/UPI payment with `registerId`.
-- `POST /api/v1/orders/{orderId}/receipt/print` — record a receipt print/reprint (requires a captured payment).
-- `GET /api/v1/orders/{orderId}/receipt/print-history` — retrieve the audited print number and timestamp history. The POS workspace displays this as the Receipt Archive.
-- Refund request, approve/reject, cash/provider settlement and provider reconciliation use `/pos/cashier-session/payments/{paymentId}/refund-requests` routes.
+### Waiter
 
-Omitting `registerId` on legacy till/payment requests defaults to the protected Main Register. New POS UI always sends the selected register ID. Each branch can have multiple concurrent open tills, but only one per physical register. Cash drawer calculations and cash refund payouts are register-scoped.
+- Floor and active staff directory: `GET /api/v1/branches/{branchId}/waiter/floor` and `/waiter/floor/staff`.
+- Assignment/reassignment and release, table-order transfer, physical table merge and merge-group release use the branch-scoped `/waiter/floor` routes.
+- Guest-level bill splitting, allocation, participant settlement and receipts use `/api/v1/branches/{branchId}/orders/{orderId}/bill-split` and its participant subroutes.
 
-## Authorization constraints
+The UI displays a verified staff name when the backend can resolve one; otherwise it displays `Name unavailable` and does not expose the Object ID as a display name or allow ambiguous reassignment. Live Graph lookup remains deferred and optional.
 
-Staff tokens are Microsoft Entra API access tokens. Production API access must validate issuer, tenant, audience, lifetime, signature and the approved calling client ID (`azp`). The backend resolves active membership and application-specific branch roles from PostgreSQL using the immutable tenant/object ID pair. Never trust client-supplied organization IDs, emails or token-provided RestaurantERP roles.
+### Kitchen
 
-Guest Online Ordering is anonymous by design. Guest menu and status routes must enforce the Online Ordering subscription/feature; order status must additionally verify the possession token. Guests do not receive staff tokens and do not need to sign in.
+- Ticket queue and status: `/api/v1/branches/{branchId}/kitchen/tickets`.
+- Stations, product routing, dispatch board and ticket dispatch are branch-scoped under `/api/v1/branches/{branchId}/kitchen`.
+- Ingredient catalog, versioned recipe editing/approval/activation, recipe cost and yield variance are exposed through the same Kitchen application scope.
+- Waste recording is branch-scoped and posts through inventory controls.
 
-HRMS remains a separately licensed interface. HRMS branch discovery must use the HRMS-specific entitlement route, not Management branch administration.
+See backend `docs/kitchen-production-read-models.md` for detailed lifecycle and DTO contracts.
 
-## Known release blockers
+### Online Ordering
 
-- POS cashier sessions, cash float, paid-in/paid-out, cash variance, receipts/reprint and discount approvals.
-- Waiter table transfer, merge, split bill and assigned-table workload.
-- Kitchen station routing/configuration and recipe/instructions presentation.
-- Token Display customer-facing unauthenticated display provisioning and safe access mechanism; current active-orders API is staff app-bound.
-- Operations analytics, operational pulse API and shift operations beyond existing inventory/procurement/finance APIs.
-- Subscription billing renewals, refunds/credit notes, dunning and recurring mandate/autodebit; backend PR #42 describes a one-time checkout/manual renewal scope.
-- End-to-end deployment verification for eight distinct Entra clients, per-app redirect URIs, CORS, production secrets and dedicated-installation subscription synchronization.
+- Public menu: `GET /api/v1/public/branches/{branchId}/menu`.
+- Guest order: `POST /api/v1/public/branches/{branchId}/orders`.
+- Guest payment: `POST /api/v1/public/branches/{branchId}/orders/{orderId}/payments`.
+- Guest status: `GET /api/v1/public/branches/{branchId}/orders/{orderId}/status`, with the order-specific `X-Guest-Order-Token` header.
 
-## Feature integration acceptance
+The customer flow is anonymous; customer sign-in is not mandatory. The API stores only a hash of the high-entropy guest token. Payment status is authoritative only after verified provider webhook processing; failed payments can be retried with a fresh idempotency key when no payment is pending.
 
-For each feature record: endpoint, verb, route/query/body DTO, response DTO, validation/error codes, app client binding, app entitlement/feature, role, organization/branch scope, pagination, idempotency, realtime event contract, loading/empty/error/forbidden/offline UI states and PostgreSQL authorization tests. A frontend build or mocked unit test is not proof of backend availability.
+### Token Display
+
+- Staff active-order feed: `GET /api/v1/branches/{branchId}/token-display/active-orders`.
+- Device administration: `/api/v1/branches/{branchId}/token-display/devices` with rotate and revoke subroutes.
+- Public kiosk feed: `GET /api/v1/public/branches/{branchId}/token-display/orders`, authenticated by the branch-bound `X-Token-Display-Key` header.
+
+Device credentials are issued once, stored only as hashes, and invalidated by rotation or revocation. The public projection is limited to token/order number, status and timestamps.
+
+### Operations
+
+- Shift lifecycle: `/api/v1/branches/{branchId}/operations/shifts` with schedule, start, complete and cancel actions.
+- Branch pulse: `GET /api/v1/branches/{branchId}/operations/pulse`.
+
+Operations access is application-licensed and branch-scoped. Totals remain separated by currency; business-date and time-zone behavior must be checked with representative staging data.
+
+### HRMS
+
+HRMS is a separately licensed application with branch-scoped employee, recruitment, attendance, shift, leave, payroll, payslip, payout and self-service routes under `/api/v1/hrms`. It uses HRMS-specific branch discovery and capability checks; do not substitute Management branch administration.
+
+Employee attendance security routes:
+
+- Manager device administration: `GET/POST /api/v1/hrms/attendance/devices?branchId={id}`, `POST /api/v1/hrms/attendance/devices/{deviceId}/rotate?branchId={id}`, and `DELETE /api/v1/hrms/attendance/devices/{deviceId}?branchId={id}`.
+- Employee QR challenge: `POST /api/v1/hrms/my/attendance/qr-challenges?branchId={id}` with `{ deviceId }`; the challenge expires after 60 seconds and is one-use.
+- Kiosk redemption: `POST /api/v1/hrms/attendance/kiosk/{branchId}/devices/{deviceId}/qr/redeem` with `X-Kiosk-Credential`. This route is transport-anonymous but requires the one-time-issued, branch/device-bound kiosk secret; it atomically consumes the challenge and returns employee identity. QR redemption verifies presence/identity; it does not itself create a punch. The employee must still use the normal authenticated punch workflow and satisfy branch GPS policy.
+- Employee PIN: `PUT /api/v1/hrms/my/attendance-pin?branchId={id}` and `POST /api/v1/hrms/my/attendance-pin/verify?branchId={id}`.
+- Manager PIN reset: `POST /api/v1/hrms/attendance/employees/{employeeId}/pin/reset?branchId={id}`.
+
+Device credentials and QR tokens are stored only as hashes on the server; raw kiosk credentials are returned once and held in platform secure storage on the device. Rotation/revocation, challenge replay protection, branch/tenant checks, PIN hashing/lockout and audit events are enforced by the backend.
+
+See backend `docs/hrms-api.md` for the detailed contract.
+
+## Automated validation
+
+The frontend integration branch must pass all eight app jobs: Management, POS, Waiter, Kitchen, Token Display, Online Ordering, Operations and HRMS. Each job runs TypeScript validation, component-size and feature-boundary guards, application-isolation checks, unit tests and an application build.
+
+The backend integration branch must pass API build, unit tests, PostgreSQL integration tests, production Docker image build and EF migration bundle build. Automated CI validates source and test behavior; it does not validate external provider accounts, a customer deployment or physical hardware.
+
+## Production and paired-runtime acceptance still required
+
+- Deploy the exact frontend/backend integration heads together and apply/verify the ordered database migrations against a customer-like PostgreSQL database.
+- Verify application-client registrations, issuer/tenant/audience/allowed-client configuration, CORS, HTTPS, secret storage and branch/role grants. Entra live Graph name lookup is deferred by request and is not part of the current operational completion gate.
+- Exercise POS concurrent registers, cash reconciliation, discount approvals, refund accounting/provider settlement, receipt print/reprint and real printer/cash-drawer hardware.
+- Exercise Waiter reassignment, physical table merge/release, split allocations, participant payments and guest receipts.
+- Exercise Kitchen station routing, dispatch, recipe approval/version activation, costing, yield variance and inventory handover.
+- Exercise anonymous guest checkout, payment retry, signed webhook settlement and guest-token status.
+- Enroll a real attendance kiosk; test QR pairing, one-time challenge expiry/replay rejection, secure credential persistence after sign-out, rotation/revocation and camera permissions on physical devices.
+- Validate Operations shift lifecycle, branch-local business dates, pulse metrics and analytics against representative transactions.
+- Validate HRMS employee lifecycle, attendance automation, leave, payroll approval, payslips and external payout reconciliation.
+- Complete backup/restore, telemetry/alerting, load/resilience, security review and accounting/payroll review.
+
+Do not mark production accepted until these external gates have evidence. Keep operational integration branches separate from `main` until the paired release review is approved.

@@ -83,7 +83,7 @@ export function WaiterFloorPage() {
               <h3>{table.tableCode}</h3>
               <p>Capacity: {table.seatingCapacity} guests · {table.activeOrderCount} open orders</p>
               <small>{table.qrIdentifier ? 'QR configured' : 'No QR identifier'}</small>
-              <small>{table.assignedWaiterObjectId ? 'Assigned waiter: '+table.assignedWaiterObjectId : 'No waiter assigned'}</small>
+              <small>{table.assignedWaiterObjectId ? 'Assigned waiter: '+(table.assignedWaiterDisplayName || 'Name unavailable') : 'No waiter assigned'}</small>
               {table.mergeGroupId && <small>Physical layout: {table.mergeGroupLabel} · {table.mergedTableCodes?.join(' + ')}</small>}
               <div className="action-row">
                 {!table.isMergedGroupSource && (table.assignedWaiterObjectId ? <button className="subtle-action" disabled={busy} onClick={() => release.mutate(table.id)}>Release assignment</button> : <button className="subtle-action" disabled={busy || !table.isActive} onClick={() => assign.mutate(table.id)}>Assign to me</button>)}
@@ -92,7 +92,7 @@ export function WaiterFloorPage() {
               {canReassign && table.isActive && !table.isMergedGroupSource && <div className="form-grid">
                 <label>Assign to Waiter<select value={waiterTargets[table.id] ?? ''} onChange={e => setWaiterTargets(old => ({ ...old, [table.id]: e.target.value }))}>
                   <option value="">Select active Waiter</option>
-                  {(waiterStaff.data ?? []).map((staff: { objectId: string; assignedTableCount: number }) => <option key={staff.objectId} value={staff.objectId}>{staff.objectId.slice(0, 8)} · {staff.assignedTableCount} assigned</option>)}
+                  {(waiterStaff.data ?? []).map(staff => <option key={staff.objectId} value={staff.objectId} disabled={!staff.displayName}>{staff.displayName ? `${staff.displayName} · ${staff.assignedTableCount} assigned` : `Name unavailable · ${staff.assignedTableCount} assigned`}</option>)}
                 </select></label>
                 <button className="subtle-action" disabled={busy || !waiterTargets[table.id]} onClick={() => reassign.mutate({ tableId: table.id, waiterObjectId: waiterTargets[table.id] })}>Assign / reassign</button>
               </div>}
