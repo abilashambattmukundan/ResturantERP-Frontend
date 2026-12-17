@@ -1,7 +1,9 @@
 import { z } from 'zod';
 
 export const createUserSchema = z.object({
-  objectId: z.string().uuid('Enter a valid Microsoft Entra object ID.'),
+  email: z.string().trim().email().max(320),
+  displayName: z.string().trim().min(1).max(200),
+  password: z.string().min(12).max(128),
   role: z.string().min(1),
   branchIds: z.array(z.string().uuid()),
 });
