@@ -24,10 +24,11 @@ api.interceptors.response.use((response) => response, async (error) => {
   return Promise.reject(error);
 });
 
-const platformAdminBaseURL = import.meta.env.VITE_PLATFORM_ADMIN_API_BASE_URL || baseURL;
-export const platformAdminApi = axios.create({ baseURL: platformAdminBaseURL, timeout: 25000, headers: defaultHeaders });
+const platformAdminBaseURL = (import.meta.env.VITE_PLATFORM_ADMIN_API_BASE_URL ?? '').trim();
+export const platformAdminApi = axios.create({ baseURL: platformAdminBaseURL || undefined, timeout: 25000, headers: defaultHeaders });
 platformAdminApi.interceptors.request.use(async (config) => {
-  // Entra tokens are sent only through this isolated platform-administration client.
+  // Never fall back to the customer API: Entra credentials belong only on the provisioner API.
+  if (!platformAdminBaseURL) throw new Error('The dedicated platform administrator API URL is not configured.');
   const token = await acquirePlatformAdminToken();
   if (token) config.headers.Authorization = 'Bearer ' + token;
   return config;
