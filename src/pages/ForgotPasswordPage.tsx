@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { apiErrorMessage, publicApi } from '../lib/api';
+import { apiErrorMessage } from '../lib/api';
+import { authTransport } from '../lib/auth';
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -13,7 +14,7 @@ export function ForgotPasswordPage() {
     setBusy(true);
     setError('');
     try {
-      await publicApi.post('/auth/staff/password/forgot', { email: email.trim().toLowerCase() });
+      await authTransport.post('/auth/staff/password/forgot', { email: email.trim().toLowerCase() });
       setSubmitted(true);
     } catch (reason) {
       setError(apiErrorMessage(reason));
