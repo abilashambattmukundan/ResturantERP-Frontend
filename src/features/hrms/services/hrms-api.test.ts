@@ -10,6 +10,18 @@ describe('HRMS API service', () => {
     expect(api.get).toHaveBeenCalledWith('/hrms/employees', { params: { branchId: 'branch-1', search: 'Maya' } });
   });
 
+  it('loads only branch-scoped RestaurantERP accounts eligible for HRMS linking', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: [] } as never);
+    await hrmsAdminService.employeeAccounts('branch-1');
+    expect(api.get).toHaveBeenCalledWith('/hrms/employee-accounts', { params: { branchId: 'branch-1' } });
+  });
+
+  it('links an HRMS employee to a RestaurantERP membership ID', async () => {
+    vi.mocked(api.post).mockResolvedValue({ data: { hasLinkedAccount: true } } as never);
+    await hrmsAdminService.linkEmployeeUser('branch-1', 'employee-1', { userId: 'user-1' });
+    expect(api.post).toHaveBeenCalledWith('/hrms/employees/employee-1/link-user', { userId: 'user-1' }, { params: { branchId: 'branch-1' } });
+  });
+
   it('passes the selected branch when resolving the employee profile', async () => {
     vi.mocked(api.get).mockResolvedValue({ data: { id: 'employee-1' } } as never);
     await hrmsService.myProfile('branch-1');
