@@ -25,7 +25,7 @@ export function SignInPage() {
     setError('');
     setBusy(true);
     try {
-      await signInStaff(email, password);
+      await signInStaff(email, password, currentApp.code);
       navigate('/', { replace: true });
     } catch (reason) {
       setError(apiErrorMessage(reason));
