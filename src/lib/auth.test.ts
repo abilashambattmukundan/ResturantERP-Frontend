@@ -24,7 +24,7 @@ describe('RestaurantERP-managed web authentication', () => {
   });
 
   it('authenticates restaurant staff using the ERP credential endpoint, not Entra', async () => {
-    post.mockResolvedValueOnce({ data: { accessToken: 'staff-access-token' } });
+    post.mockResolvedValueOnce({ data: { accessToken: 'staff-access-token', expiresAtUtc: '2099-01-01T00:00:00.000Z' } });
 
     await signInStaff('  CASHIER@EXAMPLE.COM ', 'correct horse battery staple');
 
@@ -36,7 +36,7 @@ describe('RestaurantERP-managed web authentication', () => {
   });
 
   it('restores the staff session using the httpOnly refresh-cookie endpoint', async () => {
-    post.mockResolvedValueOnce({ data: { accessToken: 'rotated-access-token' } });
+    post.mockResolvedValueOnce({ data: { accessToken: 'rotated-access-token', expiresAtUtc: '2099-01-01T00:00:00.000Z' } });
 
     await expect(restoreStaffSession()).resolves.toBe(true);
     expect(post).toHaveBeenCalledWith('/auth/staff/refresh');
