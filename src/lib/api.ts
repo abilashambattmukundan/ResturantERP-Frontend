@@ -24,7 +24,8 @@ api.interceptors.response.use((response) => response, async (error) => {
   return Promise.reject(error);
 });
 
-export const platformAdminApi = axios.create({ baseURL, timeout: 25000, headers: defaultHeaders });
+const platformAdminBaseURL = import.meta.env.VITE_PLATFORM_ADMIN_API_BASE_URL || baseURL;
+export const platformAdminApi = axios.create({ baseURL: platformAdminBaseURL, timeout: 25000, headers: defaultHeaders });
 platformAdminApi.interceptors.request.use(async (config) => {
   // Entra tokens are sent only through this isolated platform-administration client.
   const token = await acquirePlatformAdminToken();
