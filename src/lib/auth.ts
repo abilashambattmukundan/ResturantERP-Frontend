@@ -106,7 +106,12 @@ export async function restoreStaffSession(): Promise<boolean> {
 
 export async function signInPlatformAdmin(): Promise<void> {
   if (!platformAdminAuthConfigured) throw new Error('Platform administrator Entra configuration is incomplete.');
+  // Revoke any restaurant staff refresh session before switching identity domains.
+  if (staffAccessToken) {
+    try { await authTransport.post('/auth/staff/logout'); } catch { /* Continue only with the separate Entra flow. */ }
+  }
   staffAccessToken = null;
+  staffAccessTokenExpiresAt = 0;
   publishAuthChange();
   await initializePlatformAdminAuth();
   await msal.loginRedirect({ scopes: adminScopes, prompt: 'select_account' });
