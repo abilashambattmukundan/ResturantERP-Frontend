@@ -5,12 +5,14 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { DashboardPage } from './pages/DashboardPage';
 import { ModulePage } from './pages/ModulePage';
 import { SignInPage } from './pages/SignInPage';
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { OnlineOrderingPage } from './features/online-ordering/pages/OnlineOrderingPage';
 import { TokenDisplayKioskPage } from './features/token-display/pages/TokenDisplayKioskPage';
 export default function App() {
   if (currentApp.code === 'online-ordering') return <OnlineOrderingPage />;
   return <Routes>
     <Route path="/signin" element={<SignInPage />} />
+    <Route path="/forgot-password" element={<ForgotPasswordPage />} />
     {currentApp.code === 'token-display' && <Route path="/kiosk" element={<TokenDisplayKioskPage />} />}
     <Route element={<ProtectedRoute />}><Route element={<AppShell app={currentApp} />}>
       <Route index element={<DashboardPage app={currentApp} />} />
