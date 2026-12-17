@@ -5,7 +5,7 @@ const tenantId = import.meta.env.VITE_PLATFORM_ADMIN_ENTRA_TENANT_ID ?? '';
 const clientId = import.meta.env.VITE_PLATFORM_ADMIN_ENTRA_CLIENT_ID ?? '';
 const authority = import.meta.env.VITE_PLATFORM_ADMIN_ENTRA_AUTHORITY || (tenantId ? 'https://login.microsoftonline.com/' + tenantId : '');
 const adminScopes = (import.meta.env.VITE_ENTRA_ADMIN_SCOPES ?? '')
-  .split(',').map((value) => value.trim()).filter(Boolean);
+  .split(',').map((value: string) => value.trim()).filter(Boolean);
 export const platformAdminAuthConfigured = Boolean(tenantId && clientId && authority && adminScopes.length);
 export const authConfigured = platformAdminAuthConfigured;
 
