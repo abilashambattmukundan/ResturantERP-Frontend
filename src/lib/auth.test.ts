@@ -47,7 +47,7 @@ describe('RestaurantERP-managed web authentication', () => {
   it('rejects an invalid login response without creating an authenticated session', async () => {
     post.mockResolvedValueOnce({ data: {} });
 
-    await expect(signInStaff('staff@example.com', 'wrong-password'))
+    await expect(signInStaff('staff@example.com', 'wrong-password', 'management'))
       .rejects.toThrow('invalid session');
     expect(currentAuthKind()).toBe('anonymous');
   });
