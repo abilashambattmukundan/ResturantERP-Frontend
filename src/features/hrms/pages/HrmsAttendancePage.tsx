@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { hrmsAdminService, hrmsAttendanceSecurityService } from '../services/hrms-api';
@@ -44,6 +44,7 @@ export function HrmsAttendancePage() {
   const [from, setFrom] = useState(today);
   const [to, setTo] = useState(today);
   const [message, setMessage] = useState('');
+  const pendingPunchKeys = useRef<{ in: string | null; out: string | null }>({ in: null, out: null });
   const [correction, setCorrection] = useState<{ id: string; status: string; punchIn: string; punchOut: string; note: string } | null>(null);
 
   const rows = useHrmsBranchAttendance(branchId, date);
@@ -63,12 +64,12 @@ export function HrmsAttendancePage() {
     mutationFn: async (kind: 'in' | 'out') => {
       const locationRequirement = await hrmsAttendanceSecurityService.locationRequirement(branchId);
       const location = locationRequirement.required ? await captureAttendanceLocation() : undefined;
-      const idempotencyKey = crypto.randomUUID();
+      const idempotencyKey = pendingPunchKeys.current[kind] ?? (pendingPunchKeys.current[kind] = crypto.randomUUID());
       return kind === 'in'
         ? hrmsAdminService.punchIn(branchId, location, idempotencyKey)
         : hrmsAdminService.punchOut(branchId, location, idempotencyKey);
     },
-    onSuccess: async () => { setMessage('Attendance punch accepted.'); await refresh(); },
+    onSuccess: async (_, kind) => { pendingPunchKeys.current[kind] = null; setMessage('Attendance punch accepted.'); await refresh(); },
     onError: reason => setMessage(apiErrorMessage(reason)),
   });
   const markAbsent = useMutation({
