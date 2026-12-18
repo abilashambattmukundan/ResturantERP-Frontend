@@ -42,15 +42,35 @@ export function TokenDisplaySettingsPage() {
 
   useEffect(() => {
     if (!settings.data) return;
-    const { branchId: _branchId, updatedAtUtc: _updatedAtUtc, ...values } = settings.data;
-    setForm(values);
+    setForm({
+      headerText: settings.data.headerText,
+      subheaderText: settings.data.subheaderText,
+      footerText: settings.data.footerText,
+      accentColor: settings.data.accentColor,
+      backgroundColor: settings.data.backgroundColor,
+      textColor: settings.data.textColor,
+      layoutStyle: settings.data.layoutStyle,
+      showEstimatedWait: settings.data.showEstimatedWait,
+      estimatedWaitMinutes: settings.data.estimatedWaitMinutes,
+      refreshIntervalSeconds: settings.data.refreshIntervalSeconds,
+    });
   }, [settings.data]);
 
   const save = useMutation({
     mutationFn: () => tokenDisplayService.updateScreenSettings(branchId!, form),
     onSuccess: async result => {
-      const { branchId: _branchId, updatedAtUtc: _updatedAtUtc, ...values } = result;
-      setForm(values);
+      setForm({
+        headerText: result.headerText,
+        subheaderText: result.subheaderText,
+        footerText: result.footerText,
+        accentColor: result.accentColor,
+        backgroundColor: result.backgroundColor,
+        textColor: result.textColor,
+        layoutStyle: result.layoutStyle,
+        showEstimatedWait: result.showEstimatedWait,
+        estimatedWaitMinutes: result.estimatedWaitMinutes,
+        refreshIntervalSeconds: result.refreshIntervalSeconds,
+      });
       setMessage('Screen settings saved. Connected displays will apply them on their next refresh.');
       await queryClient.invalidateQueries({ queryKey: ['token-display', 'screen-settings', branchId] });
       await queryClient.invalidateQueries({ queryKey: ['token-display', 'active-orders', branchId] });
@@ -76,8 +96,12 @@ export function TokenDisplaySettingsPage() {
     return <main className="token-settings-page"><section className="token-settings-panel"><h1>Display settings</h1><p className="token-settings-warning">Only a Branch Manager can change Token Display screen settings.</p></section></main>;
   }
 
-  const update = <K extends keyof TokenDisplayScreenSettingsRequest>(key: K, value: TokenDisplayScreenSettingsRequest[K]) =>
+  function update<K extends keyof TokenDisplayScreenSettingsRequest>(
+    key: K,
+    value: TokenDisplayScreenSettingsRequest[K],
+  ) {
     setForm(current => ({ ...current, [key]: value }));
+  }
 
   return (
     <main className="token-settings-page">
