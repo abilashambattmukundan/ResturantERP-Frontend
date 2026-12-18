@@ -33,6 +33,8 @@ export type OrderSummary = {
 export type BranchOrderListFilters = {
   status?: string;
   activeOnly?: boolean;
+  paidOnly?: boolean;
+  search?: string;
   fromUtc?: string;
   toUtc?: string;
   page?: number;
