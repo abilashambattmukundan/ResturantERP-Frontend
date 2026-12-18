@@ -30,7 +30,26 @@ export type OrderSummary = {
   }[];
 };
 
+export type BranchOrderListFilters = {
+  status?: string;
+  activeOnly?: boolean;
+  fromUtc?: string;
+  toUtc?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+export type BranchOrderListResponse = {
+  items: OrderSummary[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+};
+
 export const orderEntryService = {
+  listForBranch: async (branchId: string, filters: BranchOrderListFilters = {}) =>
+    (await api.get<BranchOrderListResponse>(endpoints.orders.list(branchId), { params: filters })).data,
   create: async (branchId: string, body: unknown) =>
     (await api.post(endpoints.orders.create(branchId), body)).data,
   get: async (id: string) =>
