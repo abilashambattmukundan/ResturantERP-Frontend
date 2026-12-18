@@ -461,3 +461,55 @@
 @media (max-width: 420px) {
   .signin-mode-switch button { font-size: .78rem; }
 }
+
+
+/* POS active-order workspace */
+.pos-active-orders { display:grid; gap:1rem; }
+.pos-active-orders-intro .feature-panel-heading,
+.pos-order-register-panel .feature-panel-heading { align-items:flex-start; }
+.pos-order-refresh { color:var(--muted,#94a3b8); font-size:.72rem; white-space:nowrap; }
+.pos-order-filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr)); gap:.8rem; margin-top:1rem; }
+.pos-order-filters label,.pos-order-register-select,
+.pos-order-payment-form label { display:grid; gap:.35rem; min-width:0; font-size:.78rem; font-weight:650; }
+.pos-order-filters select,.pos-order-filters input,
+.pos-order-register-select select,.pos-order-payment-form select,
+.pos-order-payment-form input {
+  width:100%; min-width:0; padding:.65rem .7rem;
+  border:1px solid var(--line,rgba(148,163,184,.3)); border-radius:.65rem;
+  color:inherit; background:var(--surface,rgba(15,23,42,.35)); font:inherit;
+}
+.pos-order-register-panel { display:grid; gap:.75rem; }
+.pos-order-register-select { max-width:460px; }
+.pos-order-list { display:grid; gap:.8rem; }
+.pos-order-card { min-width:0; display:grid; gap:.8rem; }
+.pos-order-card-header { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; }
+.pos-order-card-header h3 { margin:.2rem 0; overflow-wrap:anywhere; }
+.pos-order-card-header p,.pos-order-customer-phone { color:var(--muted,#94a3b8); font-size:.78rem; margin:.25rem 0 0; }
+.pos-order-eyebrow { color:var(--muted,#94a3b8); font-size:.68rem; font-weight:750; letter-spacing:.1em; text-transform:uppercase; }
+.pos-order-card-status { display:grid; justify-items:end; gap:.25rem; text-align:right; }
+.pos-order-card-status strong { font-size:1.05rem; }
+.pos-order-card-status small { color:var(--muted,#94a3b8); }
+.pos-order-status { padding:.25rem .55rem; border-radius:999px; font-size:.7rem; font-weight:750; background:var(--surface-raised,rgba(148,163,184,.12)); }
+.pos-order-status.status-ready { color:#10b981; }
+.pos-order-status.status-cancelled { color:#f87171; }
+.pos-order-card-actions,.pos-order-pagination { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem; }
+.pos-order-details { display:grid; gap:.75rem; padding-top:.9rem; border-top:1px solid var(--line,rgba(148,163,184,.2)); }
+.pos-order-detail-heading { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; }
+.pos-order-detail-heading h4,.pos-order-collect h4,.pos-order-payments h4 { margin:0; }
+.pos-order-detail-heading small,.pos-order-collect small { color:var(--muted,#94a3b8); overflow-wrap:anywhere; }
+.pos-order-lines,.pos-order-payments { display:grid; gap:.45rem; }
+.pos-order-line,.pos-order-payments > div { display:flex; justify-content:space-between; gap:.75rem; padding:.5rem 0; border-bottom:1px solid var(--line,rgba(148,163,184,.12)); font-size:.8rem; }
+.pos-order-payment-summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:.65rem; }
+.pos-order-payment-summary span { display:grid; gap:.25rem; color:var(--muted,#94a3b8); font-size:.72rem; }
+.pos-order-payment-summary strong { color:var(--text,inherit); font-size:.9rem; }
+.pos-order-collect { display:grid; gap:.7rem; padding-top:.8rem; border-top:1px solid var(--line,rgba(148,163,184,.18)); }
+.pos-order-payment-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)); align-items:end; gap:.7rem; }
+.pos-order-payment-form button { justify-self:start; }
+.pos-order-collect > small { color:var(--muted,#94a3b8); font-size:.72rem; }
+.pos-order-message { padding:.7rem .9rem; border:1px solid var(--line,rgba(148,163,184,.2)); border-radius:.7rem; background:var(--surface-raised,rgba(148,163,184,.05)); }
+.pos-order-pagination { justify-content:center; color:var(--muted,#94a3b8); font-size:.78rem; }
+@media (max-width:640px) {
+  .pos-order-card-header { flex-direction:column; }
+  .pos-order-card-status { justify-items:start; text-align:left; }
+  .pos-order-refresh { white-space:normal; }
+}
