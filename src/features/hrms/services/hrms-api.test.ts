@@ -89,6 +89,28 @@ describe('HRMS API service', () => {
     expect(api.post).toHaveBeenCalledWith('/hrms/my/attendance-pin/verify', { pin: '123456' }, { params: { branchId: 'branch-1' } });
   });
 
+  it('sends a fresh GPS payload and idempotency key with branch attendance punches', async () => {
+    vi.mocked(api.post).mockResolvedValue({ data: { id: 'attendance-1' } } as never);
+    const location = {
+      latitude: 11.25, longitude: 75.78, accuracyMeters: 18,
+      capturedAtUtc: '2026-12-18T09:00:00Z',
+    };
+    await hrmsAdminService.punchIn('branch-1', location, 'punch-event-1');
+    await hrmsAdminService.punchOut('branch-1', undefined, 'punch-event-2');
+    expect(api.post).toHaveBeenNthCalledWith(1, '/hrms/attendance/punch-in', location, {
+      params: { branchId: 'branch-1' }, headers: { 'Idempotency-Key': 'punch-event-1' },
+    });
+    expect(api.post).toHaveBeenNthCalledWith(2, '/hrms/attendance/punch-out', {}, {
+      params: { branchId: 'branch-1' }, headers: { 'Idempotency-Key': 'punch-event-2' },
+    });
+  });
+
+  it('checks the branch attendance geofence requirement before requesting location', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: { branchId: 'branch-1', required: true } } as never);
+    await hrmsAttendanceSecurityService.locationRequirement('branch-1');
+    expect(api.get).toHaveBeenCalledWith('/hrms/attendance/location-requirement', { params: { branchId: 'branch-1' } });
+  });
+
   it('uses branch-scoped attendance location policy routes', async () => {
     vi.mocked(api.get).mockResolvedValue({ data: { branchId: 'branch-1', configured: false, isEnabled: false } } as never);
     vi.mocked(api.put).mockResolvedValue({ data: { branchId: 'branch-1', configured: true, isEnabled: true } } as never);
