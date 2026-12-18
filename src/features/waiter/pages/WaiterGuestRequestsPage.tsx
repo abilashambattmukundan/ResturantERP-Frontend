@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getApplicationBranches } from '../../../lib/identity';
+import { getApplicationBranches, getIdentityMe } from '../../../lib/identity';
 import { apiErrorMessage } from '../../../lib/api';
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { diningService } from '../../../shared/services/dining-service';
@@ -50,6 +50,13 @@ export function WaiterGuestRequestsPage() {
   const isBranchManager = branchAccess.data?.some(
     branch => branch.id === branchId && branch.role === 'BranchManager',
   ) ?? false;
+
+  const identity = useQuery({
+    queryKey: ['identity', 'me'],
+    queryFn: getIdentityMe,
+    enabled: Boolean(branchId),
+    staleTime: 60000,
+  });
 
   const requests = useQuery({
     queryKey: ['waiter', 'guest-service-requests', branchId, status],
@@ -106,10 +113,19 @@ export function WaiterGuestRequestsPage() {
     onError: error => setFeedback(apiErrorMessage(error)),
   });
 
+  const cancel = useMutation({
+    mutationFn: (requestId: string) => waiterService.cancelGuestServiceRequest(branchId, requestId),
+    onSuccess: async () => {
+      setFeedback('Request cancelled.');
+      await refreshRequests();
+    },
+    onError: error => setFeedback(apiErrorMessage(error)),
+  });
+
   const rows = requests.data ?? [];
   const tableOptions = (tables.data ?? []).filter(table => table.isActive);
   const publicGuestUrl = issuedAccess ? buildGuestRequestUrl(issuedAccess.guestToken) : null;
-  const busy = claim.isPending || complete.isPending || rotate.isPending || revoke.isPending;
+  const busy = claim.isPending || complete.isPending || cancel.isPending || rotate.isPending || revoke.isPending;
 
   const copyValue = async (value: string, label: string) => {
     try {
@@ -228,6 +244,10 @@ export function WaiterGuestRequestsPage() {
                               {request.status === 'InProgress' && (
                                 <button className="table-action" disabled={busy} onClick={() => complete.mutate(request.id)}>Complete</button>
                               )}
+                              {(request.status === 'Open' || request.status === 'InProgress') &&
+                                (isBranchManager || request.claimedByUserId === identity.data?.userId) && (
+                                  <button className="table-action" disabled={busy} onClick={() => cancel.mutate(request.id)}>Cancel</button>
+                                )}
                             </div>
                           </td>
                         </tr>

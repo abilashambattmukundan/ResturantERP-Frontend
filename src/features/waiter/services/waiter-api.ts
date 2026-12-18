@@ -48,6 +48,11 @@ export const waiterService = {
     (await api.post<WaiterGuestServiceRequest>(
       '/branches/' + branchId + '/waiter/guest-service-requests/' + requestId + '/complete',
     )).data,
+  cancelGuestServiceRequest: async (branchId: string, requestId: string) =>
+    (await api.post<WaiterGuestServiceRequest>(
+      '/branches/' + branchId + '/waiter/guest-service-requests/' + requestId + '/cancel',
+    )).data,
+
 
   rotateGuestServiceAccess: async (branchId: string, tableId: string) =>
     (await api.post<WaiterGuestServiceAccess>(

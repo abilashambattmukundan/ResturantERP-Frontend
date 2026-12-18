@@ -26,10 +26,11 @@ describe('waiter service boundary', () => {
     });
   });
 
-  it('claims and completes requests using the backend lifecycle routes', async () => {
+  it('claims, completes and cancels requests using the backend lifecycle routes', async () => {
     vi.mocked(api.post).mockResolvedValue({ data: { id: 'request-1' } } as never);
     await waiterService.claimGuestServiceRequest('branch-1', 'request-1');
     await waiterService.completeGuestServiceRequest('branch-1', 'request-1');
+    await waiterService.cancelGuestServiceRequest('branch-1', 'request-1');
     expect(api.post).toHaveBeenNthCalledWith(
       1,
       '/branches/branch-1/waiter/guest-service-requests/request-1/claim',
@@ -37,6 +38,10 @@ describe('waiter service boundary', () => {
     expect(api.post).toHaveBeenNthCalledWith(
       2,
       '/branches/branch-1/waiter/guest-service-requests/request-1/complete',
+    );
+    expect(api.post).toHaveBeenNthCalledWith(
+      3,
+      '/branches/branch-1/waiter/guest-service-requests/request-1/cancel',
     );
   });
 
