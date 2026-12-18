@@ -5,6 +5,7 @@ import { hrmsAdminService } from '../services/hrms-api';
 import { useHrmsBranchAttendance } from '../hooks/use-hrms-attendance';
 import { useQuery } from '@tanstack/react-query';
 import { apiErrorMessage } from '../../../lib/api';
+import { HrmsAttendanceSecurityPanel } from '../components/HrmsAttendanceSecurityPanel';
 
 type Attendance = { id: string; employeeCode: string; firstName: string; lastName: string; workDate: string; punchInUtc?: string | null; punchOutUtc?: string | null; lateMinutes: number; earlyDepartureMinutes: number; overtimeMinutes: number; status: string; isManual: boolean };
 type Overtime = { attendanceId: string; employeeCode: string; employeeName: string; workDate: string; overtimeMinutes: number; status: string };
@@ -90,5 +91,6 @@ export function HrmsAttendancePage() {
       {overtime.isLoading ? <div className="empty-state">Loading overtime…</div> : overtime.isError ? <div className="error-state">{apiErrorMessage(overtime.error)}</div> : overtimeRows.length === 0 ? <div className="empty-state">No overtime records found for this period.</div> :
         <div className="table-wrap"><table className="data-table"><thead><tr><th>Employee</th><th>Work date</th><th>Overtime</th><th>Status</th><th>Decision</th></tr></thead><tbody>{overtimeRows.map(item => <tr key={item.attendanceId}><td>{item.employeeName || item.employeeCode}</td><td>{item.workDate}</td><td>{item.overtimeMinutes}m</td><td>{item.status}</td><td>{item.status.toLowerCase() === 'pending' ? <div className="action-row"><button className="table-action" disabled={decideOvertime.isPending} onClick={() => decideOvertime.mutate({ attendanceId: item.attendanceId, approve: true })}>Approve</button><button className="table-action" disabled={decideOvertime.isPending} onClick={() => decideOvertime.mutate({ attendanceId: item.attendanceId, approve: false })}>Reject</button></div> : '—'}</td></tr>)}</tbody></table></div>}
     </section>
+    <HrmsAttendanceSecurityPanel branchId={branchId} />
   </div>;
 }

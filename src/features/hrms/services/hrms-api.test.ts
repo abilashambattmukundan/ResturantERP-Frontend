@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../../../lib/api';
-import { hrmsAdminService, hrmsPaymentService, hrmsRecruitmentService, hrmsService } from './hrms-api';
+import { hrmsAdminService, hrmsAttendanceSecurityService, hrmsPaymentService, hrmsRecruitmentService, hrmsService } from './hrms-api';
 vi.mock('../../../lib/api', () => ({ api: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }));
 describe('HRMS API service', () => {
   beforeEach(() => vi.clearAllMocks());
@@ -63,4 +63,51 @@ describe('HRMS API service', () => {
     await hrmsService.myLeaveBalances('branch-1', 2026);
     expect(api.get).toHaveBeenCalledWith('/hrms/my/leave-balances', { params: { branchId: 'branch-1', year: 2026 } });
   });
+
+  it('uses the managed-auth HRMS device, PIN and QR challenge routes', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: [] } as never);
+    vi.mocked(api.post).mockResolvedValue({ data: { id: 'device-1', credential: 'one-time-secret', credentialShownOnce: true } } as never);
+    vi.mocked(api.put).mockResolvedValue({ data: {} } as never);
+    vi.mocked(api.delete).mockResolvedValue({ data: {} } as never);
+
+    await hrmsAttendanceSecurityService.devices('branch-1');
+    await hrmsAttendanceSecurityService.enrollDevice('branch-1', 'Front kiosk');
+    await hrmsAttendanceSecurityService.rotateDevice('branch-1', 'device-1');
+    await hrmsAttendanceSecurityService.revokeDevice('branch-1', 'device-1');
+    await hrmsAttendanceSecurityService.resetEmployeePin('branch-1', 'employee-1', '123456');
+    await hrmsAttendanceSecurityService.issueQrChallenge('branch-1', 'device-1');
+    await hrmsAttendanceSecurityService.setMyPin('branch-1', '123456');
+    await hrmsAttendanceSecurityService.verifyMyPin('branch-1', '123456');
+
+    expect(api.get).toHaveBeenCalledWith('/hrms/attendance/devices', { params: { branchId: 'branch-1' } });
+    expect(api.post).toHaveBeenCalledWith('/hrms/attendance/devices', { name: 'Front kiosk' }, { params: { branchId: 'branch-1' } });
+    expect(api.post).toHaveBeenCalledWith('/hrms/attendance/devices/device-1/rotate', {}, { params: { branchId: 'branch-1' } });
+    expect(api.delete).toHaveBeenCalledWith('/hrms/attendance/devices/device-1', { params: { branchId: 'branch-1' } });
+    expect(api.post).toHaveBeenCalledWith('/hrms/attendance/employees/employee-1/pin/reset', { pin: '123456' }, { params: { branchId: 'branch-1' } });
+    expect(api.post).toHaveBeenCalledWith('/hrms/my/attendance/qr-challenges', { deviceId: 'device-1' }, { params: { branchId: 'branch-1' } });
+    expect(api.put).toHaveBeenCalledWith('/hrms/my/attendance-pin', { pin: '123456', currentPin: null }, { params: { branchId: 'branch-1' } });
+    expect(api.post).toHaveBeenCalledWith('/hrms/my/attendance-pin/verify', { pin: '123456' }, { params: { branchId: 'branch-1' } });
+  });
+
+  it('uses employee-owned and HR-manager attendance correction request routes', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: [] } as never);
+    vi.mocked(api.post).mockResolvedValue({ data: {} } as never);
+    await hrmsAttendanceSecurityService.myCorrectionRequests('branch-1');
+    await hrmsAttendanceSecurityService.createMyCorrectionRequest('branch-1', {
+      attendanceId: 'attendance-1', status: 'Present',
+      punchInUtc: '2026-12-18T03:30:00Z', punchOutUtc: null, reason: 'Forgot to punch in',
+    });
+    await hrmsAttendanceSecurityService.cancelMyCorrectionRequest('branch-1', 'request-1');
+    await hrmsAttendanceSecurityService.correctionRequests('branch-1', 'pending');
+    await hrmsAttendanceSecurityService.approveCorrectionRequest('branch-1', 'request-1', 'Verified');
+    await hrmsAttendanceSecurityService.rejectCorrectionRequest('branch-1', 'request-2', 'Not supported');
+
+    expect(api.get).toHaveBeenCalledWith('/hrms/my/attendance-correction-requests', { params: { branchId: 'branch-1' } });
+    expect(api.post).toHaveBeenCalledWith('/hrms/my/attendance-correction-requests', {
+      attendanceId: 'attendance-1', status: 'Present',
+      punchInUtc: '2026-12-18T03:30:00Z', punchOutUtc: null, reason: 'Forgot to punch in',
+    }, { params: { branchId: 'branch-1' } });
+    expect(api.post).toHaveBeenCalledWith('/hrms/attendance-correction-requests/request-1/approve', { note: 'Verified' }, { params: { branchId: 'branch-1' } });
+  });
+
 });

@@ -62,6 +62,64 @@ export const hrmsAdminService = {
   employeePayments: async (branchId:string, payrollRunId?:string) => (await api.get('/hrms/employee-payments',{params:{branchId,payrollRunId}})).data,
 };
 
+
+export type HrmsAttendanceDevice = {
+  id: string;
+  name: string;
+  status: string;
+  createdAtUtc: string;
+  lastRotatedAtUtc: string;
+  revokedAtUtc?: string | null;
+};
+
+export type HrmsAttendanceCorrectionRequest = {
+  id: string;
+  attendanceId: string;
+  requestedStatus: string;
+  requestedPunchInUtc?: string | null;
+  requestedPunchOutUtc?: string | null;
+  reason: string;
+  status: string;
+  decisionNote?: string | null;
+  requestedAtUtc: string;
+  decidedAtUtc?: string | null;
+  employeeCode?: string;
+  firstName?: string;
+  lastName?: string;
+};
+
+export const hrmsAttendanceSecurityService = {
+  devices: async (branchId: string) =>
+    (await api.get<HrmsAttendanceDevice[]>('/hrms/attendance/devices', { params: { branchId } })).data,
+  enrollDevice: async (branchId: string, name: string) =>
+    (await api.post<{ id: string; credential: string; credentialShownOnce: boolean }>('/hrms/attendance/devices', { name }, { params: { branchId } })).data,
+  rotateDevice: async (branchId: string, deviceId: string) =>
+    (await api.post<{ id: string; credential: string; credentialShownOnce: boolean }>('/hrms/attendance/devices/' + deviceId + '/rotate', {}, { params: { branchId } })).data,
+  revokeDevice: async (branchId: string, deviceId: string) =>
+    (await api.delete('/hrms/attendance/devices/' + deviceId, { params: { branchId } })).data,
+  resetEmployeePin: async (branchId: string, employeeId: string, pin: string) =>
+    (await api.post('/hrms/attendance/employees/' + employeeId + '/pin/reset', { pin }, { params: { branchId } })).data,
+  issueQrChallenge: async (branchId: string, deviceId: string) =>
+    (await api.post<{ id: string; token: string; expiresAtUtc: string; deviceId: string }>('/hrms/my/attendance/qr-challenges', { deviceId }, { params: { branchId } })).data,
+  setMyPin: async (branchId: string, pin: string, currentPin?: string) =>
+    (await api.put('/hrms/my/attendance-pin', { pin, currentPin: currentPin || null }, { params: { branchId } })).data,
+  verifyMyPin: async (branchId: string, pin: string) =>
+    (await api.post<{ verified: boolean; verifiedAtUtc: string }>('/hrms/my/attendance-pin/verify', { pin }, { params: { branchId } })).data,
+  myCorrectionRequests: async (branchId: string) =>
+    (await api.get<HrmsAttendanceCorrectionRequest[]>('/hrms/my/attendance-correction-requests', { params: { branchId } })).data,
+  createMyCorrectionRequest: async (branchId: string, body: {
+    attendanceId: string; status: string; punchInUtc: string | null; punchOutUtc: string | null; reason: string;
+  }) => (await api.post('/hrms/my/attendance-correction-requests', body, { params: { branchId } })).data,
+  cancelMyCorrectionRequest: async (branchId: string, requestId: string) =>
+    (await api.post('/hrms/my/attendance-correction-requests/' + requestId + '/cancel', {}, { params: { branchId } })).data,
+  correctionRequests: async (branchId: string, status = 'pending') =>
+    (await api.get<HrmsAttendanceCorrectionRequest[]>('/hrms/attendance-correction-requests', { params: { branchId, status } })).data,
+  approveCorrectionRequest: async (branchId: string, requestId: string, note?: string) =>
+    (await api.post('/hrms/attendance-correction-requests/' + requestId + '/approve', { note: note || null }, { params: { branchId } })).data,
+  rejectCorrectionRequest: async (branchId: string, requestId: string, note?: string) =>
+    (await api.post('/hrms/attendance-correction-requests/' + requestId + '/reject', { note: note || null }, { params: { branchId } })).data,
+};
+
 export const hrmsRecruitmentService={
   candidates:async(branchId:string)=>(await api.get('/hrms/candidates',{params:{branchId}})).data,
   createCandidate:async(branchId:string,body:unknown)=>(await api.post('/hrms/candidates',body,{params:{branchId}})).data,
