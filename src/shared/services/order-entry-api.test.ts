@@ -16,7 +16,7 @@ describe('shared order entry API', () => {
       items: [{ id: 'order-1', branchId: 'branch-1', orderNumber: 'ORD-1', channel: 'DineIn',
         status: 'placed', currencyCode: 'INR', subtotal: 100, taxTotal: 0, grandTotal: 100,
         createdAtUtc: '2026-12-18T09:00:00Z', items: [] }],
-      page: 2, pageSize: 25, totalCount: 26, totalPages: 2, hasNextPage: false,
+      page: 2, pageSize: 25, totalCount: 26, totalPages: 2,
     } } as never);
     const result = await orderEntryService.listBranchOrders('branch-1', {
       activeOnly: true, search: 'ORD-1', page: 2, pageSize: 25,
