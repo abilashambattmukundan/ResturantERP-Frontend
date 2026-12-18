@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../../../lib/api';
-import { hrmsAdminService, hrmsPaymentService, hrmsRecruitmentService, hrmsService } from './hrms-api';
+import { hrmsAdminService, hrmsPaymentService, hrmsRecruitmentService, hrmsService, hrmsAttendanceSecurityService } from './hrms-api';
 vi.mock('../../../lib/api', () => ({ api: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }));
 describe('HRMS API service', () => {
   beforeEach(() => vi.clearAllMocks());
@@ -56,6 +56,71 @@ describe('HRMS API service', () => {
     const body = { accountHolderName: 'Maya Nair', accountNumber: '1234567890', ifsc: 'ABCD0123456' };
     await hrmsPaymentService.setPayoutAccount('branch-1', 'employee-1', body);
     expect(api.post).toHaveBeenCalledWith('/hrms/employees/employee-1/payout-account', body, { params: { branchId: 'branch-1' } });
+  });
+
+  it('loads and submits employee attendance correction requests within the selected branch', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: [] } as never);
+    vi.mocked(api.post).mockResolvedValue({ data: { id: 'request-1' } } as never);
+    await hrmsService.myAttendanceCorrectionRequests('branch-1');
+    await hrmsService.createMyAttendanceCorrectionRequest('branch-1', {
+      attendanceId: 'attendance-1',
+      status: 'Present',
+      punchInUtc: '2026-12-18T03:30:00.000Z',
+      punchOutUtc: null,
+      reason: 'Missed punch-in due to network outage',
+    });
+    expect(api.get).toHaveBeenCalledWith('/hrms/my/attendance-correction-requests', { params: { branchId: 'branch-1' } });
+    expect(api.post).toHaveBeenCalledWith('/hrms/my/attendance-correction-requests', {
+      attendanceId: 'attendance-1', status: 'Present',
+      punchInUtc: '2026-12-18T03:30:00.000Z', punchOutUtc: null,
+      reason: 'Missed punch-in due to network outage',
+    }, { params: { branchId: 'branch-1' } });
+  });
+
+  it('loads devices and supports one-time credential enrollment, rotation and revocation', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: [] } as never);
+    vi.mocked(api.post).mockResolvedValue({ data: { credentialShownOnce: true } } as never);
+    vi.mocked(api.delete).mockResolvedValue({ data: undefined } as never);
+    await hrmsAdminService.attendanceDevices('branch-1');
+    await hrmsAdminService.enrollAttendanceDevice('branch-1', 'Front counter');
+    await hrmsAdminService.rotateAttendanceDevice('branch-1', 'device-1');
+    await hrmsAdminService.revokeAttendanceDevice('branch-1', 'device-1');
+    expect(api.get).toHaveBeenCalledWith('/hrms/attendance/devices', { params: { branchId: 'branch-1' } });
+    expect(api.post).toHaveBeenNthCalledWith(1, '/hrms/attendance/devices', { name: 'Front counter' }, { params: { branchId: 'branch-1' } });
+    expect(api.post).toHaveBeenNthCalledWith(2, '/hrms/attendance/devices/device-1/rotate', {}, { params: { branchId: 'branch-1' } });
+    expect(api.delete).toHaveBeenCalledWith('/hrms/attendance/devices/device-1', { params: { branchId: 'branch-1' } });
+  });
+
+  it('uses the server-side attendance PIN set and verification endpoints', async () => {
+    vi.mocked(api.put).mockResolvedValue({ data: undefined } as never);
+    vi.mocked(api.post).mockResolvedValue({ data: { verified: true } } as never);
+    await hrmsAttendanceSecurityService.setAttendancePin('branch-1', '123456');
+    await hrmsAttendanceSecurityService.setAttendancePin('branch-1', '654321', '123456');
+    await hrmsAttendanceSecurityService.verifyAttendancePin('branch-1', '654321');
+    expect(api.put).toHaveBeenNthCalledWith(1, '/hrms/my/attendance-pin', { pin: '123456' }, { params: { branchId: 'branch-1' } });
+    expect(api.put).toHaveBeenNthCalledWith(2, '/hrms/my/attendance-pin', { pin: '654321', currentPin: '123456' }, { params: { branchId: 'branch-1' } });
+    expect(api.post).toHaveBeenCalledWith('/hrms/my/attendance-pin/verify', { pin: '654321' }, { params: { branchId: 'branch-1' } });
+  });
+
+  it('loads and saves HRMS attendance location policy with branch scoping', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: { configured: false } } as never);
+    vi.mocked(api.put).mockResolvedValue({ data: { configured: true } } as never);
+    const policy = { latitude: 11.2588, longitude: 75.7804, radiusMeters: 150, maximumAccuracyMeters: 75, isEnabled: true };
+    await hrmsAdminService.attendanceLocationPolicy('branch-1');
+    await hrmsAdminService.saveAttendanceLocationPolicy('branch-1', policy);
+    expect(api.get).toHaveBeenCalledWith('/hrms/attendance/location-policy', { params: { branchId: 'branch-1' } });
+    expect(api.put).toHaveBeenCalledWith('/hrms/attendance/location-policy', policy, { params: { branchId: 'branch-1' } });
+  });
+
+  it('lists and decides HRMS manager attendance correction requests', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: [] } as never);
+    vi.mocked(api.post).mockResolvedValue({ data: { status: 'Approved' } } as never);
+    await hrmsAdminService.attendanceCorrectionRequests('branch-1', 'Pending');
+    await hrmsAdminService.approveAttendanceCorrectionRequest('branch-1', 'request-1', 'Verified');
+    await hrmsAdminService.rejectAttendanceCorrectionRequest('branch-1', 'request-2', 'Insufficient evidence');
+    expect(api.get).toHaveBeenCalledWith('/hrms/attendance-correction-requests', { params: { branchId: 'branch-1', status: 'Pending' } });
+    expect(api.post).toHaveBeenNthCalledWith(1, '/hrms/attendance-correction-requests/request-1/approve', { note: 'Verified' }, { params: { branchId: 'branch-1' } });
+    expect(api.post).toHaveBeenNthCalledWith(2, '/hrms/attendance-correction-requests/request-2/reject', { note: 'Insufficient evidence' }, { params: { branchId: 'branch-1' } });
   });
 
   it('uses the employee self-service leave balance route without an employee ID', async () => {
