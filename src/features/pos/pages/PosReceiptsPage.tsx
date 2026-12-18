@@ -66,11 +66,9 @@ export function PosReceiptsPage() {
   });
 
   const printReceipt = useMutation({
-    mutationFn: async (orderId: string) => ({
-      orderId,
-      result: await orderEntryService.printReceipt(orderId) as { printNumber: number; isReprint: boolean },
-    }),
-    onSuccess: async ({ orderId, result }) => {
+    mutationFn: async (orderId: string) =>
+      await orderEntryService.printReceipt(orderId) as { printNumber: number; isReprint: boolean },
+    onSuccess: async result => {
       setActionError('');
       setNotice(result.isReprint
         ? 'Receipt reprint #' + result.printNumber + ' recorded.'
