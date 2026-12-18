@@ -52,4 +52,12 @@ describe('guest ordering API', () => {
       headers: { 'X-Guest-Order-Token': 'guest-token' },
     });
   });
+  it('submits table QR service requests through the public API without staff credentials', async () => {
+    vi.mocked(publicApi.post).mockResolvedValue({ data: { id: 'request-1', status: 'open' } } as never);
+    const body = { qrIdentifier: 'table-qr-01', requestType: 'Water' as const, guestName: 'Guest', message: 'Water please' };
+    await expect(guestOrderingService.createServiceRequest('branch-1', body)).resolves.toMatchObject({ id: 'request-1' });
+    expect(publicApi.post).toHaveBeenCalledWith('/public/branches/branch-1/guest-requests', body);
+  });
+
+
 });

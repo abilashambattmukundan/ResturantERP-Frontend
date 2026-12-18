@@ -41,8 +41,27 @@ export type OperationalMenu = {
       options: Array<{ id: string; name: string; priceDelta: number; isDefault: boolean }> }> }>;
 };
 
+export type GuestServiceRequestInput = {
+  qrIdentifier: string;
+  requestType: 'Assistance' | 'Water' | 'Bill' | 'Cutlery' | 'Other';
+  guestName?: string | null;
+  message?: string | null;
+};
+export type GuestServiceRequestResponse = {
+  id: string;
+  diningTableId: string;
+  tableCode: string;
+  requestType: string;
+  status: string;
+  createdAtUtc: string;
+};
+
 export const guestOrderingService = {
   menu: async (branchId: string) => (await publicApi.get<OperationalMenu>(endpoints.onlineOrdering.menu(branchId))).data,
+  createServiceRequest: async (branchId: string, body: GuestServiceRequestInput) =>
+    (await publicApi.post<GuestServiceRequestResponse>(
+      '/public/branches/' + branchId + '/guest-requests', body,
+    )).data,
   status: async (branchId: string, orderId: string, guestToken: string) => (await publicApi.get<GuestOrderStatus>(endpoints.onlineOrdering.status(branchId, orderId), { headers: { 'X-Guest-Order-Token': guestToken } })).data,
   create: async (branchId: string, body: GuestOrderInput) =>
     (await publicApi.post(endpoints.onlineOrdering.create(branchId), body)).data,
