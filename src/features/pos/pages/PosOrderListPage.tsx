@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { apiErrorMessage } from '../../../lib/api';
 import { useCurrentBranchId } from '../../../lib/use-branch';
@@ -63,7 +63,7 @@ export function PosOrderListPage({ mode }: { mode: PosOrderListMode }) {
     },
   });
 
-  const applySearch = (event: React.FormEvent<HTMLFormElement>) => {
+  const applySearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setPage(1);
     setSearch(searchDraft.trim());
