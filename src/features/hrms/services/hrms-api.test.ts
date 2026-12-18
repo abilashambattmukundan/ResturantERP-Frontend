@@ -77,6 +77,41 @@ describe('HRMS API service', () => {
     }, { params: { branchId: 'branch-1' } });
   });
 
+
+  it('sends stable idempotency keys with GPS attendance punch requests', async () => {
+    vi.mocked(api.post).mockResolvedValue({ data: { id: 'attendance-1' } } as never);
+    const location = {
+      latitude: 11.25, longitude: 75.78, accuracyMeters: 18,
+      capturedAtUtc: '2026-12-18T09:00:00Z',
+    };
+    await hrmsAdminService.punchIn('branch-1', location, 'punch-event-1');
+    await hrmsAdminService.punchOut('branch-1', undefined, 'punch-event-2');
+    expect(api.post).toHaveBeenNthCalledWith(1, '/hrms/attendance/punch-in', location, {
+      params: { branchId: 'branch-1' }, headers: { 'Idempotency-Key': 'punch-event-1' },
+    });
+    expect(api.post).toHaveBeenNthCalledWith(2, '/hrms/attendance/punch-out', {}, {
+      params: { branchId: 'branch-1' }, headers: { 'Idempotency-Key': 'punch-event-2' },
+    });
+  });
+
+  it('synchronizes offline attendance events with one branch-scoped batch idempotency key', async () => {
+    vi.mocked(api.post).mockResolvedValue({ data: {
+      branchId: 'branch-1', processedAtUtc: '2026-12-18T09:10:00Z',
+      outcomes: [{ eventId: 'event-1', outcome: 'accepted' }],
+      accepted: 1, rejected: 0, conflicts: 0,
+    } } as never);
+    const events = [{
+      eventId: 'event-1', action: 'punch-in' as const,
+      capturedAtUtc: '2026-12-18T09:00:00Z', timezoneOffsetMinutes: 330,
+    }];
+    const result = await hrmsAttendanceSecurityService.syncOfflineBatch('branch-1', events, 'batch-key-1');
+    expect(api.post).toHaveBeenCalledWith('/hrms/attendance/sync', { events }, {
+      params: { branchId: 'branch-1' }, headers: { 'Idempotency-Key': 'batch-key-1' },
+    });
+    expect(result.accepted).toBe(1);
+    expect(result.outcomes[0].eventId).toBe('event-1');
+  });
+
   it('loads devices and supports one-time credential enrollment, rotation and revocation', async () => {
     vi.mocked(api.get).mockResolvedValue({ data: [] } as never);
     vi.mocked(api.post).mockResolvedValue({ data: { credentialShownOnce: true } } as never);
