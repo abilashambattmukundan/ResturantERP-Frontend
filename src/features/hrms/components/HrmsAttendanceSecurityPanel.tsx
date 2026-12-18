@@ -49,7 +49,7 @@ export function HrmsAttendanceSecurityPanel({ branchId }: Props) {
   });
   const employees = useQuery({
     queryKey: ['hrms', 'employees-for-pin-reset', branchId],
-    queryFn: () => hrmsAdminService.employees(branchId),
+    queryFn: () => hrmsService.employees(branchId),
     enabled: Boolean(branchId && canManagePeople),
   });
 
