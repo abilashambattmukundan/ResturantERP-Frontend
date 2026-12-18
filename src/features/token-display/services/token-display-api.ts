@@ -27,6 +27,7 @@ export interface TokenDisplayScreenSettings {
   textColor: string;
   layoutStyle: 'grid' | 'list';
   showEstimatedWait: boolean;
+  estimatedWaitMinutes: number;
   refreshIntervalSeconds: number;
   updatedAtUtc: string;
 }
