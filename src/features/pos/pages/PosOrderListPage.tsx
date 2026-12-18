@@ -168,7 +168,7 @@ export function PosOrderListPage({ mode }: { mode: PosOrderListMode }) {
             <div>
               <button className="subtle-action" type="button" disabled={page <= 1 || orders.isFetching}
                 onClick={() => setPage(value => Math.max(1, value - 1))}>Previous</button>
-              <button className="subtle-action" type="button" disabled={!result.hasNextPage || orders.isFetching}
+              <button className="subtle-action" type="button" disabled={result.page >= result.totalPages || orders.isFetching}
                 onClick={() => setPage(value => value + 1)}>Next</button>
             </div>
           </div>
