@@ -513,3 +513,28 @@
   .pos-order-card-status { justify-items:start; text-align:left; }
   .pos-order-refresh { white-space:normal; }
 }
+
+
+/* POS audited receipt printing: on screen the template is hidden; print renders only the receipt. */
+.receipt-print-only { display: none; }
+@media print {
+  body * { visibility: hidden !important; }
+  .receipt-print-only,
+  .receipt-print-only * { visibility: visible !important; }
+  .receipt-print-only {
+    display: block !important;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: 80mm;
+    margin: 0 auto;
+    padding: 8mm;
+    color: #111 !important;
+    background: #fff !important;
+    font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .receipt-print-only h1,
+  .receipt-print-only h2 { color: #111 !important; text-align: center; }
+  .receipt-print-only p { margin: 5px 0; overflow-wrap: anywhere; }
+  @page { margin: 6mm; }
+}
