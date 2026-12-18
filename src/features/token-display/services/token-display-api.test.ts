@@ -3,12 +3,35 @@ import { api, publicApi } from '../../../lib/api';
 import { tokenDisplayService } from './token-display-api';
 
 vi.mock('../../../lib/api', () => ({
-  api: { get: vi.fn(), post: vi.fn(), patch: vi.fn() },
+  api: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), put: vi.fn() },
   publicApi: { get: vi.fn() },
 }));
 
 describe('token display API service', () => {
   beforeEach(() => vi.clearAllMocks());
+
+  it('reads branch screen settings', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: { branchId: 'branch-2', headerText: 'Now serving' } } as never);
+    await tokenDisplayService.getScreenSettings('branch-2');
+    expect(api.get).toHaveBeenCalledWith('/branches/branch-2/token-display/settings');
+  });
+
+  it('updates branch screen settings', async () => {
+    const settings = {
+      headerText: 'Ready',
+      subheaderText: 'Check your number',
+      footerText: 'Thank you',
+      accentColor: '#2563EB',
+      backgroundColor: '#111827',
+      textColor: '#F9FAFB',
+      layoutStyle: 'list' as const,
+      showEstimatedWait: true,
+      refreshIntervalSeconds: 15,
+    };
+    vi.mocked(api.put).mockResolvedValue({ data: { branchId: 'branch-2', ...settings } } as never);
+    await tokenDisplayService.updateScreenSettings('branch-2', settings);
+    expect(api.put).toHaveBeenCalledWith('/branches/branch-2/token-display/settings', settings);
+  });
 
   it('requests active orders from the selected branch', async () => {
     vi.mocked(api.get).mockResolvedValue({ data: { orders: [] } } as never);
