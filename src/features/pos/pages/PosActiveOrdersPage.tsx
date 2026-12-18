@@ -50,6 +50,8 @@ export function PosActiveOrdersPage() {
   const queryClient = useQueryClient();
   const [scope, setScope] = useState<'active' | 'all'>('active');
   const [status, setStatus] = useState('');
+  const [channel, setChannel] = useState('');
+  const [search, setSearch] = useState('');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [page, setPage] = useState(1);
@@ -62,11 +64,13 @@ export function PosActiveOrdersPage() {
   const filters = useMemo<BranchOrderListFilters>(() => ({
     activeOnly: scope === 'active',
     ...(status ? { status } : {}),
+    ...(channel ? { channel } : {}),
+    ...(search.trim() ? { search: search.trim() } : {}),
     ...(fromDate ? { fromUtc: dateToStartUtc(fromDate) } : {}),
     ...(toDate ? { toUtc: dateToEndUtc(toDate) } : {}),
     page,
     pageSize: PAGE_SIZE,
-  }), [scope, status, fromDate, toDate, page]);
+  }), [scope, status, channel, search, fromDate, toDate, page]);
 
   const ordersQuery = useQuery({
     queryKey: ['pos', 'branch-orders', branchId, filters],
@@ -98,6 +102,15 @@ export function PosActiveOrdersPage() {
       setMessage('Order confirmed and sent to the kitchen.');
       await refreshOrders();
       await queryClient.invalidateQueries({ queryKey: ['kitchen', 'tickets', branchId] });
+    },
+    onError: error => setMessage(apiErrorMessage(error)),
+  });
+
+  const cancelOrder = useMutation({
+    mutationFn: (orderId: string) => orderEntryService.cancel(orderId),
+    onSuccess: async () => {
+      setMessage('Order cancellation recorded.');
+      await refreshOrders();
     },
     onError: error => setMessage(apiErrorMessage(error)),
   });
@@ -191,6 +204,16 @@ export function PosActiveOrdersPage() {
             </select>
           </label>
           <label>
+            Search
+            <input
+              type="search"
+              value={search}
+              maxLength={100}
+              onChange={event => { setSearch(event.target.value); setPage(1); }}
+              placeholder="Order, customer, phone or table"
+            />
+          </label>
+          <label>
             Status
             <select value={status} onChange={event => setStatusAndReset(event.target.value)}>
               <option value="">Any status</option>
@@ -200,6 +223,16 @@ export function PosActiveOrdersPage() {
               <option value="Ready">Ready</option>
               <option value="Completed">Completed</option>
               <option value="Cancelled">Cancelled</option>
+            </select>
+          </label>
+          <label>
+            Channel
+            <select value={channel} onChange={event => { setChannel(event.target.value); setPage(1); }}>
+              <option value="">All channels</option>
+              <option value="DineIn">Dine in</option>
+              <option value="Takeaway">Takeaway</option>
+              <option value="Delivery">Delivery</option>
+              <option value="Online">Online</option>
             </select>
           </label>
           <label>
@@ -262,6 +295,7 @@ export function PosActiveOrdersPage() {
                   <span className="pos-order-eyebrow">{order.orderNumber ?? 'Order'}</span>
                   <h3>{order.customerName || 'Walk-in customer'}</h3>
                   <p>{order.createdAtUtc ? new Date(order.createdAtUtc).toLocaleString() : 'Creation time unavailable'}</p>
+                  <small>{formatStatus(order.channel ?? 'Unknown channel')}{order.tableLabel ? ' · Table ' + order.tableLabel : ''}</small>
                 </div>
                 <div className="pos-order-card-status">
                   <span className={'pos-order-status status-' + order.status.toLowerCase()}>{formatStatus(order.status)}</span>
@@ -276,12 +310,20 @@ export function PosActiveOrdersPage() {
                   onClick={() => setExpandedOrderId(isExpanded ? null : order.id)}>
                   {isExpanded ? 'Hide details' : 'View details'}
                 </button>
-                {order.status.toLowerCase() === 'placed' &&
-                  <button type="button" className="primary-action"
-                    disabled={confirmOrder.isPending}
-                    onClick={() => confirmOrder.mutate(order.id)}>
-                    {confirmOrder.isPending ? 'Confirming…' : 'Confirm & send to kitchen'}
-                  </button>}
+                {order.status.toLowerCase() === 'placed' && (
+                  <>
+                    <button type="button" className="primary-action"
+                      disabled={confirmOrder.isPending}
+                      onClick={() => confirmOrder.mutate(order.id)}>
+                      {confirmOrder.isPending ? 'Confirming…' : 'Confirm & send to kitchen'}
+                    </button>
+                    <button type="button" className="subtle-action danger"
+                      disabled={cancelOrder.isPending}
+                      onClick={() => cancelOrder.mutate(order.id)}>
+                      {cancelOrder.isPending ? 'Cancelling…' : 'Cancel order'}
+                    </button>
+                  </>
+                )}
               </div>
 
               {isExpanded && (
