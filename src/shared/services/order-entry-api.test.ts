@@ -18,6 +18,14 @@ describe('shared order entry API', () => {
     expect(history[0].printNumber).toBe(2);
   });
 
+  it('lists branch orders with server-side filters', async () => {
+    const filters = { status: 'placed', channel: 'DineIn', search: 'R-1024', take: 50 };
+    vi.mocked(api.get).mockResolvedValue({ data: [{ id: 'order-1', orderNumber: 'R-1024' }] } as never);
+    const rows = await orderEntryService.listBranchOrders('branch-1', filters);
+    expect(rows).toHaveLength(1);
+    expect(api.get).toHaveBeenCalledWith('/branches/branch-1/orders/', { params: filters });
+  });
+
   it('starts card and UPI payments with a stable idempotency key', async () => {
     const payload = { method: 'Card', idempotencyKey: 'payment-key-1' };
     vi.mocked(api.post).mockResolvedValue({ data: { id: 'payment-1', gatewayOrderId: 'order_gateway_1' } } as never);
