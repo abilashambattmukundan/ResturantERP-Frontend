@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCurrentBranchId } from '../../../lib/use-branch';
-import { hrmsAdminService } from '../services/hrms-api';
+import { hrmsAdminService, hrmsService } from '../services/hrms-api';
 import { useHrmsBranchAttendance } from '../hooks/use-hrms-attendance';
 import { useQuery } from '@tanstack/react-query';
 import { apiErrorMessage } from '../../../lib/api';
@@ -24,14 +24,14 @@ export function HrmsAttendancePage() {
 
   const access = useQuery({
     queryKey: ['hrms', 'access', branchId],
-    queryFn: () => hrmsAdminService.access(branchId),
+    queryFn: () => hrmsService.access(branchId),
     enabled: Boolean(branchId),
     retry: false,
   });
   const canManagePeople = (access.data as { canManagePeople?: boolean } | undefined)?.canManagePeople === true;
   const myProfile = useQuery({
     queryKey: ['hrms', 'my-profile', branchId],
-    queryFn: () => hrmsAdminService.myProfile(branchId),
+    queryFn: () => hrmsService.myProfile(branchId),
     enabled: Boolean(branchId),
     retry: false,
   });
