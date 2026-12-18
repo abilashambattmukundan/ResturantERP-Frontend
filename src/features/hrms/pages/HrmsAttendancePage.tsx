@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCurrentBranchId } from '../../../lib/use-branch';
-import { hrmsAdminService } from '../services/hrms-api';
+import { hrmsAdminService, hrmsAttendanceSecurityService } from '../services/hrms-api';
 import { useHrmsBranchAttendance } from '../hooks/use-hrms-attendance';
 import { useQuery } from '@tanstack/react-query';
 import { apiErrorMessage } from '../../../lib/api';
@@ -11,6 +11,31 @@ type Attendance = { id: string; employeeCode: string; firstName: string; lastNam
 type Overtime = { attendanceId: string; employeeCode: string; employeeName: string; workDate: string; overtimeMinutes: number; status: string };
 
 const today = new Date().toISOString().slice(0, 10);
+
+function captureAttendanceLocation(): Promise<{
+  latitude: number; longitude: number; accuracyMeters: number; capturedAtUtc: string;
+}> {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error('This browser does not provide GPS location. Enable location services or contact your HR manager.'));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      position => resolve({
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+        accuracyMeters: Math.ceil(position.coords.accuracy),
+        capturedAtUtc: new Date(position.timestamp).toISOString(),
+      }),
+      error => reject(new Error(error.code === error.PERMISSION_DENIED
+        ? 'Location permission was denied. Allow location access to punch in or out.'
+        : error.code === error.TIMEOUT
+          ? 'Could not obtain a current GPS fix. Please try again.'
+          : 'Unable to read your current location. Check device location services.')),
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 },
+    );
+  });
+}
 
 export function HrmsAttendancePage() {
   const qc = useQueryClient();
@@ -35,7 +60,14 @@ export function HrmsAttendancePage() {
     ]);
   };
   const punch = useMutation({
-    mutationFn: (kind: 'in' | 'out') => kind === 'in' ? hrmsAdminService.punchIn(branchId) : hrmsAdminService.punchOut(branchId),
+    mutationFn: async (kind: 'in' | 'out') => {
+      const locationRequirement = await hrmsAttendanceSecurityService.locationRequirement(branchId);
+      const location = locationRequirement.required ? await captureAttendanceLocation() : undefined;
+      const idempotencyKey = crypto.randomUUID();
+      return kind === 'in'
+        ? hrmsAdminService.punchIn(branchId, location, idempotencyKey)
+        : hrmsAdminService.punchOut(branchId, location, idempotencyKey);
+    },
     onSuccess: async () => { setMessage('Attendance punch accepted.'); await refresh(); },
     onError: reason => setMessage(apiErrorMessage(reason)),
   });
