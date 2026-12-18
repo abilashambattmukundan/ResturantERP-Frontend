@@ -36,7 +36,7 @@ export type OrderPageResponse = {
   pageSize: number;
   totalCount: number;
   totalPages: number;
-  hasNextPage: boolean;
+  totalPages: number;
 };
 export type OrderListQuery = {
   status?: string;
