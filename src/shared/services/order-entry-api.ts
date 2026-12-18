@@ -14,6 +14,7 @@ export type OrderSummary = {
   createdAtUtc?: string;
   customerName?: string | null;
   customerPhone?: string | null;
+  tableLabel?: string | null;
   items?: {
     id: string;
     productName: string;
