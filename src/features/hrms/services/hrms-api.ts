@@ -88,7 +88,44 @@ export type HrmsAttendanceCorrectionRequest = {
   lastName?: string;
 };
 
+export type HrmsAttendanceLocationPolicy = {
+  branchId: string;
+  configured: boolean;
+  latitude?: number | null;
+  longitude?: number | null;
+  radiusMeters?: number | null;
+  maximumAccuracyMeters?: number | null;
+  isEnabled: boolean;
+  version?: number;
+  updatedAtUtc?: string;
+};
+export type HrmsAttendanceOfflineSyncEvent = {
+  eventId: string;
+  action: 'punch-in' | 'punch-out';
+  capturedAtUtc: string;
+  timezoneOffsetMinutes: number;
+  latitude?: number | null;
+  longitude?: number | null;
+  accuracyMeters?: number | null;
+  locationCapturedAtUtc?: string | null;
+};
+export type HrmsAttendanceOfflineSyncOutcome = {
+  eventId: string;
+  outcome: string;
+  code?: string | null;
+  message?: string | null;
+};
+
 export const hrmsAttendanceSecurityService = {
+  locationPolicy: async (branchId: string) =>
+    (await api.get<HrmsAttendanceLocationPolicy>('/hrms/attendance/location-policy', { params: { branchId } })).data,
+  saveLocationPolicy: async (branchId: string, body: {
+    latitude: number; longitude: number; radiusMeters: number; maximumAccuracyMeters: number; isEnabled: boolean;
+  }) => (await api.put<HrmsAttendanceLocationPolicy>('/hrms/attendance/location-policy', body, { params: { branchId } })).data,
+  syncOfflineBatch: async (branchId: string, events: HrmsAttendanceOfflineSyncEvent[], idempotencyKey: string) =>
+    (await api.post<HrmsAttendanceOfflineSyncOutcome[]>('/hrms/attendance/sync', { events }, {
+      params: { branchId }, headers: { 'Idempotency-Key': idempotencyKey },
+    })).data,
   devices: async (branchId: string) =>
     (await api.get<HrmsAttendanceDevice[]>('/hrms/attendance/devices', { params: { branchId } })).data,
   enrollDevice: async (branchId: string, name: string) =>
