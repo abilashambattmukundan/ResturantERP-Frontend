@@ -5,6 +5,8 @@ import { hrmsAdminService } from '../services/hrms-api';
 import { useHrmsBranchAttendance } from '../hooks/use-hrms-attendance';
 import { useQuery } from '@tanstack/react-query';
 import { apiErrorMessage } from '../../../lib/api';
+import { HrmsAttendanceSecurityPanel } from '../components/HrmsAttendanceSecurityPanel';
+import { HrmsAttendanceCorrectionPanel } from '../components/HrmsAttendanceCorrectionPanel';
 
 type Attendance = { id: string; employeeCode: string; firstName: string; lastName: string; workDate: string; punchInUtc?: string | null; punchOutUtc?: string | null; lateMinutes: number; earlyDepartureMinutes: number; overtimeMinutes: number; status: string; isManual: boolean };
 type Overtime = { attendanceId: string; employeeCode: string; employeeName: string; workDate: string; overtimeMinutes: number; status: string };
@@ -26,6 +28,11 @@ export function HrmsAttendancePage() {
     queryFn: () => hrmsAdminService.overtime(branchId, from, to),
     enabled: Boolean(branchId && from && to && from <= to),
   });
+  const locationRequirement = useQuery({
+    queryKey: ['hrms', 'attendance-location-requirement', branchId],
+    queryFn: () => hrmsAdminService.attendanceLocationRequirement(branchId),
+    enabled: Boolean(branchId),
+  });
 
   const refresh = async () => {
     await Promise.all([
@@ -34,7 +41,30 @@ export function HrmsAttendancePage() {
     ]);
   };
   const punch = useMutation({
-    mutationFn: (kind: 'in' | 'out') => kind === 'in' ? hrmsAdminService.punchIn(branchId) : hrmsAdminService.punchOut(branchId),
+    mutationFn: async (kind: 'in' | 'out') => {
+      let location: { latitude: number; longitude: number; accuracyMeters: number; capturedAtUtc: string } | undefined;
+      if ((locationRequirement.data as { required?: boolean } | undefined)?.required) {
+        if (!navigator.geolocation) throw new Error('This browser does not support location access required by this branch.');
+        const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+          navigator.geolocation.getCurrentPosition(resolve, error => reject(new Error(
+            error.code === error.PERMISSION_DENIED
+              ? 'Location permission was denied. Allow location access to record attendance.'
+              : error.code === error.TIMEOUT
+                ? 'Location lookup timed out. Try again in an area with a clearer GPS signal.'
+                : 'The browser could not determine your current location.'
+          )), { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
+        });
+        location = {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+          accuracyMeters: Math.ceil(position.coords.accuracy),
+          capturedAtUtc: new Date(position.timestamp).toISOString(),
+        };
+      }
+      return kind === 'in'
+        ? hrmsAdminService.punchIn(branchId, location)
+        : hrmsAdminService.punchOut(branchId, location);
+    },
     onSuccess: async () => { setMessage('Attendance punch accepted.'); await refresh(); },
     onError: reason => setMessage(apiErrorMessage(reason)),
   });
@@ -74,7 +104,9 @@ export function HrmsAttendancePage() {
 
     <section className="feature-panel">
       <div className="feature-panel-heading"><div><h2>My attendance actions</h2><p>Employee punches are resolved against the authenticated RestaurantERP account and linked employee record.</p></div></div>
-      <div className="action-row"><button className="primary-action" disabled={punch.isPending} onClick={() => punch.mutate('in')}>Punch in</button><button className="subtle-action" disabled={punch.isPending} onClick={() => punch.mutate('out')}>Punch out</button></div>
+      <div className="action-row"><button className="primary-action" disabled={punch.isPending || locationRequirement.isLoading} onClick={() => punch.mutate('in')}>Punch in</button><button className="subtle-action" disabled={punch.isPending || locationRequirement.isLoading} onClick={() => punch.mutate('out')}>Punch out</button></div>
+      {(locationRequirement.data as { required?: boolean } | undefined)?.required && <p className="notice">This branch requires a fresh GPS location for punches. Your browser will request location access only when you punch in or out.</p>}
+      {locationRequirement.isError && <p className="error-text">{apiErrorMessage(locationRequirement.error)}</p>}
     </section>
 
     <section className="feature-panel">
@@ -90,5 +122,8 @@ export function HrmsAttendancePage() {
       {overtime.isLoading ? <div className="empty-state">Loading overtime…</div> : overtime.isError ? <div className="error-state">{apiErrorMessage(overtime.error)}</div> : overtimeRows.length === 0 ? <div className="empty-state">No overtime records found for this period.</div> :
         <div className="table-wrap"><table className="data-table"><thead><tr><th>Employee</th><th>Work date</th><th>Overtime</th><th>Status</th><th>Decision</th></tr></thead><tbody>{overtimeRows.map(item => <tr key={item.attendanceId}><td>{item.employeeName || item.employeeCode}</td><td>{item.workDate}</td><td>{item.overtimeMinutes}m</td><td>{item.status}</td><td>{item.status.toLowerCase() === 'pending' ? <div className="action-row"><button className="table-action" disabled={decideOvertime.isPending} onClick={() => decideOvertime.mutate({ attendanceId: item.attendanceId, approve: true })}>Approve</button><button className="table-action" disabled={decideOvertime.isPending} onClick={() => decideOvertime.mutate({ attendanceId: item.attendanceId, approve: false })}>Reject</button></div> : '—'}</td></tr>)}</tbody></table></div>}
     </section>
+
+    <HrmsAttendanceCorrectionPanel branchId={branchId} />
+    <HrmsAttendanceSecurityPanel branchId={branchId} />
   </div>;
 }
