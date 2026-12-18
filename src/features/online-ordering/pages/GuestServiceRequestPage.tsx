@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { apiErrorMessage } from '../../../lib/api';
 import {
   guestOrderingService,
@@ -8,8 +7,8 @@ import {
 } from '../services/guest-ordering-api';
 
 export function GuestServiceRequestPage() {
-  const [params] = useSearchParams();
-  const guestToken = params.get('token') ?? '';
+  // URL fragments are not sent in HTTP requests or referrer headers.
+  const guestToken = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('token') ?? '';
   const [requestType, setRequestType] = useState<GuestServiceRequestType>('Assistance');
   const [guestName, setGuestName] = useState('');
   const [note, setNote] = useState('');

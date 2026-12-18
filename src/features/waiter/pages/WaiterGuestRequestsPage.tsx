@@ -26,7 +26,8 @@ function buildGuestRequestUrl(token: string): string | null {
   if (!configuredUrl) return null;
   try {
     const url = new URL(configuredUrl);
-    url.searchParams.set('token', token);
+    url.search = '';
+    url.hash = 'token=' + encodeURIComponent(token);
     return url.toString();
   } catch {
     return null;
