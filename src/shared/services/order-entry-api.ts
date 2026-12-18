@@ -15,6 +15,7 @@ export type OrderSummary = {
   customerName?: string | null;
   customerPhone?: string | null;
   tableLabel?: string | null;
+  channel?: string;
   items?: {
     id: string;
     productName: string;
@@ -33,6 +34,7 @@ export type OrderSummary = {
 
 export type BranchOrderListFilters = {
   status?: string;
+  channel?: string;
   activeOnly?: boolean;
   paidOnly?: boolean;
   search?: string;
