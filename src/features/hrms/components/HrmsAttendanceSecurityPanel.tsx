@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getIdentityMe } from '../../../lib/identity';
 import { apiErrorMessage } from '../../../lib/api';
@@ -52,6 +52,11 @@ export function HrmsAttendanceSecurityPanel({ branchId }: Props) {
     queryFn: () => hrmsService.employees(branchId),
     enabled: Boolean(branchId && canManagePeople),
   });
+  const locationPolicy = useQuery({
+    queryKey: ['hrms', 'attendance-location-policy', branchId],
+    queryFn: () => hrmsAttendanceSecurityService.locationPolicy(branchId),
+    enabled: Boolean(branchId && canManagePeople),
+  });
 
   const [statusMessage, setStatusMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
@@ -69,6 +74,23 @@ export function HrmsAttendanceSecurityPanel({ branchId }: Props) {
     attendanceId: '', status: 'Present', punchIn: '', punchOut: '', reason: '',
   });
   const [decisionNotes, setDecisionNotes] = useState<Record<string, string>>({});
+  const [locationForm, setLocationForm] = useState({
+    latitude: '',
+    longitude: '',
+    radiusMeters: '150',
+    maximumAccuracyMeters: '50',
+    isEnabled: false,
+  });
+  useEffect(() => {
+    if (!locationPolicy.data) return;
+    setLocationForm({
+      latitude: locationPolicy.data.latitude == null ? '' : String(locationPolicy.data.latitude),
+      longitude: locationPolicy.data.longitude == null ? '' : String(locationPolicy.data.longitude),
+      radiusMeters: String(locationPolicy.data.radiusMeters ?? 150),
+      maximumAccuracyMeters: String(locationPolicy.data.maximumAccuracyMeters ?? 50),
+      isEnabled: locationPolicy.data.isEnabled === true,
+    });
+  }, [locationPolicy.data]);
 
   const reportError = (reason: unknown) => {
     setStatusMessage('');
@@ -182,6 +204,23 @@ export function HrmsAttendanceSecurityPanel({ branchId }: Props) {
     onSuccess: async () => { reportSuccess('Attendance correction decision saved.'); await refresh(); },
     onError: reportError,
   });
+  const saveLocationPolicy = useMutation({
+    mutationFn: () => {
+      const latitude = Number(locationForm.latitude);
+      const longitude = Number(locationForm.longitude);
+      const radiusMeters = Number(locationForm.radiusMeters);
+      const maximumAccuracyMeters = Number(locationForm.maximumAccuracyMeters);
+      if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) throw new Error('Latitude must be between -90 and 90.');
+      if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) throw new Error('Longitude must be between -180 and 180.');
+      if (!Number.isInteger(radiusMeters) || radiusMeters < 10 || radiusMeters > 5000) throw new Error('Radius must be between 10 and 5,000 metres.');
+      if (!Number.isInteger(maximumAccuracyMeters) || maximumAccuracyMeters < 1 || maximumAccuracyMeters > 1000) throw new Error('Maximum GPS accuracy must be between 1 and 1,000 metres.');
+      return hrmsAttendanceSecurityService.saveLocationPolicy(branchId, {
+        latitude, longitude, radiusMeters, maximumAccuracyMeters, isEnabled: locationForm.isEnabled,
+      });
+    },
+    onSuccess: async () => { reportSuccess('Attendance location policy saved.'); await refresh(); await locationPolicy.refetch(); },
+    onError: reportError,
+  });
 
   const attendanceRows = (personalAttendance.data ?? []) as PersonalAttendance[];
   const requestRows = (myRequests.data ?? []) as HrmsAttendanceCorrectionRequest[];
@@ -190,7 +229,7 @@ export function HrmsAttendanceSecurityPanel({ branchId }: Props) {
   const employeeRows = (employees.data ?? []) as EmployeeOption[];
   const busy = enroll.isPending || rotate.isPending || revoke.isPending || issueChallenge.isPending ||
     savePin.isPending || verify.isPending || reset.isPending || submitCorrection.isPending ||
-    cancelRequest.isPending || decideRequest.isPending;
+    cancelRequest.isPending || decideRequest.isPending || saveLocationPolicy.isPending;
 
   return <div className="feature-page">
     {errorMessage && <p className="error-text" role="alert">{errorMessage}</p>}
@@ -257,6 +296,20 @@ export function HrmsAttendanceSecurityPanel({ branchId }: Props) {
         {oneTimeCredential && <div className="notice"><b>One-time kiosk credential</b><p><code>{oneTimeCredential}</code></p><button className="subtle-action" onClick={() => { void navigator.clipboard?.writeText(oneTimeCredential); }}>Copy credential</button><button className="subtle-action" onClick={() => setOneTimeCredential('')}>Hide credential</button></div>}
         {devices.isLoading ? <p>Loading devices…</p> : devices.isError ? <p className="error-text">{apiErrorMessage(devices.error)}</p> : deviceRows.length === 0 ? <p className="empty-state">No attendance kiosk devices enrolled for this branch.</p> :
           <div className="table-wrap"><table className="data-table"><thead><tr><th>Device</th><th>Device ID</th><th>Status</th><th>Last rotated</th><th>Actions</th></tr></thead><tbody>{deviceRows.map(item => <tr key={item.id}><td>{item.name}</td><td><code>{item.id}</code></td><td>{item.status}</td><td>{new Date(item.lastRotatedAtUtc).toLocaleString()}</td><td><div className="action-row"><button className="table-action" disabled={busy || item.status.toLowerCase()!=='active'} onClick={() => rotate.mutate(item.id)}>Rotate</button><button className="table-action" disabled={busy || item.status.toLowerCase()!=='active'} onClick={() => revoke.mutate(item.id)}>Revoke</button></div></td></tr>)}</tbody></table></div>}
+      </section>
+
+      <section className="feature-panel">
+        <div className="feature-panel-heading"><div><h2>Attendance location policy</h2><p>Optionally require a location fix within a branch geofence. Coordinates and accuracy are enforced by the API.</p></div><span className="status-pill">{locationForm.isEnabled ? 'Location required' : 'Location optional'}</span></div>
+        {locationPolicy.isLoading ? <p>Loading location policy…</p> : locationPolicy.isError ? <p className="error-text">{apiErrorMessage(locationPolicy.error)}</p> : <>
+          <div className="form-grid">
+            <label>Latitude<input type="number" min="-90" max="90" step="0.000001" value={locationForm.latitude} onChange={e => setLocationForm(v => ({...v, latitude:e.target.value}))}/></label>
+            <label>Longitude<input type="number" min="-180" max="180" step="0.000001" value={locationForm.longitude} onChange={e => setLocationForm(v => ({...v, longitude:e.target.value}))}/></label>
+            <label>Allowed radius (metres)<input type="number" min="10" max="5000" step="1" value={locationForm.radiusMeters} onChange={e => setLocationForm(v => ({...v, radiusMeters:e.target.value}))}/></label>
+            <label>Maximum GPS accuracy (metres)<input type="number" min="1" max="1000" step="1" value={locationForm.maximumAccuracyMeters} onChange={e => setLocationForm(v => ({...v, maximumAccuracyMeters:e.target.value}))}/></label>
+            <label className="span-two"><input type="checkbox" checked={locationForm.isEnabled} onChange={e => setLocationForm(v => ({...v, isEnabled:e.target.checked}))}/> Require location verification for attendance punches</label>
+          </div>
+          <button className="primary-action" disabled={busy || !locationForm.latitude.trim() || !locationForm.longitude.trim()} onClick={() => saveLocationPolicy.mutate()}>Save location policy</button>
+        </>}
       </section>
 
       <section className="feature-panel">
