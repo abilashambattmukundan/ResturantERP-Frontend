@@ -8,5 +8,6 @@ interface ImportMetaEnv {
   readonly VITE_ENTRA_AUTHORITY?: string;
   readonly VITE_ENTRA_SCOPES?: string;
   readonly VITE_PUBLIC_BRANCH_ID?: string;
+  readonly VITE_PUBLIC_GUEST_SERVICE_URL?: string;
 }
 interface ImportMeta { readonly env: ImportMetaEnv }

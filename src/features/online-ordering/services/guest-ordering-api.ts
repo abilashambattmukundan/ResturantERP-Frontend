@@ -41,8 +41,36 @@ export type OperationalMenu = {
       options: Array<{ id: string; name: string; priceDelta: number; isDefault: boolean }> }> }>;
 };
 
+export type GuestServiceRequestType = 'Assistance' | 'Water' | 'Bill' | 'Cleaning' | 'Other';
+export type GuestServiceRequestInput = {
+  guestToken: string;
+  requestType: GuestServiceRequestType;
+  guestName?: string | null;
+  note?: string | null;
+};
+export type GuestServiceRequestResponse = {
+  id: string;
+  branchId: string;
+  diningTableId: string;
+  tableCode: string;
+  requestType: GuestServiceRequestType;
+  guestName: string | null;
+  note: string | null;
+  status: 'Open' | 'InProgress' | 'Completed' | 'Cancelled';
+  claimedByUserId: string | null;
+  claimedAtUtc: string | null;
+  completedAtUtc: string | null;
+  createdAtUtc: string;
+  updatedAtUtc: string;
+};
+
 export const guestOrderingService = {
   menu: async (branchId: string) => (await publicApi.get<OperationalMenu>(endpoints.onlineOrdering.menu(branchId))).data,
+  createServiceRequest: async (body: GuestServiceRequestInput) =>
+    (await publicApi.post<GuestServiceRequestResponse>(
+      '/public/dining/guest-service-requests',
+      body,
+    )).data,
   status: async (branchId: string, orderId: string, guestToken: string) => (await publicApi.get<GuestOrderStatus>(endpoints.onlineOrdering.status(branchId, orderId), { headers: { 'X-Guest-Order-Token': guestToken } })).data,
   create: async (branchId: string, body: GuestOrderInput) =>
     (await publicApi.post(endpoints.onlineOrdering.create(branchId), body)).data,
