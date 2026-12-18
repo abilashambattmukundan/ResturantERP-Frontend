@@ -26,6 +26,7 @@ describe('token display API service', () => {
       textColor: '#F9FAFB',
       layoutStyle: 'list' as const,
       showEstimatedWait: true,
+      estimatedWaitMinutes: 25,
       refreshIntervalSeconds: 15,
     };
     vi.mocked(api.put).mockResolvedValue({ data: { branchId: 'branch-2', ...settings } } as never);
