@@ -2,6 +2,30 @@ import { api } from '../../../lib/api';
 
 export type HrmsEmployee = { id: string; employeeCode: string; firstName: string; lastName: string; status: string; departmentName?: string; designationName?: string; hasLinkedAccount?: boolean };
 export type AttendanceLocationPayload = { latitude:number; longitude:number; accuracyMeters:number; capturedAtUtc:string };
+export type HrmsAttendanceOfflineSyncEvent = {
+  eventId: string;
+  action: 'punch-in' | 'punch-out';
+  capturedAtUtc: string;
+  timezoneOffsetMinutes: number;
+  latitude?: number | null;
+  longitude?: number | null;
+  accuracyMeters?: number | null;
+  locationCapturedAtUtc?: string | null;
+};
+export type HrmsAttendanceOfflineSyncOutcome = {
+  eventId: string;
+  outcome: string;
+  code?: string | null;
+  message?: string | null;
+};
+export type HrmsAttendanceOfflineSyncResponse = {
+  branchId: string;
+  processedAtUtc: string;
+  outcomes: HrmsAttendanceOfflineSyncOutcome[];
+  accepted: number;
+  rejected: number;
+  conflicts: number;
+};
 export type HrmsEmployeeAccount = { userId: string; email: string; displayName: string; role: string };
 
 export const hrmsService = {
@@ -42,8 +66,14 @@ export const hrmsAdminService = {
   linkEmployeeUser: async (branchId:string, employeeId:string, body:{userId:string}) => (await api.post('/hrms/employees/'+employeeId+'/link-user',body,{params:{branchId}})).data,
   setEmployeeStatus: async (branchId:string, employeeId:string, status:string, effectiveDate?:string) => (await api.patch('/hrms/employees/'+employeeId+'/status',{status,effectiveDate},{params:{branchId}})).data,
   branchAttendance: async (branchId:string, date:string) => (await api.get('/hrms/attendance',{params:{branchId,date}})).data,
-  punchIn: async (branchId:string, location?: AttendanceLocationPayload) => (await api.post('/hrms/attendance/punch-in',location ?? {}, {params:{branchId}})).data,
-  punchOut: async (branchId:string, location?: AttendanceLocationPayload) => (await api.post('/hrms/attendance/punch-out',location ?? {}, {params:{branchId}})).data,
+  punchIn: async (branchId:string, location?: AttendanceLocationPayload, idempotencyKey?: string) =>
+    (await api.post('/hrms/attendance/punch-in', location ?? {}, {
+      params: { branchId }, ...(idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : {}),
+    })).data,
+  punchOut: async (branchId:string, location?: AttendanceLocationPayload, idempotencyKey?: string) =>
+    (await api.post('/hrms/attendance/punch-out', location ?? {}, {
+      params: { branchId }, ...(idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : {}),
+    })).data,
   attendanceLocationRequirement: async (branchId:string) => (await api.get('/hrms/attendance/location-requirement',{params:{branchId}})).data,
   manualAttendance: async (branchId:string, body:unknown) => (await api.post('/hrms/attendance/manual',body,{params:{branchId}})).data,
   markAbsent: async (branchId:string, workDate:string) => (await api.post('/hrms/attendance/mark-absent',{workDate},{params:{branchId}})).data,
@@ -93,6 +123,10 @@ export const hrmsAdminService = {
 };
 
 export const hrmsAttendanceSecurityService = {
+  syncOfflineBatch: async (branchId: string, events: HrmsAttendanceOfflineSyncEvent[], idempotencyKey: string) =>
+    (await api.post<HrmsAttendanceOfflineSyncResponse>('/hrms/attendance/sync', { events }, {
+      params: { branchId }, headers: { 'Idempotency-Key': idempotencyKey },
+    })).data,
   createQrChallenge: async (branchId: string, deviceId: string) =>
     (await api.post('/hrms/my/attendance/qr-challenges', { deviceId }, { params: { branchId } })).data,
   setAttendancePin: async (branchId: string, pin: string, currentPin?: string) =>
