@@ -89,6 +89,28 @@ describe('HRMS API service', () => {
     expect(api.post).toHaveBeenCalledWith('/hrms/my/attendance-pin/verify', { pin: '123456' }, { params: { branchId: 'branch-1' } });
   });
 
+  it('uses branch-scoped attendance location policy routes', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: { branchId: 'branch-1', configured: false, isEnabled: false } } as never);
+    vi.mocked(api.put).mockResolvedValue({ data: { branchId: 'branch-1', configured: true, isEnabled: true } } as never);
+    const saved = { latitude: 11.25, longitude: 75.78, radiusMeters: 150, maximumAccuracyMeters: 50, isEnabled: true };
+    await hrmsAttendanceSecurityService.locationPolicy('branch-1');
+    await hrmsAttendanceSecurityService.saveLocationPolicy('branch-1', saved);
+    expect(api.get).toHaveBeenCalledWith('/hrms/attendance/location-policy', { params: { branchId: 'branch-1' } });
+    expect(api.put).toHaveBeenCalledWith('/hrms/attendance/location-policy', saved, { params: { branchId: 'branch-1' } });
+  });
+
+  it('uses the idempotency header for offline attendance batch synchronization', async () => {
+    vi.mocked(api.post).mockResolvedValue({ data: [{ eventId: 'event-1', outcome: 'accepted' }] } as never);
+    const events = [{
+      eventId: 'event-1', action: 'punch-in' as const, capturedAtUtc: '2026-12-18T09:00:00Z',
+      timezoneOffsetMinutes: 330,
+    }];
+    await hrmsAttendanceSecurityService.syncOfflineBatch('branch-1', events, 'batch-key-1');
+    expect(api.post).toHaveBeenCalledWith('/hrms/attendance/sync', { events }, {
+      params: { branchId: 'branch-1' }, headers: { 'Idempotency-Key': 'batch-key-1' },
+    });
+  });
+
   it('uses employee-owned and HR-manager attendance correction request routes', async () => {
     vi.mocked(api.get).mockResolvedValue({ data: [] } as never);
     vi.mocked(api.post).mockResolvedValue({ data: {} } as never);
