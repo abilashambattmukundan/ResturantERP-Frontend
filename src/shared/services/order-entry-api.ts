@@ -29,6 +29,8 @@ export type OrderSummary = {
     amount: number;
     currencyCode: string;
     status: string;
+    createdAtUtc?: string;
+    capturedAtUtc?: string | null;
   }[];
 };
 

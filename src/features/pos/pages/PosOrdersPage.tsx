@@ -53,7 +53,7 @@ export function PosOrdersPage({ mode }: Props) {
     onError: error => setMessage(apiErrorMessage(error)),
   });
   const cancel = useMutation({
-    mutationFn: () => orderEntryService.cancel(selectedId, { reason: 'Cancelled by cashier from active orders.' }),
+    mutationFn: () => orderEntryService.cancel(selectedId),
     onSuccess: async () => { setMessage('Order cancellation recorded.'); await refresh(); },
     onError: error => setMessage(apiErrorMessage(error)),
   });
