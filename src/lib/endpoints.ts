@@ -13,6 +13,7 @@ export const endpoints = {
     batches: (branchId: string) => '/catalog/branches/' + branchId + '/batches',
   },
   orders: {
+    list: (branchId: string) => '/branches/' + branchId + '/orders',
     create: (branchId: string) => '/branches/' + branchId + '/orders/',
     order: (id: string) => '/orders/' + id, confirm: (id: string) => '/orders/' + id + '/confirm',
     cancel: (id: string) => '/orders/' + id + '/cancel', payments: (id: string) => '/orders/' + id + '/payments',
