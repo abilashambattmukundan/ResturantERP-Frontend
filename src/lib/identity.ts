@@ -2,10 +2,11 @@ import { api } from './api';
 import { endpoints } from './endpoints';
 
 export type IdentityMe = {
-  tenantId: string;
-  objectId: string;
+  userId: string;
+  authProvider: 'restaurant-erp' | 'entra-platform-admin';
   organizationId: string;
   role: string;
+  isPlatformAdministrator: boolean;
   isOrganizationAdmin: boolean;
   branchIds: string[];
   branchRoles: Array<{ branchId: string; role: string; permissions: string[] }>;
@@ -94,8 +95,6 @@ export async function getIdentityMe(): Promise<IdentityMe> {
 }
 
 export async function getApplicationAccess(): Promise<ApplicationAccess[]> {
-  // Commercial app subscriptions and their feature entitlements are authoritative here.
-  // The signed installation license remains a separate deployment-level trust envelope.
   const { data } = await api.get<ApplicationAccess[]>('/me/applications');
   return data;
 }
@@ -117,9 +116,6 @@ type ApplicationBranchesResponse = {
 export async function getApplicationBranches(applicationCode: string): Promise<BranchChoice[]> {
   const access = (await getApplicationAccess()).find((item) => item.applicationCode === applicationCode);
   if (!access?.isSubscriptionEffective) return [];
-
-  // This endpoint applies the current user's app-specific branch entitlement and role.
-  // The legacy /branches endpoint is Management-licensed and must not be used here.
   const { data } = await api.get<ApplicationBranchesResponse>(endpoints.applicationBranches(applicationCode));
   return data.branches
     .filter((branch) => branch.isEnabled)

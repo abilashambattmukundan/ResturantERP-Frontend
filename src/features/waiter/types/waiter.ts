@@ -6,7 +6,7 @@ export type WaiterTableLookup = {
 };
 
 export type WaiterStaffDirectoryEntry = {
-  objectId: string;
+  userId: string;
   assignedTableCount: number;
   displayName?: string | null;
 };
