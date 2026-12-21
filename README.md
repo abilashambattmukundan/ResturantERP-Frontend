@@ -1,6 +1,6 @@
 # RestaurantERP Frontend
 
-Eight independently deliverable hospitality web applications in one React + TypeScript workspace, plus a separately deployable Flutter employee mobile app.
+Eight independently deliverable hospitality web applications in one React + TypeScript workspace.
 
 ## Applications
 
@@ -16,7 +16,7 @@ Eight independently deliverable hospitality web applications in one React + Type
 | `hrms` | HRMS | Separate HR interface and deployment |
 
 ## Stack
-Web: React, TypeScript, Vite, React Router, TanStack Query/Table, Zod, Axios, Tailwind-compatible design tokens and PWA. Employee mobile: Flutter, Riverpod, Dio, Flutter AppAuth, secure storage, SQLCipher offline outbox, camera QR scanning and geolocation.
+Web: React, TypeScript, Vite, React Router, TanStack Query/Table, Zod, Axios, Tailwind-compatible design tokens and PWA.
 
 ## Visual direction
 Plasmorphism: deep-space surfaces, layered glass, luminous plasma gradients, subtle ambient movement and deliberate motion. Respect reduced-motion preferences. Kitchen and Token Display use high-contrast display layouts; Online Ordering uses a customer storefront; HRMS remains visually and operationally separate.
@@ -45,21 +45,6 @@ Backend `main` exposes the route groups for:
 
 Other implemented API families include catalog, orders, kitchen, dining, inventory, procurement, accounting and HRMS. Exact methods and DTOs must be taken from the backend endpoint mappings and API docs, not inferred from UI code.
 
-## Employee mobile app
-
-The Flutter employee client lives in `mobile/restaurant_erp_employee`. It includes Entra authorization-code/PKCE sign-in, refresh-token handling and OIDC end-session logout; branch-scoped attendance, correction requests and self-service; encrypted offline attendance outbox; QR challenge/kiosk security; and six-digit PIN enrollment/verification.
-
-Build with deployment-specific values supplied at build time. Do not commit real tenant IDs, client IDs, API URLs or scopes:
-```sh
-flutter build apk --release \
-  --dart-define=RESTAURANT_ERP_API_BASE_URL=https://api.example.com \
-  --dart-define=AUTH_ISSUER=https://login.microsoftonline.com/<tenant-id>/v2.0 \
-  --dart-define=AUTH_CLIENT_ID=<mobile-client-id> \
-  --dart-define=AUTH_REDIRECT_URL=com.restaurant.erp.employee:/oauthredirect \
-  --dart-define=AUTH_API_SCOPE=api://<api-client-id>/access_as_user
-```
-Register the matching redirect and post-logout redirect URI with Entra. Android and iOS native redirect schemes must match `AUTH_REDIRECT_URL`.
-
 ## Security rules
 - No secrets in frontend source or committed `.env` files.
 - Keep staff access tokens in memory where possible; never persist bearer tokens in localStorage.
@@ -70,4 +55,4 @@ Register the matching redirect and post-logout redirect URI with Entra. Android 
 - Every independently deployed app must use its own Entra client registration and API base configuration.
 
 ## Delivery status
-Backend PR #59 is merged to `main` and its post-merge API, unit, PostgreSQL integration, Docker image and EF migration-bundle checks passed. The frontend PR #14 carries the web and Flutter integration; its eight web-module checks are validated independently from Android/iOS native builds. Use the PR's current GitHub Actions checks as the source of truth. Live Entra tenant registration, production API configuration, real-device camera/location acceptance, store signing, payment-provider credentials, deployment and operational load/security reviews remain environment-dependent release gates.
+Backend PR #59 is merged to `main` and its post-merge API, unit, PostgreSQL integration, Docker image and EF migration-bundle checks passed. Frontend PR #14 is merged to `main`; its eight web applications are validated independently by the frontend CI workflow. Use the current GitHub Actions checks as the source of truth. Live Entra tenant registration, production API configuration, payment-provider credentials, deployment and operational load/security reviews remain environment-dependent release gates.
