@@ -2,9 +2,9 @@
 
 ## Integration targets
 
-- Frontend integration head: `feat/flutter-employee-attendance-app` (tracked by [PR #14](https://github.com/abilashambattmukundan/ResturantERP-Frontend/pull/14)).
+- Frontend integration: `main` (integrated through [PR #14](https://github.com/abilashambattmukundan/ResturantERP-Frontend/pull/14)).
 - Backend integration: `main` (integrated through [PR #59](https://github.com/abilashambattmukundan/RestaurantERP-Backend/pull/59), merge commit `63b06d9`).
-- Backend post-merge CI and the frontend eight-module CI have passed. Flutter Android/iOS native validation is tracked separately in PR #14.
+- Backend post-merge CI and the frontend eight-application web CI have passed. The Flutter employee application and its native build workflow have been removed from the frontend repository.
 
 A green CI result proves the checked source and tests, not a customer deployment or physical device acceptance. Use the paired runtime acceptance gates below before production approval.
 
