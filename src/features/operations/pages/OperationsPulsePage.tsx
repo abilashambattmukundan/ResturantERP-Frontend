@@ -107,7 +107,7 @@ export function OperationsPulsePage() {
       {sales.data && <>
         <div className="metric-grid">
           <article className="metric-card"><div className="metric-top"><span>Non-cancelled orders</span></div><strong>{sales.data.orderCount}</strong><small>Orders created in the selected period</small></article>
-          <article className="metric-card"><div className="metric-top"><span>Units sold</span></div><strong>{sales.data.unitsSold.toLocaleString()}</strong><small>Quantities from non-cancelled order lines</small></article>
+          <article className="metric-card"><div className="metric-top"><span>Units sold</span></div><strong>{sales.data.unitsSoldByUnit.length ? sales.data.unitsSoldByUnit.map(item => item.quantity.toLocaleString() + ' ' + item.unitCode).join(' · ') : '—'}</strong><small>Quantities grouped by compatible measurement unit</small></article>
           <article className="metric-card span-two"><div className="metric-top"><span>Order value</span></div><strong>{sales.data.orderValueByCurrency.length ? sales.data.orderValueByCurrency.map(item => formatMoney(item.amount, item.currencyCode)).join(' · ') : '—'}</strong><small>Gross order value; currencies are kept separate</small></article>
           <article className="metric-card span-two"><div className="metric-top"><span>Captured payments</span></div><strong>{sales.data.capturedPaymentsByCurrency.length ? sales.data.capturedPaymentsByCurrency.map(item => formatMoney(item.amount, item.currencyCode)).join(' · ') : '—'}</strong><small>Verified captured transactions within the period</small></article>
         </div>
@@ -119,10 +119,10 @@ export function OperationsPulsePage() {
             </tbody></table></div>
           </section>
           <section className="feature-panel">
-            <div className="feature-panel-heading"><div><h3>Top-selling products</h3><p>Top 10 by units sold, split by currency.</p></div></div>
+            <div className="feature-panel-heading"><div><h3>Top-selling products</h3><p>Top 10 by quantity, grouped by measurement unit and currency.</p></div></div>
             {sales.data.topProducts.length === 0 ? <div className="empty-state">No non-cancelled product sales in this period.</div> :
               <div className="table-wrap"><table className="data-table"><thead><tr><th>Product</th><th>Units</th><th>Order lines</th><th>Line value</th></tr></thead><tbody>
-                {sales.data.topProducts.map(item => <tr key={item.productId + item.currencyCode}><td>{item.productName}</td><td>{item.unitsSold}</td><td>{item.orderCount}</td><td>{formatMoney(item.lineRevenue, item.currencyCode)}</td></tr>)}
+                {sales.data.topProducts.map(item => <tr key={item.productId + item.currencyCode}><td>{item.productName}</td><td>{item.unitsSold} {item.unitCode}</td><td>{item.orderCount}</td><td>{formatMoney(item.lineRevenue, item.currencyCode)}</td></tr>)}
               </tbody></table></div>}
           </section>
         </div>
