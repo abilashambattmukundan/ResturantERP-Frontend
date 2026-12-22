@@ -149,6 +149,13 @@ export function OperationsPulsePage() {
           </section>
         </div>
         <section className="feature-panel">
+          <div className="feature-panel-heading"><div><h3>Sales by channel</h3><p>Non-cancelled order value by channel and currency.</p></div></div>
+          {sales.data.salesByChannel.length === 0 ? <div className="empty-state">No channel sales in this date range.</div> :
+            <div className="table-wrap"><table className="data-table"><thead><tr><th>Channel</th><th>Currency</th><th>Orders</th><th>Order value</th></tr></thead><tbody>
+              {sales.data.salesByChannel.map(item => <tr key={item.channel + item.currencyCode}><td>{formatLabel(item.channel)}</td><td>{item.currencyCode}</td><td>{item.orderCount}</td><td>{formatMoney(item.orderValue, item.currencyCode)}</td></tr>)}
+            </tbody></table></div>}
+        </section>
+        <section className="feature-panel">
           <div className="feature-panel-heading"><div><h3>Daily sales trend</h3><p>Local business date and currency-specific order value.</p></div></div>
           {sales.data.dailySales.length === 0 ? <div className="empty-state">No sales in this date range.</div> :
             <div className="table-wrap"><table className="data-table"><thead><tr><th>Local date</th><th>Currency</th><th>Orders</th><th>Order value</th></tr></thead><tbody>
