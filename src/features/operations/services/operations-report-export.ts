@@ -42,7 +42,7 @@ export function buildSalesReportCsv(report: OperationsSalesReport): string {
     ['Peak order hours', 'Local hour', 'Order count'],
     ...report.peakHours.map(item => ['Peak hour', String(item.hourOfDay).padStart(2, '0') + ':00', item.orderCount]),
     [],
-    ['Top products', 'Product ID', 'Product', 'Unit', 'Currency', 'Units sold', 'Ordered subtotal excluding tax', 'Orders'],
+    ['Top products', 'Product ID', 'Product', 'Unit', 'Currency', 'Units sold', 'Pre-tax line subtotal before order-level discount', 'Orders'],
     ...report.topProducts.map(item => [
       'Product', item.productId, item.productName, item.unitCode, item.currencyCode,
       item.unitsSold, item.lineRevenue, item.orderCount,
