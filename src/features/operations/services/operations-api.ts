@@ -108,6 +108,7 @@ export type OperationsSalesReport = {
   orderCount: number;
   unitsSoldByUnit: Array<{ unitCode: string; unitDimension: string; quantity: number }>;
   orderValueByCurrency: OperationsCurrencyAmount[];
+  cancelledOrdersByCurrency: OperationsCurrencyAmount[];
   capturedPaymentsByCurrency: OperationsCurrencyAmount[];
   refundedPaymentsByCurrency: OperationsCurrencyAmount[];
   peakHours: Array<{ hourOfDay: number; orderCount: number }>;
