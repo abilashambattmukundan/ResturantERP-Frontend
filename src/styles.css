@@ -581,3 +581,32 @@
 @media(max-width:640px) {
   .token-layout-list .token-list { grid-template-columns:1fr; }
 }
+
+
+
+
+/* HRMS attendance security and employee correction workspaces */
+.hrms-attendance-security,.hrms-correction-workspace { display:grid; gap:16px; }
+.hrms-inline-form { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:12px; margin:12px 0; }
+.hrms-inline-form label,.hrms-decision-note { display:grid; gap:6px; min-width:0; font-size:.8rem; font-weight:650; }
+.hrms-inline-form input,.hrms-inline-form select,.hrms-decision-note input,
+.hrms-attendance-security .form-grid input,.hrms-attendance-security .form-grid select,
+.hrms-attendance-security .form-grid textarea,.hrms-correction-workspace .form-grid input,
+.hrms-correction-workspace .form-grid select,.hrms-correction-workspace .form-grid textarea {
+  width:100%; min-width:0; padding:10px 11px; border:1px solid var(--line,rgba(148,163,184,.28));
+  border-radius:9px; color:inherit; background:var(--surface,rgba(15,23,42,.32)); font:inherit;
+}
+.hrms-secret-panel { display:grid; gap:8px; margin:12px 0; padding:14px; border:1px solid var(--line,rgba(148,163,184,.28)); border-radius:12px; background:var(--surface-raised,rgba(148,163,184,.06)); }
+.hrms-secret-panel code { display:block; overflow-wrap:anywhere; padding:10px; border-radius:7px; background:rgba(0,0,0,.18); font-size:.82rem; }
+.hrms-secret-panel small,.hrms-decision-note { color:var(--muted,#94a3b8); font-size:.74rem; }
+.hrms-check-row { display:flex; align-items:center; gap:9px; margin:12px 0; font-size:.82rem; }
+.hrms-check-row input { width:17px; height:17px; }
+.hrms-correction-workspace { margin-top:16px; }
+.hrms-correction-workspace .table-wrap { margin-top:14px; }
+.hrms-correction-workspace .form-grid { margin:12px 0; }
+.hrms-correction-workspace textarea { resize:vertical; }
+.hrms-decision-note { max-width:460px; margin:10px 0; }
+@media(max-width:640px) {
+  .hrms-inline-form { grid-template-columns:1fr; }
+  .hrms-attendance-security .form-grid,.hrms-correction-workspace .form-grid { grid-template-columns:1fr; }
+}
