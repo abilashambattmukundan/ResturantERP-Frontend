@@ -22,7 +22,7 @@ export function buildSalesReportCsv(report: OperationsSalesReport): string {
     ['From date', report.fromDate],
     ['To date', report.toDate],
     ['Branch time zone', report.timeZoneId],
-    ['Orders included in realized sales (approved/automatic discounts only)', report.orderCount],
+    ['Orders included in sales report (no discount or approved/automatic discount)', report.orderCount],
     [],
     ['Order value by currency', 'Currency', 'Order count', 'Amount'],
     ...report.orderValueByCurrency.map(item => ['Order value', item.currencyCode, item.count, item.amount]),
