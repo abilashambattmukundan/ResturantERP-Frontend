@@ -106,12 +106,12 @@ export type OperationsSalesReport = {
   toDate: string;
   timeZoneId: string;
   orderCount: number;
-  unitsSold: number;
+  unitsSoldByUnit: Array<{ unitCode: string; unitDimension: string; quantity: number }>;
   orderValueByCurrency: OperationsCurrencyAmount[];
   capturedPaymentsByCurrency: OperationsCurrencyAmount[];
   peakHours: Array<{ hourOfDay: number; orderCount: number }>;
   dailySales: Array<{ localDate: string; currencyCode: string; orderCount: number; orderValue: number }>;
-  topProducts: Array<{ productId: string; productName: string; currencyCode: string; unitsSold: number; lineRevenue: number; orderCount: number }>;
+  topProducts: Array<{ productId: string; productName: string; unitCode: string; currencyCode: string; unitsSold: number; lineRevenue: number; orderCount: number }>;
 };
 export type OperationsWasteReport = {
   branchId: string;
