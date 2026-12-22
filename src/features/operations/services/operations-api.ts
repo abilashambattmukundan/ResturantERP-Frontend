@@ -98,7 +98,7 @@ export const paymentSettlementService = {
     (await api.get('/branches/' + branchId + '/accounting/payment-settlements/payout-offsets', { params: { from, to } })).data,
 };
 
-export type OperationsAnalyticsFilters = { fromDate: string; toDate: string };
+export type OperationsAnalyticsFilters = { fromDate?: string; toDate?: string };
 export type OperationsCurrencyAmount = { currencyCode: string; count: number; amount: number };
 export type OperationsSalesReport = {
   branchId: string;
