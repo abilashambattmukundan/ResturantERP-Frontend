@@ -57,6 +57,13 @@ export function OperationsPulsePage() {
   const unbalancedJournals = data?.journals.filter(item => Math.abs(item.totalDebits - item.totalCredits) > 0.01) ?? [];
   const peakHours = sales.data?.peakHours ?? [];
   const peakMaximum = Math.max(1, ...peakHours.map(item => item.orderCount));
+  const busiestHour = peakHours.length
+    ? peakHours.reduce((best, current) => current.orderCount > best.orderCount ? current : best)
+    : undefined;
+  const quietestHour = peakHours.length
+    ? peakHours.reduce((quietest, current) => current.orderCount < quietest.orderCount ? current : quietest)
+    : undefined;
+  const hasSalesActivity = (sales.data?.orderCount ?? 0) > 0;
 
   if (!branchId) return <div className="feature-page"><h1>Operations pulse</h1><div className="notice">Select an Operations-enabled branch to load live metrics.</div></div>;
 
@@ -120,6 +127,8 @@ export function OperationsPulsePage() {
           <article className="metric-card"><div className="metric-top"><span>Units sold</span></div><strong>{sales.data.unitsSoldByUnit.length ? sales.data.unitsSoldByUnit.map(item => item.quantity.toLocaleString() + ' ' + item.unitCode).join(' · ') : '—'}</strong><small>Quantities grouped by compatible measurement unit</small></article>
           <article className="metric-card span-two"><div className="metric-top"><span>Order value</span></div><strong>{sales.data.orderValueByCurrency.length ? sales.data.orderValueByCurrency.map(item => formatMoney(item.amount, item.currencyCode)).join(' · ') : '—'}</strong><small>Gross order value; currencies are kept separate</small></article>
           <article className="metric-card span-two"><div className="metric-top"><span>Captured payments</span></div><strong>{sales.data.capturedPaymentsByCurrency.length ? sales.data.capturedPaymentsByCurrency.map(item => formatMoney(item.amount, item.currencyCode)).join(' · ') : '—'}</strong><small>Verified captured transactions within the period</small></article>
+          <article className="metric-card"><div className="metric-top"><span>Busiest hour</span></div><strong>{hasSalesActivity && busiestHour ? hourLabel(busiestHour.hourOfDay) : '—'}</strong><small>{hasSalesActivity && busiestHour ? busiestHour.orderCount + ' orders' : 'No sales activity in this period'}</small></article>
+          <article className="metric-card"><div className="metric-top"><span>Quietest hour</span></div><strong>{hasSalesActivity && quietestHour ? hourLabel(quietestHour.hourOfDay) : '—'}</strong><small>{hasSalesActivity && quietestHour ? quietestHour.orderCount + ' orders' : 'No sales activity in this period'}</small></article>
         </div>
         <div className="feature-columns">
           <section className="feature-panel">
