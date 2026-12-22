@@ -155,9 +155,9 @@ export function OperationsPulsePage() {
             </tbody></table></div>
           </section>
           <section className="feature-panel">
-            <div className="feature-panel-heading"><div><h3>Top ordered products</h3><p>Top 10 by ordered subtotal before tax within each currency; quantities retain their measurement units.</p></div></div>
+            <div className="feature-panel-heading"><div><h3>Top ordered products</h3><p>Top 10 by pre-tax order-line subtotal before any order-level discount, within each currency; quantities retain their measurement units.</p></div></div>
             {sales.data.topProducts.length === 0 ? <div className="empty-state">No non-cancelled product sales in this period.</div> :
-              <div className="table-wrap"><table className="data-table"><thead><tr><th>Product</th><th>Units</th><th>Order lines</th><th>Ordered subtotal (excl. tax)</th></tr></thead><tbody>
+              <div className="table-wrap"><table className="data-table"><thead><tr><th>Product</th><th>Units</th><th>Order lines</th><th>Pre-tax line subtotal before order discount</th></tr></thead><tbody>
                 {sales.data.topProducts.map(item => <tr key={item.productId + item.currencyCode}><td>{item.productName}</td><td>{item.unitsSold} {item.unitCode}</td><td>{item.orderCount}</td><td>{formatMoney(item.lineRevenue, item.currencyCode)}</td></tr>)}
               </tbody></table></div>}
           </section>
