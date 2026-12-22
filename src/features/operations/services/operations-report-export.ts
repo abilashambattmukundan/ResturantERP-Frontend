@@ -1,4 +1,4 @@
-import type { OperationsSalesReport, OperationsWasteReport } from './operations-api';
+import type { OperationsDiscountReport, OperationsSalesReport, OperationsWasteReport } from './operations-api';
 
 type CsvRow = readonly (string | number | null | undefined)[];
 
@@ -83,6 +83,40 @@ export function buildWasteReportCsv(report: OperationsWasteReport): string {
     [],
     ['Daily waste trend', 'Local date', 'Currency', 'Record count', 'Estimated cost'],
     ...report.dailyTrend.map(item => ['Waste', item.localDate, item.currencyCode, item.recordCount, item.estimatedCost]),
+  ];
+  return csvDocument(rows);
+}
+
+export function buildDiscountReportCsv(report: OperationsDiscountReport): string {
+  const rows: CsvRow[] = [
+    ['RestaurantERP Operations Discount Performance Report'],
+    ['Branch ID', report.branchId],
+    ['From date', report.fromDate],
+    ['To date', report.toDate],
+    ['Branch time zone', report.timeZoneId],
+    ['Discounted orders', report.discountedOrderCount],
+    [],
+    [
+      'Policy ID', 'Policy name', 'Channel', 'Currency', 'Approval outcome',
+      'Discounted orders', 'Policy discount amount', 'Realized customer savings',
+      'Known pre-discount order value', 'Net order value', 'Cancelled orders',
+      'Orders with unknown historical savings', 'Estimated request dates',
+    ],
+    ...report.byPolicyChannelAndStatus.map(item => [
+      item.discountPolicyId ?? '',
+      item.discountPolicyName ?? 'Unnamed policy',
+      item.channel,
+      item.currencyCode,
+      item.approvalStatus,
+      item.discountedOrderCount,
+      item.policyDiscountAmount,
+      item.customerSavingsAmount,
+      item.knownPreDiscountOrderValue,
+      item.netOrderValue,
+      item.cancelledOrderCount,
+      item.ordersWithUnknownSavings,
+      item.estimatedRequestTimestampCount,
+    ]),
   ];
   return csvDocument(rows);
 }
