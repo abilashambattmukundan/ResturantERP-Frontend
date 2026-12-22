@@ -60,8 +60,9 @@ export function OperationsPulsePage() {
   const busiestHour = peakHours.length
     ? peakHours.reduce((best, current) => current.orderCount > best.orderCount ? current : best)
     : undefined;
-  const quietestHour = peakHours.length
-    ? peakHours.reduce((quietest, current) => current.orderCount < quietest.orderCount ? current : quietest)
+  const activeHours = peakHours.filter(item => item.orderCount > 0);
+  const quietestHour = activeHours.length
+    ? activeHours.reduce((quietest, current) => current.orderCount < quietest.orderCount ? current : quietest)
     : undefined;
   const hasSalesActivity = (sales.data?.orderCount ?? 0) > 0;
 
@@ -186,7 +187,7 @@ export function OperationsPulsePage() {
               </tbody></table></div>}
           </section>
           <section className="feature-panel">
-            <div className="feature-panel-heading"><div><h3>Most wasted products</h3><p>Grouped by product, unit and cost currency.</p></div></div>
+            <div className="feature-panel-heading"><div><h3>Most wasted products</h3><p>Top 10 by estimated batch cost within each currency; quantities retain their stock units.</p></div></div>
             {waste.data.mostWastedProducts.length === 0 ? <div className="empty-state">No waste product data in this period.</div> :
               <div className="table-wrap"><table className="data-table"><thead><tr><th>Product</th><th>Wasted</th><th>Currency</th><th>Estimated cost</th></tr></thead><tbody>
                 {waste.data.mostWastedProducts.map(item => <tr key={item.productId + item.unitCode + item.currencyCode}><td>{item.productName}</td><td>{item.wastedQuantity} {item.unitCode}</td><td>{item.currencyCode}</td><td>{formatMoney(item.estimatedCost, item.currencyCode)}</td></tr>)}
