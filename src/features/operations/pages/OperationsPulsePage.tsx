@@ -3,6 +3,11 @@ import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useQuery } from '@tanstack/react-query';
 import { operationsShiftsService } from '../services/operations-shifts-api';
 import { operationsAnalyticsService } from '../services/operations-api';
+import {
+  buildSalesReportCsv,
+  buildWasteReportCsv,
+  downloadOperationsReportCsv,
+} from '../services/operations-report-export';
 import { apiErrorMessage } from '../../../lib/api';
 import { useOperationsPulse } from '../hooks/use-operations-pulse';
 
@@ -87,7 +92,18 @@ export function OperationsPulsePage() {
     <section className="feature-panel">
       <div className="feature-panel-heading">
         <div><h2>Sales and food trends</h2><p>Order demand, captured payments, peak hours and top-selling products in the branch time zone.</p></div>
-        <span className="status-pill">{sales.data?.timeZoneId ?? 'Branch time zone'}</span>
+        <div className="action-row">
+          <span className="status-pill">{sales.data?.timeZoneId ?? 'Branch time zone'}</span>
+          <button
+            className="subtle-action"
+            type="button"
+            disabled={!sales.data}
+            onClick={() => sales.data && downloadOperationsReportCsv(
+              buildSalesReportCsv(sales.data),
+              'operations-sales-' + sales.data.fromDate + '-to-' + sales.data.toDate + '.csv',
+            )}
+          >Export sales CSV</button>
+        </div>
       </div>
       <div className="form-grid">
         <label>From date<input type="date" value={fromDate} max={toDate || undefined} onChange={event => setFromDate(event.target.value)} /></label>
@@ -131,7 +147,17 @@ export function OperationsPulsePage() {
     </section>
 
     <section className="feature-panel">
-      <div className="feature-panel-heading"><div><h2>Food waste analytics</h2><p>Posted waste records valued using the original stock batch unit cost. Results remain separated by currency.</p></div></div>
+      <div className="feature-panel-heading"><div><h2>Food waste analytics</h2><p>Posted waste records valued using the original stock batch unit cost. Results remain separated by currency.</p></div>
+        <button
+          className="subtle-action"
+          type="button"
+          disabled={!waste.data}
+          onClick={() => waste.data && downloadOperationsReportCsv(
+            buildWasteReportCsv(waste.data),
+            'operations-waste-' + waste.data.fromDate + '-to-' + waste.data.toDate + '.csv',
+          )}
+        >Export waste CSV</button>
+      </div>
       {waste.isLoading && <div className="empty-state">Loading waste analytics…</div>}
       {waste.isError && <div className="error-state">{apiErrorMessage(waste.error)}</div>}
       {waste.data && <>
