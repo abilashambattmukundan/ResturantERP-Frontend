@@ -204,8 +204,8 @@ export function OperationsPulsePage() {
         {discountOutcomes.length === 0 ? <div className="empty-state">No discount requests in this date range.</div> :
           <div className="table-wrap"><table className="data-table"><thead><tr>
             <th>Policy</th><th>Channel</th><th>Currency</th><th>Outcome</th><th>Orders</th>
-            <th>Policy discount</th><th>Customer savings</th><th>Known pre-discount value</th>
-            <th>Net order value</th><th>Cancelled</th><th>Unknown savings</th><th>Estimated request dates</th>
+            <th>Requested discount amount</th><th>Realized customer savings</th><th>Known pre-discount payable (incl. tax)</th>
+            <th>Discounted payable total (incl. tax)</th><th>Cancelled</th><th>Unknown savings</th><th>Estimated request dates</th>
           </tr></thead><tbody>
             {discountOutcomes.map((item, index) => <tr key={(item.discountPolicyId ?? 'policy') + item.channel + item.currencyCode + item.approvalStatus + index}>
               <td>{item.discountPolicyName ?? 'Unnamed policy'}</td>
