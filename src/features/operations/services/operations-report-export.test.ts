@@ -15,6 +15,7 @@ describe('Operations report CSV exports', () => {
         { unitCode: 'KG', unitDimension: 'Mass', quantity: 1.5 },
       ],
       orderValueByCurrency: [{ currencyCode: 'INR', count: 2, amount: 450 }],
+      cancelledOrdersByCurrency: [{ currencyCode: 'INR', count: 1, amount: 80 }],
       capturedPaymentsByCurrency: [{ currencyCode: 'USD', count: 1, amount: 20 }],
       refundedPaymentsByCurrency: [{ currencyCode: 'INR', count: 1, amount: 15 }],
       peakHours: [{ hourOfDay: 19, orderCount: 2 }],
@@ -35,6 +36,7 @@ describe('Operations report CSV exports', () => {
     expect(csv).toContain('"EA","Count","4"');
     expect(csv).toContain('"KG","Mass","1.5"');
     expect(csv).toContain('"USD","1","20"');
+    expect(csv).toContain('"Cancelled orders","INR","1","80"');
     expect(csv).toContain('"Completed refunds","INR","1","15"');
     expect(csv).toContain('"Burger, Deluxe"');
     expect(csv).toContain('\r\n');
