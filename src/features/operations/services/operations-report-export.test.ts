@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { OperationsSalesReport, OperationsWasteReport } from './operations-api';
-import { buildSalesReportCsv, buildWasteReportCsv } from './operations-report-export';
+import type { OperationsDiscountReport, OperationsSalesReport, OperationsWasteReport } from './operations-api';
+import { buildDiscountReportCsv, buildSalesReportCsv, buildWasteReportCsv } from './operations-report-export';
 
 describe('Operations report CSV exports', () => {
   it('exports sales totals without combining currencies or measurement units', () => {
@@ -44,6 +44,52 @@ describe('Operations report CSV exports', () => {
     expect(csv).toContain('\r\n');
   });
 
+  it('exports discount outcomes and net sales with legacy timestamp/savings flags', () => {
+    const report: OperationsDiscountReport = {
+      branchId: 'branch-1',
+      fromDate: '2026-12-01',
+      toDate: '2026-12-22',
+      timeZoneId: 'Asia/Kolkata',
+      discountedOrderCount: 2,
+      byPolicyChannelAndStatus: [
+        {
+          discountPolicyId: 'policy-1',
+          discountPolicyName: 'Happy Hour',
+          channel: 'DineIn',
+          currencyCode: 'INR',
+          approvalStatus: 'Approved',
+          discountedOrderCount: 1,
+          policyDiscountAmount: 10,
+          customerSavingsAmount: 11,
+          ordersWithUnknownSavings: 0,
+          knownPreDiscountOrderValue: 110,
+          netOrderValue: 99,
+          cancelledOrderCount: 0,
+          estimatedRequestTimestampCount: 0,
+        },
+        {
+          discountPolicyId: 'policy-2',
+          discountPolicyName: '=Legacy policy',
+          channel: 'Takeaway',
+          currencyCode: 'INR',
+          approvalStatus: 'Rejected',
+          discountedOrderCount: 1,
+          policyDiscountAmount: 20,
+          customerSavingsAmount: 0,
+          ordersWithUnknownSavings: 0,
+          knownPreDiscountOrderValue: 0,
+          netOrderValue: 0,
+          cancelledOrderCount: 0,
+          estimatedRequestTimestampCount: 1,
+        },
+      ],
+    };
+
+    const csv = buildDiscountReportCsv(report);
+    expect(csv).toContain('"Happy Hour","DineIn","INR","Approved","1","10","11","110","99"');
+    expect(csv).toContain("\"'=Legacy policy\",\"Takeaway\",\"INR\",\"Rejected\"");
+    expect(csv).toContain('"1","20","0","0","0","0","1"');
+  });
   it('exports waste costs by currency and neutralizes spreadsheet formulas', () => {
     const report: OperationsWasteReport = {
       branchId: 'branch-1',
