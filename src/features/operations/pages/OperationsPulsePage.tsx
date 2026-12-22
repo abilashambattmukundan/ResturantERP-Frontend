@@ -126,7 +126,8 @@ export function OperationsPulsePage() {
           <article className="metric-card"><div className="metric-top"><span>Non-cancelled orders</span></div><strong>{sales.data.orderCount}</strong><small>Orders created in the selected period</small></article>
           <article className="metric-card"><div className="metric-top"><span>Units sold</span></div><strong>{sales.data.unitsSoldByUnit.length ? sales.data.unitsSoldByUnit.map(item => item.quantity.toLocaleString() + ' ' + item.unitCode).join(' · ') : '—'}</strong><small>Quantities grouped by compatible measurement unit</small></article>
           <article className="metric-card span-two"><div className="metric-top"><span>Order value</span></div><strong>{sales.data.orderValueByCurrency.length ? sales.data.orderValueByCurrency.map(item => formatMoney(item.amount, item.currencyCode)).join(' · ') : '—'}</strong><small>Gross order value; currencies are kept separate</small></article>
-          <article className="metric-card span-two"><div className="metric-top"><span>Captured payments</span></div><strong>{sales.data.capturedPaymentsByCurrency.length ? sales.data.capturedPaymentsByCurrency.map(item => formatMoney(item.amount, item.currencyCode)).join(' · ') : '—'}</strong><small>Verified captured transactions within the period</small></article>
+          <article className="metric-card span-two"><div className="metric-top"><span>Gross captures</span></div><strong>{sales.data.capturedPaymentsByCurrency.length ? sales.data.capturedPaymentsByCurrency.map(item => formatMoney(item.amount, item.currencyCode)).join(' · ') : '—'}</strong><small>Successful captures, including payments refunded later; grouped by capture date</small></article>
+          <article className="metric-card span-two"><div className="metric-top"><span>Refunds processed</span></div><strong>{sales.data.refundedPaymentsByCurrency.length ? sales.data.refundedPaymentsByCurrency.map(item => formatMoney(item.amount, item.currencyCode)).join(' · ') : '—'}</strong><small>Completed refunds grouped by refund-processing date</small></article>
           <article className="metric-card"><div className="metric-top"><span>Busiest hour</span></div><strong>{hasSalesActivity && busiestHour ? hourLabel(busiestHour.hourOfDay) : '—'}</strong><small>{hasSalesActivity && busiestHour ? busiestHour.orderCount + ' orders' : 'No sales activity in this period'}</small></article>
           <article className="metric-card"><div className="metric-top"><span>Quietest hour</span></div><strong>{hasSalesActivity && quietestHour ? hourLabel(quietestHour.hourOfDay) : '—'}</strong><small>{hasSalesActivity && quietestHour ? quietestHour.orderCount + ' orders' : 'No sales activity in this period'}</small></article>
         </div>
@@ -201,7 +202,7 @@ export function OperationsPulsePage() {
       </>}
     </section>
 
-    {sales.data && <p className="muted-copy">Reports use {sales.data.timeZoneId} for date and hour grouping. Order value excludes cancelled orders; captured payments include only transactions currently marked captured. Waste cost is an estimate based on recorded batch unit costs.</p>}
+    {sales.data && <p className="muted-copy">Reports use {sales.data.timeZoneId} for date and hour grouping. Order value excludes cancelled orders; gross captures are grouped by capture date, while completed refunds are grouped by refund-processing date and shown separately rather than subtracted across mismatched periods. Waste cost is an estimate based on recorded batch unit costs.</p>}
   </div>;
 }
 
