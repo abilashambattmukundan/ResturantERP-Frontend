@@ -28,7 +28,7 @@ export function buildSalesReportCsv(report: OperationsSalesReport): string {
     ...report.orderValueByCurrency.map(item => ['Order value', item.currencyCode, item.count, item.amount]),
     [],
     ['Cancelled orders by cancellation date', 'Currency', 'Cancelled order count', 'Cancelled order value'],
-    ...report.cancelledOrdersByCurrency.map(item => ['Cancelled orders', item.currencyCode, item.count, item.amount]),
+    ...report.cancelledOrdersByCurrency.map(item => ['Requests later cancelled', item.currencyCode, item.count, item.amount]),
     [],
     ['Gross captures by capture date', 'Currency', 'Payment count', 'Amount'],
     ...report.capturedPaymentsByCurrency.map(item => ['Gross captures', item.currencyCode, item.count, item.amount]),
@@ -99,7 +99,7 @@ export function buildDiscountReportCsv(report: OperationsDiscountReport): string
     [
       'Policy ID', 'Policy name', 'Channel', 'Currency', 'Approval outcome',
       'Discounted orders', 'Requested discount amount', 'Realized customer savings',
-      'Known pre-discount payable including tax', 'Discounted payable total including tax', 'Cancelled orders',
+      'Known pre-discount payable including tax', 'Discounted payable total including tax', 'Requests later cancelled',
       'Orders with unknown historical savings', 'Estimated request dates',
     ],
     ...report.byPolicyChannelAndStatus.map(item => [
