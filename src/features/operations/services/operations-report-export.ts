@@ -5,7 +5,7 @@ type CsvRow = readonly (string | number | null | undefined)[];
 function csvCell(value: CsvRow[number]): string {
   if (value === null || value === undefined) return '""';
   let text = String(value);
-  if (typeof value === 'string' && /^[\s]*[=+@\- \t\r]/.test(text)) {
+  if (typeof value === 'string' && (/^[\t\r\n]/.test(text) || /^[\s]*[=+@\-]/.test(text))) {
     text = "'" + text;
   }
   return '"' + text.replace(/"/g, '""') + '"';
