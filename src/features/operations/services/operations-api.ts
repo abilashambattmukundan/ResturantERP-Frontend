@@ -97,3 +97,42 @@ export const paymentSettlementService = {
   payoutOffsets: async (branchId: string, from?: string, to?: string) =>
     (await api.get('/branches/' + branchId + '/accounting/payment-settlements/payout-offsets', { params: { from, to } })).data,
 };
+
+export type OperationsAnalyticsFilters = { fromDate: string; toDate: string };
+export type OperationsCurrencyAmount = { currencyCode: string; count: number; amount: number };
+export type OperationsSalesReport = {
+  branchId: string;
+  fromDate: string;
+  toDate: string;
+  timeZoneId: string;
+  orderCount: number;
+  unitsSold: number;
+  orderValueByCurrency: OperationsCurrencyAmount[];
+  capturedPaymentsByCurrency: OperationsCurrencyAmount[];
+  peakHours: Array<{ hourOfDay: number; orderCount: number }>;
+  dailySales: Array<{ localDate: string; currencyCode: string; orderCount: number; orderValue: number }>;
+  topProducts: Array<{ productName: string; currencyCode: string; unitsSold: number; lineRevenue: number; orderCount: number }>;
+};
+export type OperationsWasteReport = {
+  branchId: string;
+  fromDate: string;
+  toDate: string;
+  timeZoneId: string;
+  wasteRecordCount: number;
+  wasteLineCount: number;
+  estimatedCostByCurrency: OperationsCurrencyAmount[];
+  byCategory: Array<{ category: string; currencyCode: string; recordCount: number; lineCount: number; estimatedCost: number }>;
+  mostWastedProducts: Array<{ productName: string; unitCode: string; currencyCode: string; wastedQuantity: number; estimatedCost: number }>;
+  dailyTrend: Array<{ localDate: string; currencyCode: string; recordCount: number; estimatedCost: number }>;
+};
+
+export const operationsAnalyticsService = {
+  sales: async (branchId: string, filters: OperationsAnalyticsFilters) =>
+    (await api.get<OperationsSalesReport>(
+      '/branches/' + branchId + '/operations/reports/sales', { params: filters },
+    )).data,
+  waste: async (branchId: string, filters: OperationsAnalyticsFilters) =>
+    (await api.get<OperationsWasteReport>(
+      '/branches/' + branchId + '/operations/reports/waste', { params: filters },
+    )).data,
+};
