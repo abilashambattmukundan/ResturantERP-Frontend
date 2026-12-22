@@ -88,7 +88,7 @@ describe('Operations report CSV exports', () => {
     const csv = buildDiscountReportCsv(report);
     expect(csv).toContain('"Happy Hour","DineIn","INR","Approved","1","10","11","110","99"');
     expect(csv).toContain("\"'=Legacy policy\",\"Takeaway\",\"INR\",\"Rejected\"");
-    expect(csv).toContain('"1","20","0","0","0","0","1"');
+    expect(csv).toContain('"1","20","0","0","0","0","0","1"');
   });
   it('exports waste costs by currency and neutralizes spreadsheet formulas', () => {
     const report: OperationsWasteReport = {
