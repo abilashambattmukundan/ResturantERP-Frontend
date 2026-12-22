@@ -38,7 +38,7 @@ describe('Operations report CSV exports', () => {
     expect(csv).toContain('"EA","Count","4"');
     expect(csv).toContain('"KG","Mass","1.5"');
     expect(csv).toContain('"USD","1","20"');
-    expect(csv).toContain('"Cancelled orders","INR","1","80"');
+    expect(csv).toContain('"Requests later cancelled","INR","1","80"');
     expect(csv).toContain('"Sales channel","DineIn","INR","2","450"');
     expect(csv).toContain('"Completed refunds","INR","1","15"');
     expect(csv).toContain('"Burger, Deluxe"');
