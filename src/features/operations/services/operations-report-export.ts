@@ -98,8 +98,8 @@ export function buildDiscountReportCsv(report: OperationsDiscountReport): string
     [],
     [
       'Policy ID', 'Policy name', 'Channel', 'Currency', 'Approval outcome',
-      'Discounted orders', 'Policy discount amount', 'Realized customer savings',
-      'Known pre-discount order value', 'Net order value', 'Cancelled orders',
+      'Discounted orders', 'Requested discount amount', 'Realized customer savings',
+      'Known pre-discount payable including tax', 'Discounted payable total including tax', 'Cancelled orders',
       'Orders with unknown historical savings', 'Estimated request dates',
     ],
     ...report.byPolicyChannelAndStatus.map(item => [
