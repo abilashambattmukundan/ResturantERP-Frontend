@@ -111,7 +111,7 @@ export type OperationsSalesReport = {
   capturedPaymentsByCurrency: OperationsCurrencyAmount[];
   peakHours: Array<{ hourOfDay: number; orderCount: number }>;
   dailySales: Array<{ localDate: string; currencyCode: string; orderCount: number; orderValue: number }>;
-  topProducts: Array<{ productName: string; currencyCode: string; unitsSold: number; lineRevenue: number; orderCount: number }>;
+  topProducts: Array<{ productId: string; productName: string; currencyCode: string; unitsSold: number; lineRevenue: number; orderCount: number }>;
 };
 export type OperationsWasteReport = {
   branchId: string;
@@ -122,7 +122,7 @@ export type OperationsWasteReport = {
   wasteLineCount: number;
   estimatedCostByCurrency: OperationsCurrencyAmount[];
   byCategory: Array<{ category: string; currencyCode: string; recordCount: number; lineCount: number; estimatedCost: number }>;
-  mostWastedProducts: Array<{ productName: string; unitCode: string; currencyCode: string; wastedQuantity: number; estimatedCost: number }>;
+  mostWastedProducts: Array<{ productId: string; productName: string; unitCode: string; currencyCode: string; wastedQuantity: number; estimatedCost: number }>;
   dailyTrend: Array<{ localDate: string; currencyCode: string; recordCount: number; estimatedCost: number }>;
 };
 
