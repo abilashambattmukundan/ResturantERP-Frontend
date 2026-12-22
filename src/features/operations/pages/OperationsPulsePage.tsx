@@ -49,6 +49,13 @@ export function OperationsPulsePage() {
     }),
     enabled: Boolean(branchId && rangeValid),
   });
+  const discounts = useQuery({
+    queryKey: ['operations', 'analytics-discounts', branchId, fromDate, toDate],
+    queryFn: () => operationsAnalyticsService.discounts(branchId!, {
+      fromDate: fromDate || undefined, toDate: toDate || undefined,
+    }),
+    enabled: Boolean(branchId && rangeValid),
+  });
 
   const data = pulse.data;
   const openPurchaseOrders = data?.purchaseOrders.filter(item => !['received', 'cancelled', 'closed'].includes(item.status.toLowerCase())) ?? [];
@@ -116,7 +123,7 @@ export function OperationsPulsePage() {
       <div className="form-grid">
         <label>From date<input type="date" value={fromDate} max={toDate || undefined} onChange={event => setFromDate(event.target.value)} /></label>
         <label>To date<input type="date" value={toDate} min={fromDate || undefined} onChange={event => setToDate(event.target.value)} /></label>
-        <div className="action-row"><button className="subtle-action" type="button" disabled={sales.isFetching || waste.isFetching || !rangeValid} onClick={() => { void sales.refetch(); void waste.refetch(); }}>Refresh reports</button></div>
+        <div className="action-row"><button className="subtle-action" type="button" disabled={sales.isFetching || waste.isFetching || discounts.isFetching || !rangeValid} onClick={() => { void sales.refetch(); void waste.refetch(); void discounts.refetch(); }}>Refresh reports</button></div>
       </div>
       <p className="muted-copy">Report period: {sales.data?.fromDate ?? 'Branch-local default'} — {sales.data?.toDate ?? 'Branch-local today'}.</p>
       {!rangeValid && <p className="error-text" role="alert">Choose a valid date range. The start date must not be later than the end date.</p>}
@@ -162,6 +169,28 @@ export function OperationsPulsePage() {
               {sales.data.dailySales.map((item, index) => <tr key={item.localDate + item.currencyCode + index}><td>{item.localDate}</td><td>{item.currencyCode}</td><td>{item.orderCount}</td><td>{formatMoney(item.orderValue, item.currencyCode)}</td></tr>)}
             </tbody></table></div>}
         </section>
+      </>}
+    </section>
+
+    <section className="feature-panel">
+      <div className="feature-panel-heading">
+        <div><h2>Discount performance</h2><p>Approval outcomes, policy discount values and realized sales impact, grouped by policy, channel and currency.</p></div>
+        <button
+          className="subtle-action"
+          type="button"
+          disabled={!discounts.data}
+          onClick={() => discounts.data && downloadOperationsReportCsv(
+            buildDiscountReportCsv(discounts.data),
+            'operations-discounts-' + discounts.data.fromDate + '-to-' + discounts.data.toDate + '.csv',
+          )}
+        >Export discounts CSV</button>
+      </div>
+      {discounts.isLoading && <div className="empty-state">Loading discount performance…</div>}
+      {discounts.isError && <div className="error-state">{apiErrorMessage(discounts.error)}</div>}
+      {discounts.data && <>
+        <div className="metric-grid">
+          {#none}
+        </div>
       </>}
     </section>
 
