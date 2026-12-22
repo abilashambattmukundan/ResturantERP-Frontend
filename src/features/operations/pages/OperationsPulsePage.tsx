@@ -138,9 +138,9 @@ export function OperationsPulsePage() {
       {sales.isError && <div className="error-state">{apiErrorMessage(sales.error)}</div>}
       {sales.data && <>
         <div className="metric-grid">
-          <article className="metric-card"><div className="metric-top"><span>Realized sales orders</span></div><strong>{sales.data.orderCount}</strong><small>Non-cancelled orders without pending or rejected discounts</small></article>
+          <article className="metric-card"><div className="metric-top"><span>Sales-eligible orders</span></div><strong>{sales.data.orderCount}</strong><small>Non-cancelled orders with no discount or an approved/automatic discount</small></article>
           <article className="metric-card"><div className="metric-top"><span>Units sold</span></div><strong>{sales.data.unitsSoldByUnit.length ? sales.data.unitsSoldByUnit.map(item => item.quantity.toLocaleString() + ' ' + item.unitCode).join(' · ') : '—'}</strong><small>Quantities grouped by compatible measurement unit</small></article>
-          <article className="metric-card span-two"><div className="metric-top"><span>Order value</span></div><strong>{sales.data.orderValueByCurrency.length ? sales.data.orderValueByCurrency.map(item => formatMoney(item.amount, item.currencyCode)).join(' · ') : '—'}</strong><small>Approved/automatic discount orders only; pending/rejected requests are excluded</small></article>
+          <article className="metric-card span-two"><div className="metric-top"><span>Order value</span></div><strong>{sales.data.orderValueByCurrency.length ? sales.data.orderValueByCurrency.map(item => formatMoney(item.amount, item.currencyCode)).join(' · ') : '—'}</strong><small>No discount or approved/automatic discount; pending/rejected requests are excluded</small></article>
           <article className="metric-card span-two"><div className="metric-top"><span>Cancelled orders</span></div><strong>{sales.data.cancelledOrdersByCurrency.length ? sales.data.cancelledOrdersByCurrency.map(item => item.count + ' · ' + formatMoney(item.amount, item.currencyCode)).join(' · ') : '—'}</strong><small>Orders cancelled during the selected period, grouped by cancellation date</small></article>
           <article className="metric-card span-two"><div className="metric-top"><span>Gross captures</span></div><strong>{sales.data.capturedPaymentsByCurrency.length ? sales.data.capturedPaymentsByCurrency.map(item => formatMoney(item.amount, item.currencyCode)).join(' · ') : '—'}</strong><small>Successful captures, including payments refunded later; grouped by capture date</small></article>
           <article className="metric-card span-two"><div className="metric-top"><span>Refunds processed</span></div><strong>{sales.data.refundedPaymentsByCurrency.length ? sales.data.refundedPaymentsByCurrency.map(item => formatMoney(item.amount, item.currencyCode)).join(' · ') : '—'}</strong><small>Completed refunds grouped by refund-processing date</small></article>
@@ -274,7 +274,7 @@ export function OperationsPulsePage() {
       </>}
     </section>
 
-    {sales.data && <p className="muted-copy">Reports use {sales.data.timeZoneId} for date and hour grouping. Realized order value excludes cancelled orders and pending/rejected discount requests; cancellations are reported separately by cancellation date; gross captures are grouped by capture date, while completed refunds are grouped by refund-processing date and shown separately rather than subtracted across mismatched periods. Waste cost is an estimate based on recorded batch unit costs.</p>}
+    {sales.data && <p className="muted-copy">Reports use {sales.data.timeZoneId} for date and hour grouping. Order value excludes cancelled orders and pending/rejected discount requests; cancellations are reported separately by cancellation date; gross captures are grouped by capture date, while completed refunds are grouped by refund-processing date and shown separately rather than subtracted across mismatched periods. Waste cost is an estimate based on recorded batch unit costs.</p>}
   </div>;
 }
 
