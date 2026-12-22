@@ -17,6 +17,23 @@ export interface ProvisionTokenDisplayDeviceResponse extends TokenDisplayDevice 
   credential: string;
 }
 
+export interface TokenDisplayScreenSettings {
+  branchId: string;
+  headerText: string;
+  subheaderText: string;
+  footerText: string;
+  accentColor: string;
+  backgroundColor: string;
+  textColor: string;
+  layoutStyle: 'grid' | 'list';
+  showEstimatedWait: boolean;
+  estimatedWaitMinutes: number;
+  refreshIntervalSeconds: number;
+  updatedAtUtc: string;
+}
+
+export type TokenDisplayScreenSettingsRequest = Omit<TokenDisplayScreenSettings, 'branchId' | 'updatedAtUtc'>;
+
 export interface TokenDisplayPublicOrder {
   orderNumber: string;
   status: string;
@@ -50,8 +67,17 @@ export const tokenDisplayService = {
   revokeDevice: async (branchId: string, deviceId: string) =>
     api.patch('/branches/' + branchId + '/token-display/devices/' + deviceId + '/revoke'),
 
+  getScreenSettings: async (branchId: string) =>
+    (await api.get<TokenDisplayScreenSettings>('/branches/' + branchId + '/token-display/settings')).data,
+
+  updateScreenSettings: async (branchId: string, settings: TokenDisplayScreenSettingsRequest) =>
+    (await api.put<TokenDisplayScreenSettings>(
+      '/branches/' + branchId + '/token-display/settings',
+      settings,
+    )).data,
+
   publicOrders: async (branchId: string, credential: string) =>
-    (await publicApi.get<{ branchId: string; generatedAtUtc: string; orders: TokenDisplayPublicOrder[] }>(
+    (await publicApi.get<{ branchId: string; generatedAtUtc: string; settings: TokenDisplayScreenSettings; orders: TokenDisplayPublicOrder[] }>(
       '/public/branches/' + branchId + '/token-display/orders',
       { headers: { 'X-Token-Display-Key': credential } },
     )).data,
