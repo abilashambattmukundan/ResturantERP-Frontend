@@ -48,6 +48,9 @@ export function buildSalesReportCsv(report: OperationsSalesReport): string {
       item.unitsSold, item.lineRevenue, item.orderCount,
     ]),
     [],
+    ['Sales by channel', 'Channel', 'Currency', 'Order count', 'Order value'],
+    ...report.salesByChannel.map(item => ['Sales channel', item.channel, item.currencyCode, item.orderCount, item.orderValue]),
+    [],
     ['Daily sales', 'Local date', 'Currency', 'Order count', 'Order value'],
     ...report.dailySales.map(item => ['Sales', item.localDate, item.currencyCode, item.orderCount, item.orderValue]),
   ];
