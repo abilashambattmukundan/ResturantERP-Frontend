@@ -31,6 +31,15 @@ describe('operations API service', () => {
     );
   });
 
+  it('loads discount performance for the selected branch and date range', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: {} } as never);
+    const filters = { fromDate: '2026-12-01', toDate: '2026-12-22' };
+    await operationsAnalyticsService.discounts('branch-1', filters);
+    expect(api.get).toHaveBeenCalledWith(
+      '/branches/branch-1/operations/reports/discounts', { params: filters },
+    );
+  });
+
   it('imports a Razorpay settlement through the branch accounting API', async () => {
     vi.mocked(api.post).mockResolvedValue({ data: {} } as never);
     const body = { idempotencyKey: 'settlement-1', providerSettlementId: 'set_1', lines: [] };
