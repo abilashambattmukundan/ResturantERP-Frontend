@@ -52,4 +52,21 @@ describe('guest ordering API', () => {
       headers: { 'X-Guest-Order-Token': 'guest-token' },
     });
   });
+
+  it('creates a guest table-service request using the one-time QR token', async () => {
+    vi.mocked(publicApi.post).mockResolvedValue({
+      data: { id: 'request-1', tableCode: 'A01', status: 'Open' },
+    } as never);
+    const body = {
+      guestToken: 'one-time-table-token',
+      requestType: 'Water' as const,
+      guestName: 'Guest',
+      note: 'Please bring water',
+    };
+    await expect(guestOrderingService.createServiceRequest(body)).resolves.toMatchObject({
+      id: 'request-1',
+      tableCode: 'A01',
+    });
+    expect(publicApi.post).toHaveBeenCalledWith('/public/dining/guest-service-requests', body);
+  });
 });
