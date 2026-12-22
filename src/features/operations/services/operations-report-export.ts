@@ -5,14 +5,14 @@ type CsvRow = readonly (string | number | null | undefined)[];
 function csvCell(value: CsvRow[number]): string {
   if (value === null || value === undefined) return '""';
   let text = String(value);
-  if (typeof value === 'string' && /^[\\s]*[=+@\\-\\t\\r]/.test(text)) {
+  if (typeof value === 'string' && /^[\s]*[=+@\- \t\r]/.test(text)) {
     text = "'" + text;
   }
   return '"' + text.replace(/"/g, '""') + '"';
 }
 
 function csvDocument(rows: readonly CsvRow[]): string {
-  return '\\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\\r\\n') + '\\r\\n';
+  return '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
 
 export function buildSalesReportCsv(report: OperationsSalesReport): string {
@@ -88,5 +88,5 @@ export function downloadOperationsReportCsv(csv: string, filename: string): void
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }
