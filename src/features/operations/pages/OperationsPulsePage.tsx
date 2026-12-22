@@ -1,27 +1,69 @@
+import { useState } from 'react';
 import { useCurrentBranchId } from '../../../lib/use-branch';
 import { useQuery } from '@tanstack/react-query';
 import { operationsShiftsService } from '../services/operations-shifts-api';
+import { operationsAnalyticsService } from '../services/operations-api';
 import { apiErrorMessage } from '../../../lib/api';
 import { useOperationsPulse } from '../hooks/use-operations-pulse';
+
+function localDateInput(value: Date): string {
+  const year = value.getFullYear();
+  const month = String(value.getMonth() + 1).padStart(2, '0');
+  const day = String(value.getDate()).padStart(2, '0');
+  return year + '-' + month + '-' + day;
+}
+
+function formatMoney(amount: number, currencyCode: string): string {
+  try {
+    return new Intl.NumberFormat(undefined, { style: 'currency', currency: currencyCode }).format(amount);
+  } catch {
+    return currencyCode + ' ' + amount.toFixed(2);
+  }
+}
+
+function hourLabel(hour: number): string {
+  return String(hour).padStart(2, '0') + ':00';
+}
 
 export function OperationsPulsePage() {
   const branchId = useCurrentBranchId();
   const pulse = useOperationsPulse(branchId);
+  const [toDate, setToDate] = useState(() => localDateInput(new Date()));
+  const [fromDate, setFromDate] = useState(() => {
+    const start = new Date();
+    start.setDate(start.getDate() - 29);
+    return localDateInput(start);
+  });
+  const rangeValid = Boolean(fromDate && toDate && fromDate <= toDate);
+
   const summary = useQuery({
     queryKey: ['operations', 'pulse-summary', branchId],
     queryFn: () => operationsShiftsService.pulse(branchId),
     enabled: Boolean(branchId),
   });
+  const sales = useQuery({
+    queryKey: ['operations', 'analytics-sales', branchId, fromDate, toDate],
+    queryFn: () => operationsAnalyticsService.sales(branchId!, { fromDate, toDate }),
+    enabled: Boolean(branchId && rangeValid),
+  });
+  const waste = useQuery({
+    queryKey: ['operations', 'analytics-waste', branchId, fromDate, toDate],
+    queryFn: () => operationsAnalyticsService.waste(branchId!, { fromDate, toDate }),
+    enabled: Boolean(branchId && rangeValid),
+  });
+
   const data = pulse.data;
   const openPurchaseOrders = data?.purchaseOrders.filter(item => !['received', 'cancelled', 'closed'].includes(item.status.toLowerCase())) ?? [];
   const openInvoices = data?.invoices.filter(item => item.outstandingAmount > 0) ?? [];
   const unmatchedStock = data?.inventory.filter(item => item.onHand <= 0) ?? [];
   const unbalancedJournals = data?.journals.filter(item => Math.abs(item.totalDebits - item.totalCredits) > 0.01) ?? [];
+  const peakHours = sales.data?.peakHours ?? [];
+  const peakMaximum = Math.max(1, ...peakHours.map(item => item.orderCount));
 
   if (!branchId) return <div className="feature-page"><h1>Operations pulse</h1><div className="notice">Select an Operations-enabled branch to load live metrics.</div></div>;
 
   return <div className="feature-page">
-    <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line"/>BRANCH CONTROL</div><h1>Operations pulse</h1><p>Live inventory, purchasing, supplier liabilities and ledger health from branch APIs.</p></div><button className="subtle-action" onClick={() => pulse.refetch()}>Refresh data</button></div>
+    <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-line"/>BRANCH CONTROL</div><h1>Operations pulse</h1><p>Live inventory, purchasing, supplier liabilities and ledger health from branch APIs.</p></div><button className="subtle-action" onClick={() => void pulse.refetch()}>Refresh data</button></div>
     {pulse.isLoading && <div className="empty-state">Loading live branch operations…</div>}
     {pulse.isError && <div className="error-state">{apiErrorMessage(pulse.error)}</div>}
     {summary.isError && <div className="notice">Live service and shift summary is unavailable: {apiErrorMessage(summary.error)}</div>}
@@ -48,5 +90,92 @@ export function OperationsPulsePage() {
         </section>
       </div>
     </>}
+
+    <section className="feature-panel">
+      <div className="feature-panel-heading">
+        <div><h2>Sales and food trends</h2><p>Order demand, captured payments, peak hours and top-selling products in the branch time zone.</p></div>
+        <span className="status-pill">{sales.data?.timeZoneId ?? 'Branch time zone'}</span>
+      </div>
+      <div className="form-grid">
+        <label>From date<input type="date" value={fromDate} max={toDate || undefined} onChange={event => setFromDate(event.target.value)} /></label>
+        <label>To date<input type="date" value={toDate} min={fromDate || undefined} onChange={event => setToDate(event.target.value)} /></label>
+        <div className="action-row"><button className="subtle-action" type="button" disabled={sales.isFetching || waste.isFetching || !rangeValid} onClick={() => { void sales.refetch(); void waste.refetch(); }}>Refresh reports</button></div>
+      </div>
+      {!rangeValid && <p className="error-text" role="alert">Choose a valid date range. The start date must not be later than the end date.</p>}
+      {sales.isLoading && <div className="empty-state">Loading sales analytics…</div>}
+      {sales.isError && <div className="error-state">{apiErrorMessage(sales.error)}</div>}
+      {sales.data && <>
+        <div className="metric-grid">
+          <article className="metric-card"><div className="metric-top"><span>Non-cancelled orders</span></div><strong>{sales.data.orderCount}</strong><small>Orders created in the selected period</small></article>
+          <article className="metric-card"><div className="metric-top"><span>Units sold</span></div><strong>{sales.data.unitsSold.toLocaleString()}</strong><small>Quantities from non-cancelled order lines</small></article>
+          <article className="metric-card span-two"><div className="metric-top"><span>Order value</span></div><strong>{sales.data.orderValueByCurrency.length ? sales.data.orderValueByCurrency.map(item => formatMoney(item.amount, item.currencyCode)).join(' · ') : '—'}</strong><small>Gross order value; currencies are kept separate</small></article>
+          <article className="metric-card span-two"><div className="metric-top"><span>Captured payments</span></div><strong>{sales.data.capturedPaymentsByCurrency.length ? sales.data.capturedPaymentsByCurrency.map(item => formatMoney(item.amount, item.currencyCode)).join(' · ') : '—'}</strong><small>Verified captured transactions within the period</small></article>
+        </div>
+        <div className="feature-columns">
+          <section className="feature-panel">
+            <div className="feature-panel-heading"><div><h3>Peak order hours</h3><p>Order count by local branch hour (24-hour clock).</p></div></div>
+            <div className="table-wrap"><table className="data-table"><thead><tr><th>Hour</th><th>Demand</th><th>Orders</th></tr></thead><tbody>
+              {peakHours.map(hour => <tr key={hour.hourOfDay}><td>{hourLabel(hour.hourOfDay)}</td><td><progress max={peakMaximum} value={hour.orderCount} aria-label={hourLabel(hour.hourOfDay) + ' order count'} /></td><td>{hour.orderCount}</td></tr>)}
+            </tbody></table></div>
+          </section>
+          <section className="feature-panel">
+            <div className="feature-panel-heading"><div><h3>Top-selling products</h3><p>Top 10 by units sold, split by currency.</p></div></div>
+            {sales.data.topProducts.length === 0 ? <div className="empty-state">No non-cancelled product sales in this period.</div> :
+              <div className="table-wrap"><table className="data-table"><thead><tr><th>Product</th><th>Units</th><th>Order lines</th><th>Line value</th></tr></thead><tbody>
+                {sales.data.topProducts.map((item, index) => <tr key={item.productName + item.currencyCode + index}><td>{item.productName}</td><td>{item.unitsSold}</td><td>{item.orderCount}</td><td>{formatMoney(item.lineRevenue, item.currencyCode)}</td></tr>)}
+              </tbody></table></div>}
+          </section>
+        </div>
+        <section className="feature-panel">
+          <div className="feature-panel-heading"><div><h3>Daily sales trend</h3><p>Local business date and currency-specific order value.</p></div></div>
+          {sales.data.dailySales.length === 0 ? <div className="empty-state">No sales in this date range.</div> :
+            <div className="table-wrap"><table className="data-table"><thead><tr><th>Local date</th><th>Currency</th><th>Orders</th><th>Order value</th></tr></thead><tbody>
+              {sales.data.dailySales.map((item, index) => <tr key={item.localDate + item.currencyCode + index}><td>{item.localDate}</td><td>{item.currencyCode}</td><td>{item.orderCount}</td><td>{formatMoney(item.orderValue, item.currencyCode)}</td></tr>)}
+            </tbody></table></div>}
+        </section>
+      </>}
+    </section>
+
+    <section className="feature-panel">
+      <div className="feature-panel-heading"><div><h2>Food waste analytics</h2><p>Posted waste records valued using the original stock batch unit cost. Results remain separated by currency.</p></div></div>
+      {waste.isLoading && <div className="empty-state">Loading waste analytics…</div>}
+      {waste.isError && <div className="error-state">{apiErrorMessage(waste.error)}</div>}
+      {waste.data && <>
+        <div className="metric-grid">
+          <article className="metric-card"><div className="metric-top"><span>Waste records</span></div><strong>{waste.data.wasteRecordCount}</strong><small>Posted records in the selected period</small></article>
+          <article className="metric-card"><div className="metric-top"><span>Waste lines</span></div><strong>{waste.data.wasteLineCount}</strong><small>Batch-level waste entries</small></article>
+          <article className="metric-card span-two"><div className="metric-top"><span>Estimated waste cost</span></div><strong>{waste.data.estimatedCostByCurrency.length ? waste.data.estimatedCostByCurrency.map(item => formatMoney(item.amount, item.currencyCode)).join(' · ') : '—'}</strong><small>Quantity multiplied by original batch unit cost</small></article>
+        </div>
+        <div className="feature-columns">
+          <section className="feature-panel">
+            <div className="feature-panel-heading"><div><h3>Waste by category</h3><p>Category counts and estimated cost.</p></div></div>
+            {waste.data.byCategory.length === 0 ? <div className="empty-state">No posted waste records in this period.</div> :
+              <div className="table-wrap"><table className="data-table"><thead><tr><th>Category</th><th>Currency</th><th>Records</th><th>Lines</th><th>Estimated cost</th></tr></thead><tbody>
+                {waste.data.byCategory.map((item, index) => <tr key={item.category + item.currencyCode + index}><td>{formatLabel(item.category)}</td><td>{item.currencyCode}</td><td>{item.recordCount}</td><td>{item.lineCount}</td><td>{formatMoney(item.estimatedCost, item.currencyCode)}</td></tr>)}
+              </tbody></table></div>}
+          </section>
+          <section className="feature-panel">
+            <div className="feature-panel-heading"><div><h3>Most wasted products</h3><p>Grouped by product, unit and cost currency.</p></div></div>
+            {waste.data.mostWastedProducts.length === 0 ? <div className="empty-state">No waste product data in this period.</div> :
+              <div className="table-wrap"><table className="data-table"><thead><tr><th>Product</th><th>Wasted</th><th>Currency</th><th>Estimated cost</th></tr></thead><tbody>
+                {waste.data.mostWastedProducts.map((item, index) => <tr key={item.productName + item.unitCode + item.currencyCode + index}><td>{item.productName}</td><td>{item.wastedQuantity} {item.unitCode}</td><td>{item.currencyCode}</td><td>{formatMoney(item.estimatedCost, item.currencyCode)}</td></tr>)}
+              </tbody></table></div>}
+          </section>
+        </div>
+        <section className="feature-panel">
+          <div className="feature-panel-heading"><div><h3>Daily waste trend</h3><p>Waste costs grouped by local business date and currency.</p></div></div>
+          {waste.data.dailyTrend.length === 0 ? <div className="empty-state">No waste trend data in this period.</div> :
+            <div className="table-wrap"><table className="data-table"><thead><tr><th>Local date</th><th>Currency</th><th>Records</th><th>Estimated cost</th></tr></thead><tbody>
+              {waste.data.dailyTrend.map((item, index) => <tr key={item.localDate + item.currencyCode + index}><td>{item.localDate}</td><td>{item.currencyCode}</td><td>{item.recordCount}</td><td>{formatMoney(item.estimatedCost, item.currencyCode)}</td></tr>)}
+            </tbody></table></div>}
+        </section>
+      </>}
+    </section>
+
+    {sales.data && <p className="muted-copy">Reports use {sales.data.timeZoneId} for date and hour grouping. Order value excludes cancelled orders; captured payments include only transactions currently marked captured. Waste cost is an estimate based on recorded batch unit costs.</p>}
   </div>;
+}
+
+function formatLabel(value: string): string {
+  return value.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[-_]/g, ' ');
 }
