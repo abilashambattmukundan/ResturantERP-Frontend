@@ -181,7 +181,7 @@ export function OperationsPulsePage() {
 
     <section className="feature-panel">
       <div className="feature-panel-heading">
-        <div><h2>Discount performance</h2><p>Approval outcomes, policy discount values and realized sales impact, grouped by policy, channel and currency.</p></div>
+        <div><h2>Discount performance</h2><p>Discount requests made during the selected period, grouped by approval outcome, policy, channel and currency.</p></div>
         <button
           className="subtle-action"
           type="button"
@@ -205,7 +205,7 @@ export function OperationsPulsePage() {
           <div className="table-wrap"><table className="data-table"><thead><tr>
             <th>Policy</th><th>Channel</th><th>Currency</th><th>Outcome</th><th>Orders</th>
             <th>Policy discount</th><th>Customer savings</th><th>Known pre-discount value</th>
-            <th>Net order value</th><th>Cancelled</th><th>Unknown savings</th>
+            <th>Net order value</th><th>Cancelled</th><th>Unknown savings</th><th>Estimated request dates</th>
           </tr></thead><tbody>
             {discountOutcomes.map((item, index) => <tr key={(item.discountPolicyId ?? 'policy') + item.channel + item.currencyCode + item.approvalStatus + index}>
               <td>{item.discountPolicyName ?? 'Unnamed policy'}</td>
@@ -219,10 +219,11 @@ export function OperationsPulsePage() {
               <td>{formatMoney(item.netOrderValue, item.currencyCode)}</td>
               <td>{item.cancelledOrderCount}</td>
               <td>{item.ordersWithUnknownSavings}</td>
+              <td>{item.estimatedRequestTimestampCount}</td>
             </tr>)}
           </tbody></table></div>}
         <p className="muted-copy">
-          Policy discount amounts use the policy's discountable base; customer savings measure the actual reduction in payable total, including any tax reduction. Pending and rejected requests are excluded from realized savings and net order value. Historical request dates backfilled from order creation are estimated ({estimatedDiscountRequestDates} rows in this period); legacy customer savings that were never stored are reported as unknown.
+          Policy discount amounts use the policy's discountable base; customer savings measure the actual reduction in payable total, including any tax reduction. Pending and rejected requests are excluded from realized savings and net order value. Historical request dates backfilled from order creation are estimates ({estimatedDiscountRequestDates} rows in this period). Legacy customer savings that were never stored are not reconstructed and are reported as unknown.
         </p>
       </>}
     </section>
