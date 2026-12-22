@@ -129,6 +129,30 @@ export type OperationsWasteReport = {
   dailyTrend: Array<{ localDate: string; currencyCode: string; recordCount: number; estimatedCost: number }>;
 };
 
+export type OperationsDiscountPerformance = {
+  discountPolicyId?: string | null;
+  discountPolicyName?: string | null;
+  channel: string;
+  currencyCode: string;
+  approvalStatus: 'NotRequired' | 'Pending' | 'Approved' | 'Rejected';
+  discountedOrderCount: number;
+  policyDiscountAmount: number;
+  customerSavingsAmount: number;
+  ordersWithUnknownSavings: number;
+  knownPreDiscountOrderValue: number;
+  netOrderValue: number;
+  cancelledOrderCount: number;
+  estimatedRequestTimestampCount: number;
+};
+export type OperationsDiscountReport = {
+  branchId: string;
+  fromDate: string;
+  toDate: string;
+  timeZoneId: string;
+  discountedOrderCount: number;
+  byPolicyChannelAndStatus: OperationsDiscountPerformance[];
+};
+
 export const operationsAnalyticsService = {
   sales: async (branchId: string, filters: OperationsAnalyticsFilters) =>
     (await api.get<OperationsSalesReport>(
@@ -137,5 +161,9 @@ export const operationsAnalyticsService = {
   waste: async (branchId: string, filters: OperationsAnalyticsFilters) =>
     (await api.get<OperationsWasteReport>(
       '/branches/' + branchId + '/operations/reports/waste', { params: filters },
+    )).data,
+  discounts: async (branchId: string, filters: OperationsAnalyticsFilters) =>
+    (await api.get<OperationsDiscountReport>(
+      '/branches/' + branchId + '/operations/reports/discounts', { params: filters },
     )).data,
 };
