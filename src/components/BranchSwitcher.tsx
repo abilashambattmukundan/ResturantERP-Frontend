@@ -2,16 +2,19 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getApplicationBranches } from '../lib/identity';
 import { currentApp } from '../config/apps';
-import { activeAccount } from '../lib/auth';
+import { currentAuthKind, currentStaffSessionVersion } from '../lib/auth';
 import { branchStorageKey } from '../lib/use-branch';
 
 export function BranchSwitcher() {
   const storageKey = branchStorageKey(currentApp.code);
   const [selected, setSelected] = useState(() => sessionStorage.getItem(storageKey) ?? '');
+  const isStaffSession = currentAuthKind() === 'staff';
   const query = useQuery({
-    queryKey: ['identity', 'branches', currentApp.code],
+    queryKey: ['identity', 'branches', currentApp.code, currentStaffSessionVersion()],
     queryFn: () => getApplicationBranches(currentApp.code),
-    enabled: Boolean(activeAccount()),
+    // The customer staff flow uses a RestaurantERP-issued token, not an MSAL account.
+    // This component is rendered only inside the protected staff workspace.
+    enabled: isStaffSession,
     staleTime: 60000,
   });
 
@@ -23,7 +26,7 @@ export function BranchSwitcher() {
     }
   }, [query.data, selected, storageKey]);
 
-  if (currentApp.code === 'online-ordering' || query.isLoading || !query.data?.length) return null;
+  if (currentApp.code === 'online-ordering' || !isStaffSession || query.isLoading || !query.data?.length) return null;
 
   return (
     <label className="branch-switcher">

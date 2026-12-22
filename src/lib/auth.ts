@@ -35,6 +35,12 @@ type StaffLoginResponse = { accessToken: string; expiresAtUtc: string };
 export type AuthKind = 'staff' | 'platform-admin' | 'anonymous';
 let staffAccessToken: string | null = null;
 let staffAccessTokenExpiresAt = 0;
+let staffSessionVersion = 0;
+
+// Used only to partition client-side caches across different staff sign-ins.
+export function currentStaffSessionVersion(): number {
+  return staffSessionVersion;
+}
 let initialized = false;
 let restorePromise: Promise<boolean> | null = null;
 
@@ -80,6 +86,7 @@ export async function signInStaff(email: string, password: string, applicationCo
   if (!response.data?.accessToken || !Number.isFinite(Date.parse(response.data.expiresAtUtc))) throw new Error('The RestaurantERP authentication service returned an invalid session.');
   staffAccessToken = response.data.accessToken;
   staffAccessTokenExpiresAt = Date.parse(response.data.expiresAtUtc);
+  staffSessionVersion += 1;
   msal.setActiveAccount(null);
   publishAuthChange();
 }
