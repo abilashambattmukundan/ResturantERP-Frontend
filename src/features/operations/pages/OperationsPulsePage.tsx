@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { operationsShiftsService } from '../services/operations-shifts-api';
 import { operationsAnalyticsService } from '../services/operations-api';
 import {
+  buildDiscountReportCsv,
   buildSalesReportCsv,
   buildWasteReportCsv,
   downloadOperationsReportCsv,
