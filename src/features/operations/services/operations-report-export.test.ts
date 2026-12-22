@@ -33,6 +33,7 @@ describe('Operations report CSV exports', () => {
     };
 
     const csv = buildSalesReportCsv(report);
+    expect(csv).toContain('"Orders included in realized sales (approved/automatic discounts only)","2"');
     expect(csv.startsWith('\uFEFF')).toBe(true);
     expect(csv).toContain('"EA","Count","4"');
     expect(csv).toContain('"KG","Mass","1.5"');
