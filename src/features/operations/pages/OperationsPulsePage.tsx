@@ -72,6 +72,12 @@ export function OperationsPulsePage() {
     ? activeHours.reduce((quietest, current) => current.orderCount < quietest.orderCount ? current : quietest)
     : undefined;
   const hasSalesActivity = (sales.data?.orderCount ?? 0) > 0;
+  const discountOutcomes = discounts.data?.byPolicyChannelAndStatus ?? [];
+  const discountCountForStatus = (status: string) => discountOutcomes
+    .filter(item => item.approvalStatus === status)
+    .reduce((sum, item) => sum + item.discountedOrderCount, 0);
+  const estimatedDiscountRequestDates = discountOutcomes
+    .reduce((sum, item) => sum + item.estimatedRequestTimestampCount, 0);
 
   if (!branchId) return <div className="feature-page"><h1>Operations pulse</h1><div className="notice">Select an Operations-enabled branch to load live metrics.</div></div>;
 
@@ -189,8 +195,34 @@ export function OperationsPulsePage() {
       {discounts.isError && <div className="error-state">{apiErrorMessage(discounts.error)}</div>}
       {discounts.data && <>
         <div className="metric-grid">
-          {#none}
+          <article className="metric-card"><div className="metric-top"><span>Discount requests</span></div><strong>{discounts.data.discountedOrderCount}</strong><small>Discounted orders requested in the selected period</small></article>
+          <article className="metric-card"><div className="metric-top"><span>Approved / automatic</span></div><strong>{discountCountForStatus('Approved') + discountCountForStatus('NotRequired')}</strong><small>Approved by a manager or did not require approval</small></article>
+          <article className="metric-card"><div className="metric-top"><span>Pending approval</span></div><strong>{discountCountForStatus('Pending')}</strong><small>Awaiting manager decision</small></article>
+          <article className="metric-card"><div className="metric-top"><span>Rejected</span></div><strong>{discountCountForStatus('Rejected')}</strong><small>Discount requests denied</small></article>
         </div>
+        {discountOutcomes.length === 0 ? <div className="empty-state">No discount requests in this date range.</div> :
+          <div className="table-wrap"><table className="data-table"><thead><tr>
+            <th>Policy</th><th>Channel</th><th>Currency</th><th>Outcome</th><th>Orders</th>
+            <th>Policy discount</th><th>Customer savings</th><th>Known pre-discount value</th>
+            <th>Net order value</th><th>Cancelled</th><th>Unknown savings</th>
+          </tr></thead><tbody>
+            {discountOutcomes.map((item, index) => <tr key={(item.discountPolicyId ?? 'policy') + item.channel + item.currencyCode + item.approvalStatus + index}>
+              <td>{item.discountPolicyName ?? 'Unnamed policy'}</td>
+              <td>{formatLabel(item.channel)}</td>
+              <td>{item.currencyCode}</td>
+              <td>{formatLabel(item.approvalStatus)}</td>
+              <td>{item.discountedOrderCount}</td>
+              <td>{formatMoney(item.policyDiscountAmount, item.currencyCode)}</td>
+              <td>{formatMoney(item.customerSavingsAmount, item.currencyCode)}</td>
+              <td>{formatMoney(item.knownPreDiscountOrderValue, item.currencyCode)}</td>
+              <td>{formatMoney(item.netOrderValue, item.currencyCode)}</td>
+              <td>{item.cancelledOrderCount}</td>
+              <td>{item.ordersWithUnknownSavings}</td>
+            </tr>)}
+          </tbody></table></div>}
+        <p className="muted-copy">
+          Policy discount amounts use the policy's discountable base; customer savings measure the actual reduction in payable total, including any tax reduction. Pending and rejected requests are excluded from realized savings and net order value. Historical request dates backfilled from order creation are estimated ({estimatedDiscountRequestDates} rows in this period); legacy customer savings that were never stored are reported as unknown.
+        </p>
       </>}
     </section>
 
