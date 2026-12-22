@@ -122,7 +122,7 @@ export function OperationsPulsePage() {
             <div className="feature-panel-heading"><div><h3>Top-selling products</h3><p>Top 10 by units sold, split by currency.</p></div></div>
             {sales.data.topProducts.length === 0 ? <div className="empty-state">No non-cancelled product sales in this period.</div> :
               <div className="table-wrap"><table className="data-table"><thead><tr><th>Product</th><th>Units</th><th>Order lines</th><th>Line value</th></tr></thead><tbody>
-                {sales.data.topProducts.map((item, index) => <tr key={item.productId + item.currencyCode}><td>{item.productName}</td><td>{item.unitsSold}</td><td>{item.orderCount}</td><td>{formatMoney(item.lineRevenue, item.currencyCode)}</td></tr>)}
+                {sales.data.topProducts.map(item => <tr key={item.productId + item.currencyCode}><td>{item.productName}</td><td>{item.unitsSold}</td><td>{item.orderCount}</td><td>{formatMoney(item.lineRevenue, item.currencyCode)}</td></tr>)}
               </tbody></table></div>}
           </section>
         </div>
@@ -158,7 +158,7 @@ export function OperationsPulsePage() {
             <div className="feature-panel-heading"><div><h3>Most wasted products</h3><p>Grouped by product, unit and cost currency.</p></div></div>
             {waste.data.mostWastedProducts.length === 0 ? <div className="empty-state">No waste product data in this period.</div> :
               <div className="table-wrap"><table className="data-table"><thead><tr><th>Product</th><th>Wasted</th><th>Currency</th><th>Estimated cost</th></tr></thead><tbody>
-                {waste.data.mostWastedProducts.map((item, index) => <tr key={item.productId + item.unitCode + item.currencyCode}><td>{item.productName}</td><td>{item.wastedQuantity} {item.unitCode}</td><td>{item.currencyCode}</td><td>{formatMoney(item.estimatedCost, item.currencyCode)}</td></tr>)}
+                {waste.data.mostWastedProducts.map(item => <tr key={item.productId + item.unitCode + item.currencyCode}><td>{item.productName}</td><td>{item.wastedQuantity} {item.unitCode}</td><td>{item.currencyCode}</td><td>{formatMoney(item.estimatedCost, item.currencyCode)}</td></tr>)}
               </tbody></table></div>}
           </section>
         </div>
