@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import type { OperationsSalesReport, OperationsWasteReport } from './operations-api';
+import { buildSalesReportCsv, buildWasteReportCsv } from './operations-report-export';
+
+describe('Operations report CSV exports', () => {
+  it('exports sales totals without combining currencies or measurement units', () => {
+    const report: OperationsSalesReport = {
+      branchId: 'branch-1',
+      fromDate: '2026-12-01',
+      toDate: '2026-12-22',
+      timeZoneId: 'Asia/Kolkata',
+      orderCount: 2,
+      unitsSoldByUnit: [
+        { unitCode: 'EA', unitDimension: 'Count', quantity: 4 },
+        { unitCode: 'KG', unitDimension: 'Mass', quantity: 1.5 },
+      ],
+      orderValueByCurrency: [{ currencyCode: 'INR', count: 2, amount: 450 }],
+      capturedPaymentsByCurrency: [{ currencyCode: 'USD', count: 1, amount: 20 }],
+      peakHours: [{ hourOfDay: 19, orderCount: 2 }],
+      dailySales: [{ localDate: '2026-12-22', currencyCode: 'INR', orderCount: 2, orderValue: 450 }],
+      topProducts: [{
+        productId: 'product-1',
+        productName: 'Burger, Deluxe',
+        unitCode: 'EA',
+        currencyCode: 'INR',
+        unitsSold: 2,
+        lineRevenue: 300,
+        orderCount: 2,
+      }],
+    };
+
+    const csv = buildSalesReportCsv(report);
+    expect(csv.startsWith('\uFEFF')).toBe(true);
+    expect(csv).toContain('"EA","Count","4"');
+    expect(csv).toContain('"KG","Mass","1.5"');
+    expect(csv).toContain('"USD","1","20"');
+    expect(csv).toContain('"Burger, Deluxe"');
+    expect(csv).toContain('\r\n');
+  });
+
+  it('exports waste costs by currency and neutralizes spreadsheet formulas', () => {
+    const report: OperationsWasteReport = {
+      branchId: 'branch-1',
+      fromDate: '2026-12-01',
+      toDate: '2026-12-22',
+      timeZoneId: 'Asia/Kolkata',
+      wasteRecordCount: 1,
+      wasteLineCount: 2,
+      estimatedCostByCurrency: [
+        { currencyCode: 'INR', count: 1, amount: 10 },
+        { currencyCode: 'USD', count: 1, amount: 2 },
+      ],
+      byCategory: [{
+        category: 'preparation',
+        currencyCode: 'INR',
+        recordCount: 1,
+        lineCount: 1,
+        estimatedCost: 10,
+      }],
+      mostWastedProducts: [{
+        productId: 'product-1',
+        productName: '=HYPERLINK("https://invalid.example","food")',
+        unitCode: 'KG',
+        currencyCode: 'INR',
+        wastedQuantity: 1,
+        estimatedCost: 10,
+      }],
+      dailyTrend: [{
+        localDate: '2026-12-22',
+        currencyCode: 'INR',
+        recordCount: 1,
+        estimatedCost: 10,
+      }],
+    };
+
+    const csv = buildWasteReportCsv(report);
+    expect(csv).toContain('"INR","1","10"');
+    expect(csv).toContain('"USD","1","2"');
+    expect(csv).toContain("'=HYPERLINK(");
+  });
+});
