@@ -6,13 +6,6 @@ import { operationsAnalyticsService } from '../services/operations-api';
 import { apiErrorMessage } from '../../../lib/api';
 import { useOperationsPulse } from '../hooks/use-operations-pulse';
 
-function localDateInput(value: Date): string {
-  const year = value.getFullYear();
-  const month = String(value.getMonth() + 1).padStart(2, '0');
-  const day = String(value.getDate()).padStart(2, '0');
-  return year + '-' + month + '-' + day;
-}
-
 function formatMoney(amount: number, currencyCode: string): string {
   try {
     return new Intl.NumberFormat(undefined, { style: 'currency', currency: currencyCode }).format(amount);
@@ -28,13 +21,9 @@ function hourLabel(hour: number): string {
 export function OperationsPulsePage() {
   const branchId = useCurrentBranchId();
   const pulse = useOperationsPulse(branchId);
-  const [toDate, setToDate] = useState(() => localDateInput(new Date()));
-  const [fromDate, setFromDate] = useState(() => {
-    const start = new Date();
-    start.setDate(start.getDate() - 29);
-    return localDateInput(start);
-  });
-  const rangeValid = Boolean(fromDate && toDate && fromDate <= toDate);
+  const [toDate, setToDate] = useState('');
+  const [fromDate, setFromDate] = useState('');
+  const rangeValid = !fromDate || !toDate || fromDate <= toDate;
 
   const summary = useQuery({
     queryKey: ['operations', 'pulse-summary', branchId],
@@ -43,12 +32,16 @@ export function OperationsPulsePage() {
   });
   const sales = useQuery({
     queryKey: ['operations', 'analytics-sales', branchId, fromDate, toDate],
-    queryFn: () => operationsAnalyticsService.sales(branchId!, { fromDate, toDate }),
+    queryFn: () => operationsAnalyticsService.sales(branchId!, {
+      fromDate: fromDate || undefined, toDate: toDate || undefined,
+    }),
     enabled: Boolean(branchId && rangeValid),
   });
   const waste = useQuery({
     queryKey: ['operations', 'analytics-waste', branchId, fromDate, toDate],
-    queryFn: () => operationsAnalyticsService.waste(branchId!, { fromDate, toDate }),
+    queryFn: () => operationsAnalyticsService.waste(branchId!, {
+      fromDate: fromDate || undefined, toDate: toDate || undefined,
+    }),
     enabled: Boolean(branchId && rangeValid),
   });
 
@@ -101,6 +94,7 @@ export function OperationsPulsePage() {
         <label>To date<input type="date" value={toDate} min={fromDate || undefined} onChange={event => setToDate(event.target.value)} /></label>
         <div className="action-row"><button className="subtle-action" type="button" disabled={sales.isFetching || waste.isFetching || !rangeValid} onClick={() => { void sales.refetch(); void waste.refetch(); }}>Refresh reports</button></div>
       </div>
+      <p className="muted-copy">Report period: {sales.data?.fromDate ?? 'Branch-local default'} — {sales.data?.toDate ?? 'Branch-local today'}.</p>
       {!rangeValid && <p className="error-text" role="alert">Choose a valid date range. The start date must not be later than the end date.</p>}
       {sales.isLoading && <div className="empty-state">Loading sales analytics…</div>}
       {sales.isError && <div className="error-state">{apiErrorMessage(sales.error)}</div>}
