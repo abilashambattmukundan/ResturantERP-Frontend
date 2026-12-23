@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import {
@@ -61,7 +62,7 @@ function MetricCard({
   label: string;
   value: string | number;
   detail: string;
-  icon: React.ReactNode;
+  icon: ReactNode;
   error?: string;
   loading?: boolean;
 }) {
