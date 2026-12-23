@@ -1,4 +1,4 @@
-import type { ApplicationAccess } from '../../../../lib/identity';
+import type { ApplicationAccess } from '../../../lib/identity';
 
 export type ManagementAccessSummary = {
   effectiveSubscriptions: number;
