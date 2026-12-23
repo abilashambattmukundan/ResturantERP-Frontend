@@ -1,1 +1,111 @@
-import{NavLink,Outlet,useNavigate}from'react-router-dom';import type { AppDefinition } from '../config/apps';import { Activity,Bell,Command,LayoutDashboard,LogOut,Search,Settings2,Store } from 'lucide-react';import { BranchSwitcher } from './BranchSwitcher';import { signOut } from '../lib/auth';export function AppShell({app}:{app:AppDefinition}){const nav=useNavigate();const groups=[...new Set(app.modules.map(m=>m.group))];return <div className={app.code === "hrms" ? "shell hrms-shell" : "shell"}><div className="ambient ambient-one"/><div className="ambient ambient-two"/><aside className="sidebar glass-panel"><div className="brand"><div className="brand-mark">R<i/></div><div><b>RESTAURANT<span>OS</span></b><small>Connected hospitality suite</small></div></div><div className="app-label">YOUR WORKSPACE</div><div className="current-app"><span className="app-glyph"><Store size={16}/></span><span>{app.name}</span><span className="live-dot"/></div><NavLink to="/" end className="nav-link"><LayoutDashboard size={17}/>Overview</NavLink>{groups.map(g=><section className="nav-group" key={g}><div className="nav-heading">{g}</div>{app.modules.filter(m=>m.group===g).map(m=><NavLink key={m.id} to={'/modules/'+m.id} className="nav-link">{m.label}</NavLink>)}</section>)}<div className="sidebar-bottom"><button className="nav-link button-link" onClick={()=>nav('/modules/settings')}><Settings2 size={16}/>Workspace settings</button><button className="nav-link button-link" onClick={()=>{void signOut()}}><LogOut size={16}/>Sign out</button><div className="sidebar-foot"><span className="pulse-dot"/> Systems ready <span>v0.1</span></div></div></aside><main className="main"><header className="topbar glass-bar"><div className="crumb"><span className="crumb-mark"><Command size={13}/></span>{app.shortName}<span className="crumb-sep">/</span><b>Workspace</b></div><div className="top-actions"><BranchSwitcher/><button className="search-trigger"><Search size={15}/><span>Quick search</span><kbd>⌘ K</kbd></button><button className="icon-button" aria-label="Activity"><Activity size={17}/></button><button className="icon-button" aria-label="Notifications"><Bell size={17}/></button><div className="avatar">OS</div></div></header><div className="page"><Outlet/></div></main></div>}
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet } from 'react-router-dom';
+import type { AppDefinition } from '../config/apps';
+import { Command, LayoutDashboard, LogOut, Search, Settings2, Store } from 'lucide-react';
+import { BranchSwitcher } from './BranchSwitcher';
+import { ServiceReadinessIndicator } from './ServiceReadinessIndicator';
+import { CommandPalette } from '../shared/components/CommandPalette';
+import { signOut } from '../lib/auth';
+
+export function AppShell({ app }: { app: AppDefinition }) {
+  const [commandOpen, setCommandOpen] = useState(false);
+  const settingsModule = app.modules.find((module) => module.id === 'settings');
+  const groups = [...new Set(app.modules.map((module) => module.group))];
+
+  useEffect(() => {
+    function handleGlobalShortcut(event: KeyboardEvent): void {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setCommandOpen(true);
+      }
+    }
+
+    window.addEventListener('keydown', handleGlobalShortcut);
+    return () => window.removeEventListener('keydown', handleGlobalShortcut);
+  }, []);
+
+  return (
+    <div className={app.code === 'hrms' ? 'shell hrms-shell' : 'shell'}>
+      <div className="ambient ambient-one" aria-hidden="true" />
+      <div className="ambient ambient-two" aria-hidden="true" />
+
+      <aside className="sidebar glass-panel" aria-label={app.name + ' navigation'}>
+        <div className="brand">
+          <div className="brand-mark" aria-hidden="true">R<i /></div>
+          <div>
+            <b>RESTAURANT<span>OS</span></b>
+            <small>Connected hospitality suite</small>
+          </div>
+        </div>
+
+        <div className="app-label">YOUR WORKSPACE</div>
+        <div className="current-app">
+          <span className="app-glyph"><Store size={16} aria-hidden="true" /></span>
+          <span>{app.name}</span>
+        </div>
+
+        <NavLink to="/" end className="nav-link">
+          <LayoutDashboard size={17} aria-hidden="true" />
+          Overview
+        </NavLink>
+
+        {groups.map((group) => (
+          <section className="nav-group" key={group} aria-label={group}>
+            <div className="nav-heading">{group}</div>
+            {app.modules.filter((module) => module.group === group).map((module) => (
+              <NavLink key={module.id} to={'/modules/' + module.id} className="nav-link">
+                {module.label}
+              </NavLink>
+            ))}
+          </section>
+        ))}
+
+        <div className="sidebar-bottom">
+          {settingsModule && (
+            <NavLink to={'/modules/' + settingsModule.id} className="nav-link">
+              <Settings2 size={16} aria-hidden="true" />
+              Workspace settings
+            </NavLink>
+          )}
+          <button className="nav-link button-link" type="button" onClick={() => { void signOut(); }}>
+            <LogOut size={16} aria-hidden="true" />
+            Sign out
+          </button>
+          <div className="sidebar-foot">
+            <ServiceReadinessIndicator />
+          </div>
+        </div>
+      </aside>
+
+      <main className="main">
+        <header className="topbar glass-bar">
+          <div className="crumb">
+            <span className="crumb-mark"><Command size={13} aria-hidden="true" /></span>
+            {app.shortName}
+            <span className="crumb-sep">/</span>
+            <b>Workspace</b>
+          </div>
+          <div className="top-actions">
+            <BranchSwitcher />
+            <button
+              className="search-trigger"
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={commandOpen}
+              aria-label="Open quick search"
+              onClick={() => setCommandOpen(true)}
+            >
+              <Search size={15} aria-hidden="true" />
+              <span>Quick search</span>
+              <kbd>Ctrl K / ⌘ K</kbd>
+            </button>
+            <div className="avatar" aria-label="RestaurantOS workspace">OS</div>
+          </div>
+        </header>
+        <div className="page"><Outlet /></div>
+      </main>
+
+      <CommandPalette app={app} open={commandOpen} onClose={() => setCommandOpen(false)} />
+    </div>
+  );
+}
