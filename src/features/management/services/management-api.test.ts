@@ -338,3 +338,34 @@ describe('Management inventory control actions', () => {
     );
   });
 });
+
+describe('Management operational detail APIs', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('fetches a read-only order detail by its opaque order identifier', async () => {
+    const detail = {
+      orderId: 'order-1',
+      orderNumber: 'ORD-100',
+      items: [],
+      payments: [],
+      grandTotal: 100,
+    };
+    vi.mocked(api.get).mockResolvedValue({ data: detail } as never);
+
+    await expect(managementOperationsService.orderDetail('order-1')).resolves.toEqual(detail);
+    expect(api.get).toHaveBeenCalledWith('/management/orders/order-1');
+  });
+
+  it('fetches read-only payment lifecycle detail without additional query parameters', async () => {
+    const detail = {
+      paymentId: 'payment-1',
+      orderId: 'order-1',
+      status: 'refunded',
+      amount: 100,
+    };
+    vi.mocked(api.get).mockResolvedValue({ data: detail } as never);
+
+    await expect(managementOperationsService.paymentDetail('payment-1')).resolves.toEqual(detail);
+    expect(api.get).toHaveBeenCalledWith('/management/payments/payment-1');
+  });
+});
