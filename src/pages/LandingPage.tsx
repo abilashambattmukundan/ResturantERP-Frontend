@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import type { AppDefinition } from '../config/apps';
 import {
   Activity, ArrowRight, ArrowUpRight, BarChart3, Boxes, Building2,
-  CalendarDays, Calculator, ChefHat, Clock3, CreditCard, Layers3, LockKeyhole, ShieldCheck,
+  CalendarDays, Calculator, ChefHat, Clock3, CreditCard, Layers3, LayoutGrid, LockKeyhole, Receipt, ShieldCheck, Store, Table2,
   ShoppingCart, Store, Truck, Users, Utensils, Wallet, Warehouse,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -21,11 +21,11 @@ const moduleIcons: Record<string, LucideIcon> = {
   payments: Wallet,
   reports: BarChart3,
   register: CreditCard,
-  receipts: Wallet,
+  receipts: Receipt,
   'cash-sessions': LockKeyhole,
-  floor: Store,
+  floor: LayoutGrid,
   'take-order': ShoppingCart,
-  tables: Store,
+  tables: Table2,
   requests: Activity,
   queue: ChefHat,
   completed: ShieldCheck,
@@ -38,13 +38,12 @@ const moduleIcons: Record<string, LucideIcon> = {
   checkout: CreditCard,
   status: Activity,
   pulse: Activity,
-  shifts: CalendarDays,
   procurement: Truck,
   stock: Warehouse,
   'accounts-payable': Wallet,
   accounting: Calculator,
   'bank-reconciliation': CreditCard,
-  'payment-settlements': Wallet,
+  'payment-settlements': Banknote,
   employees: Users,
   attendance: Activity,
   leave: CalendarDays,
