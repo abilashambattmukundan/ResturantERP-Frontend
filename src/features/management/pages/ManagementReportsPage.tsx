@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { RefreshCw, BarChart3, Building2, CreditCard, ReceiptText } from 'lucide-react';
 import { apiErrorMessage } from '../../../lib/api';
@@ -26,14 +26,9 @@ function formatMoney(value: ManagementCurrencyTotal): string {
 }
 
 function formatTotals(values: readonly ManagementCurrencyTotal[]): string {
-  return values.length ? values.map(formatMoney).join(' · ') : 'No activity';
+  return values.length ? values.map((item) => item.count + ' · ' + formatMoney(item)).join(' / ') : 'No activity';
 }
 
-function formatCountAndValue(values: readonly ManagementCurrencyTotal[]): string {
-  return values.length
-    ? values.map((item) => item.count + ' · ' + formatMoney(item)).join(' / ')
-    : 'No activity';
-}
 
 function formatLocalTimestamp(value: string): string {
   const date = new Date(value);
@@ -69,7 +64,7 @@ function MetricCard({
   label: string;
   value: string | number;
   detail: string;
-  icon: React.ReactNode;
+  icon: ReactNode;
 }) {
   return (
     <article className="metric-card">
@@ -152,7 +147,7 @@ export function ManagementReportsPage() {
             />
           </label>
           <div className="action-row">
-            <button className="primary-action" type="submit" disabled={!draftIsValid || report.isFetching}>
+            <button className="subtle-action" type="submit" disabled={!draftIsValid || report.isFetching}>
               Apply window
             </button>
           </div>
