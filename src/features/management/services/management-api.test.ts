@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../../../lib/api';
-import { managementAnalyticsService, organizationService } from './management-api';
+import { managementAnalyticsService, managementOperationsService, organizationService } from './management-api';
 
 vi.mock('../../../lib/api', () => ({ api: {
   get: vi.fn(),
@@ -102,6 +102,79 @@ describe('Management organization analytics API', () => {
 
     expect(api.get).toHaveBeenCalledWith('/management/reports/sales', {
       params: { fromUtc: report.fromUtc, toUtc: report.toUtc },
+    });
+  });
+});
+
+
+describe('Management operational read APIs', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('requests inventory with server-side branch scope, search and pagination', async () => {
+    const page = { items: [], totalCount: 0, page: 2, pageSize: 25, totalPages: 0 };
+    vi.mocked(api.get).mockResolvedValue({ data: page } as never);
+
+    await expect(managementOperationsService.inventory({
+      branchId: 'branch-1',
+      search: 'burger',
+      page: 2,
+      pageSize: 25,
+    })).resolves.toEqual(page);
+
+    expect(api.get).toHaveBeenCalledWith('/management/inventory', {
+      params: { branchId: 'branch-1', search: 'burger', page: 2, pageSize: 25 },
+    });
+  });
+
+  it('requests organization orders with status, channel and explicit UTC bounds', async () => {
+    const page = { items: [], totalCount: 0, page: 1, pageSize: 25, totalPages: 0 };
+    vi.mocked(api.get).mockResolvedValue({ data: page } as never);
+
+    await managementOperationsService.orders({
+      branchId: 'branch-1',
+      status: 'Completed',
+      channel: 'DineIn',
+      fromUtc: '2026-12-01T00:00:00.000Z',
+      toUtc: '2026-12-24T00:00:00.000Z',
+      page: 1,
+      pageSize: 25,
+    });
+
+    expect(api.get).toHaveBeenCalledWith('/management/orders', {
+      params: {
+        branchId: 'branch-1',
+        status: 'Completed',
+        channel: 'DineIn',
+        fromUtc: '2026-12-01T00:00:00.000Z',
+        toUtc: '2026-12-24T00:00:00.000Z',
+        page: 1,
+        pageSize: 25,
+      },
+    });
+  });
+
+  it('requests payments with method, status, date and search filters', async () => {
+    const page = { items: [], totalCount: 0, page: 1, pageSize: 25, totalPages: 0 };
+    vi.mocked(api.get).mockResolvedValue({ data: page } as never);
+
+    await managementOperationsService.payments({
+      status: 'Refunded',
+      method: 'Card',
+      fromUtc: '2026-12-01T00:00:00.000Z',
+      search: 'ORD-100',
+      page: 1,
+      pageSize: 25,
+    });
+
+    expect(api.get).toHaveBeenCalledWith('/management/payments', {
+      params: {
+        status: 'Refunded',
+        method: 'Card',
+        fromUtc: '2026-12-01T00:00:00.000Z',
+        search: 'ORD-100',
+        page: 1,
+        pageSize: 25,
+      },
     });
   });
 });
