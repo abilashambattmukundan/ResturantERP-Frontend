@@ -126,6 +126,109 @@ export const managementAnalyticsService = {
     })).data,
 };
 
+export type ManagementPageResponse<T> = {
+  items: T[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+};
+
+export type ManagementInventoryItem = {
+  branchId: string;
+  branchName: string;
+  branchCode: string;
+  productId: string;
+  productSku: string;
+  productName: string;
+  productStatus: string;
+  variantId?: string | null;
+  unitId: string;
+  unitCode: string;
+  unitName: string;
+  onHandQuantity: number;
+  availableQuantity: number;
+  quarantinedQuantity: number;
+  expiredQuantity: number;
+  batchCount: number;
+  expiringWithin30DaysBatchCount: number;
+};
+
+export type ManagementOrder = {
+  orderId: string;
+  branchId: string;
+  branchName: string;
+  branchCode: string;
+  orderNumber: string;
+  channel: string;
+  status: string;
+  discountApprovalStatus: string;
+  currencyCode: string;
+  subtotal: number;
+  taxTotal: number;
+  grandTotal: number;
+  grossCapturedAmount: number;
+  refundedAmount: number;
+  netPaidAmount: number;
+  amountDue: number;
+  paymentState: string;
+  createdAtUtc: string;
+};
+
+export type ManagementPayment = {
+  paymentId: string;
+  orderId: string;
+  branchId: string;
+  branchName: string;
+  branchCode: string;
+  orderNumber: string;
+  method: string;
+  status: string;
+  amount: number;
+  currencyCode: string;
+  createdAtUtc: string;
+  capturedAtUtc?: string | null;
+  refundedAtUtc?: string | null;
+};
+
+export type ManagementInventoryQuery = {
+  branchId?: string;
+  search?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+export type ManagementOrdersQuery = {
+  branchId?: string;
+  status?: string;
+  channel?: string;
+  fromUtc?: string;
+  toUtc?: string;
+  search?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+export type ManagementPaymentsQuery = {
+  branchId?: string;
+  status?: string;
+  method?: string;
+  fromUtc?: string;
+  toUtc?: string;
+  search?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+export const managementOperationsService = {
+  inventory: async (params: ManagementInventoryQuery = {}) =>
+    (await api.get<ManagementPageResponse<ManagementInventoryItem>>('/management/inventory', { params })).data,
+  orders: async (params: ManagementOrdersQuery = {}) =>
+    (await api.get<ManagementPageResponse<ManagementOrder>>('/management/orders', { params })).data,
+  payments: async (params: ManagementPaymentsQuery = {}) =>
+    (await api.get<ManagementPageResponse<ManagementPayment>>('/management/payments', { params })).data,
+};
+
 export const catalogService = {
   categories: async () => (await api.get('/catalog/categories')).data,
   units: async () => (await api.get('/catalog/units')).data,
