@@ -46,33 +46,37 @@ export function validatePlatformAdminBuildConfig(
   config: PlatformAdminBuildConfig,
   mode: string,
 ): void {
-  const values = [
+  const requiredValues = [
     config.apiBaseUrl,
     config.tenantId,
     config.clientId,
-    config.authority,
     config.scopes,
   ];
-  const configuredCount = values.filter((value) => value.trim().length > 0).length;
+  const configuredCount = requiredValues.filter((value) => value.trim().length > 0).length;
+  const authorityConfigured = config.authority.trim().length > 0;
 
-  if (configuredCount === 0) return;
+  if (configuredCount === 0 && !authorityConfigured) return;
 
-  if (configuredCount !== values.length) {
+  if (configuredCount !== requiredValues.length) {
     throw new Error(
-      'Platform administrator build settings are partial. Configure the provisioner API URL, Entra tenant, client, authority and scopes together, or leave all five empty.',
+      'Platform administrator build settings are partial. Configure the provisioner API URL, Entra tenant, client and scopes together, or leave them empty.',
     );
   }
 
   validateApiBaseUrl(config.apiBaseUrl, 'VITE_PLATFORM_ADMIN_API_BASE_URL', mode);
 
-  let authority: URL;
-  try {
-    authority = new URL(config.authority);
-  } catch {
-    throw new Error('VITE_PLATFORM_ADMIN_ENTRA_AUTHORITY must be an absolute HTTPS URL.');
-  }
+  // The application derives the tenant-specific v2.0 authority from the tenant ID
+  // when no explicit authority is supplied. Validate it only when overridden.
+  if (authorityConfigured) {
+    let authority: URL;
+    try {
+      authority = new URL(config.authority);
+    } catch {
+      throw new Error('VITE_PLATFORM_ADMIN_ENTRA_AUTHORITY must be an absolute HTTPS URL.');
+    }
 
-  if (mode === 'production' && authority.protocol !== 'https:') {
-    throw new Error('VITE_PLATFORM_ADMIN_ENTRA_AUTHORITY must use HTTPS in production.');
+    if (mode === 'production' && authority.protocol !== 'https:') {
+      throw new Error('VITE_PLATFORM_ADMIN_ENTRA_AUTHORITY must use HTTPS in production.');
+    }
   }
 }
