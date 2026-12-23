@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ApplicationAccess } from '../../../../lib/identity';
+import type { ApplicationAccess } from '../../../lib/identity';
 import { summarizeManagementAccess } from './management-dashboard-summary';
 
 const application = (
