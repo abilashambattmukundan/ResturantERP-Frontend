@@ -1,58 +1,93 @@
 # RestaurantERP Frontend
 
-Eight independently deliverable hospitality web applications in one React + TypeScript workspace.
+RestaurantERP is the operating system for independent restaurants and emerging hospitality chains. The platform unites ordering, cashiering, serving at tables, kitchen processes, inventory, procurement, finance and HR into one integrated platform. Every team member performs their duties using a dedicated application, while branch access rights, subscription plans, order status and accounting remain controlled by the backend. A restaurant can start with one branch and add more branches and applications as it grows.
 
-## Applications
+## Product applications
 
-| Code | Application | Deployment boundary |
-|---|---|---|
-| `management` | Management Portal | Independent |
-| `pos` | POS / Cashier | Independent |
-| `waiter` | Waiter | Independent |
-| `kitchen` | Kitchen Display | Independent |
-| `token-display` | Token Display | Independent |
-| `online-ordering` | Online Ordering | Independent, guest-first |
-| `operations` | Operations | Independent |
-| `hrms` | HRMS | Separate HR interface and deployment |
+| Application code | Workspace | Primary users | Delivery boundary |
+|---|---|---|---|
+| `management` | Management Portal | Owners and organization administrators | Independent web build |
+| `pos` | Point of Sale | Cashiers and branch managers | Independent web build |
+| `waiter` | Waiter Service | Floor and service staff | Independent web build |
+| `kitchen` | Kitchen Display | Kitchen and production staff | Independent web build |
+| `token-display` | Token Display | Collection counter and guests | Staff workspace plus credential-gated kiosk |
+| `online-ordering` | Online Ordering | Customers and guests | Anonymous guest-first storefront |
+| `operations` | Operations | Branch managers, inventory and finance teams | Independent web build |
+| `hrms` | HRMS | HR, managers, payroll and employees | Separate HR interface and web build |
 
-## Stack
-Web: React, TypeScript, Vite, React Router, TanStack Query/Table, Zod, Axios, Tailwind-compatible design tokens and PWA.
+The application selector is compile-time configured by `VITE_APP_CODE`. The bootstrap loads the selected application entry rather than importing all application routes into one page. HRMS remains its own interface, and Online Ordering does not require a staff login.
 
-## Visual direction
-Plasmorphism: deep-space surfaces, layered glass, luminous plasma gradients, subtle ambient movement and deliberate motion. Respect reduced-motion preferences. Kitchen and Token Display use high-contrast display layouts; Online Ordering uses a customer storefront; HRMS remains visually and operationally separate.
+## Technology
 
-## Backend contract
-Backend: [RestaurantERP-Backend](https://github.com/abilashambattmukundan/RestaurantERP-Backend)
+- React 19, TypeScript 5.9 and Vite 7.
+- React Router, TanStack Query/Table, Axios and Zod.
+- RestaurantERP-managed staff session, isolated platform-administrator MSAL flow.
+- SignalR clients for supported realtime workflows.
+- PWA support with a deliberately limited offline shell.
+- A shared Plasmorphism visual system. Kitchen and kiosk surfaces use higher contrast and larger type; POS and Waiter prioritize speed and touch; Online Ordering is customer-first.
 
-The API base path is `/api/v1`. Staff authentication uses Microsoft Entra access tokens. The API resolves the authenticated tenant/object identity to an active RestaurantERP membership; authorization must never trust client-supplied organization IDs, email addresses or Entra role claims.
+## Repositories
 
-### Commercial application access
-The backend's eight-application entitlement and operational contracts are integrated into `main` through [backend PR #59](https://github.com/abilashambattmukundan/RestaurantERP-Backend/pull/59) (merge commit `63b06d9`). The frontend integration is tracked in [frontend PR #14](https://github.com/abilashambattmukundan/ResturantERP-Frontend/pull/14). Deploy the paired frontend/backend versions together; a successful build alone is not production acceptance:
+- Frontend: [kannanambatt0606/ResturantERP-Frontend](https://github.com/kannanambatt0606/ResturantERP-Frontend)
+- Backend: [kannanambatt0606/RestaurantERP-Backend](https://github.com/kannanambatt0606/RestaurantERP-Backend)
 
-- `GET /api/v1/identity/me` — authenticated staff identity and effective permissions.
-- `GET /api/v1/me/applications` — active application subscriptions, feature entitlements and branch access summary.
-- `GET /api/v1/applications/{applicationCode}/branches` — active branches and app-specific role/features for the current user.
-- `GET /api/v1/organizations/current/license` — signed installation/deployment license; this is not the commercial subscription source.
-- `GET /api/v1/applications/catalog` — application catalogue.
+These are the canonical repositories. Older repository URLs under the previous owner are superseded.
 
-Application-specific branch discovery is required. The legacy `GET /api/v1/branches/` route is Management-licensed and must not be used as the branch selector for POS, Waiter, Kitchen, Token Display, Online Ordering, Operations or HRMS.
+## Local development
 
-### Operational APIs
-Backend `main` exposes the route groups for:
-- `GET /api/v1/branches/{branchId}/operations/menu?channel=DineIn|Takeaway|Delivery` — role- and entitlement-checked staff menu.
-- `GET /api/v1/public/branches/{branchId}/menu` and `GET /api/v1/public/branches/{branchId}/orders/{orderId}/status` — guest-safe public reads.
-- `GET /api/v1/branches/{branchId}/token-display/active-orders` — Token Display entitlement and role protected queue.
+Requirements: Node.js 22 and npm.
 
-Other implemented API families include catalog, orders, kitchen, dining, inventory, procurement, accounting and HRMS. Exact methods and DTOs must be taken from the backend endpoint mappings and API docs, not inferred from UI code.
+1. Clone this repository and open its root folder.
+2. Install dependencies using the same peer-dependency policy as CI:
 
-## Security rules
-- No secrets in frontend source or committed `.env` files.
-- Keep staff access tokens in memory where possible; never persist bearer tokens in localStorage.
-- Keep anonymous guest routes separate from staff-authenticated routes. Guests do not need to sign in.
-- UI permissions improve navigation only; backend authorization is authoritative.
-- Use idempotency keys for retryable mutations where required by the backend.
-- Never display fabricated operational, financial, payroll or inventory metrics as real data.
-- Every independently deployed app must use its own Entra client registration and API base configuration.
+```powershell
+npm install --legacy-peer-deps
+```
 
-## Delivery status
-Backend PR #59 is merged to `main` and its post-merge API, unit, PostgreSQL integration, Docker image and EF migration-bundle checks passed. Frontend PR #14 is merged to `main`; its eight web applications are validated independently by the frontend CI workflow. Use the current GitHub Actions checks as the source of truth. Live Entra tenant registration, production API configuration, payment-provider credentials, deployment and operational load/security reviews remain environment-dependent release gates.
+3. Copy `.env.example` to `.env.local` and configure the API URL and selected application:
+
+```dotenv
+VITE_APP_CODE=management
+VITE_API_BASE_URL=http://localhost:5000/api/v1
+```
+
+4. Start the Vite server:
+
+```powershell
+npm run dev
+```
+
+Use `VITE_APP_CODE=pos`, `waiter`, `kitchen`, `token-display`, `online-ordering`, `operations` or `hrms` to run another workspace. Do not put API keys, staff passwords, provider secrets, signing keys or customer secrets in Vite environment variables. Values prefixed with `VITE_` are shipped to the browser.
+
+Platform-administrator sign-in requires its separate provisioner API URL, tenant, client registration and authorized scopes. Do not point the platform-administrator client at a customer API.
+
+## Validation commands
+
+```powershell
+npm run typecheck
+npm test
+npm run lint
+npm run check:component-size
+npm run check:feature-boundaries
+npm run check:app-isolation
+npm run build:all
+```
+
+The GitHub Actions workflow runs TypeScript validation, the three source guards, Vitest and an application-specific production build for all eight applications. A successful frontend build does not prove that an environment has a working backend, tenant registration, payment-provider credentials or physical hardware.
+
+## Security and data rules
+
+- RestaurantERP customer staff accounts are authenticated by the customer backend. Entra is reserved for authorized platform administrators on the separate provisioner deployment.
+- The browser receives a short-lived staff access token in memory. Refresh uses an application-specific HttpOnly cookie; bearer tokens are not stored in localStorage.
+- Customer API calls use the RestaurantERP staff token. Platform-administrator Entra tokens use only the separately configured provisioner API. Public guest API calls use a credential-free HTTP client.
+- Organization membership, application subscription, branch access, role and feature entitlement are resolved and enforced by the backend. Frontend route hiding is not authorization.
+- Branch discovery is application-specific. Never use the Management-only branch-list endpoint as the selector for POS, Waiter, Kitchen, Token Display, Online Ordering, Operations or HRMS.
+- Public Online Ordering remains anonymous. Guest order status requires the order-specific guest token.
+- Never invent operational, financial, payroll, attendance or inventory results. Use explicit loading, empty, unavailable and permission-denied states when data is not available.
+- Token Display kiosk credentials are entered for the device session and must not be placed in query strings, analytics events or browser logs.
+
+## Product completion status
+
+The repository contains eight isolated application entry points and feature folders. Source implementation is not the same as an accepted production workflow. Some configured modules still use the explicit in-progress fallback rather than a complete page and backend contract. The current map of implemented and pending workflows is maintained in [Product readiness](docs/PRODUCT-READINESS.md).
+
+The production release requires paired frontend/backend deployment, real customer and provisioner configuration, database migrations, payment-provider acceptance, accessibility and hardware testing, and tested backup/restore. Do not mark the product customer-production-ready based on frontend CI alone.
