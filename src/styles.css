@@ -1276,3 +1276,25 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   .command-palette-search input { min-height: 55px; font-size: 13px; }
   .command-palette-footer { gap: 8px 12px; padding: 9px 11px; }
 }
+
+
+/* Live Management command dashboard */
+.management-identity-panel {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem;
+  margin:1rem 0 1.2rem;
+  padding:1.15rem 1.25rem;
+  border:1px solid var(--line,rgba(148,163,184,.2));
+  border-radius:1rem;
+  background:var(--surface-raised,rgba(148,163,184,.045));
+}
+.management-identity-panel h2 { margin:.25rem 0; font-size:clamp(1.1rem,2vw,1.45rem); }
+.management-identity-panel p { margin:.25rem 0 0; color:var(--muted,#94a3b8); font-size:.8rem; }
+.management-metrics .metric-card > strong { overflow-wrap:anywhere; }
+.management-dashboard .feature-panel { margin-top:1.15rem; }
+.management-dashboard .metric-card small { overflow-wrap:anywhere; }
+@media (max-width:640px) {
+  .management-identity-panel { align-items:flex-start; flex-direction:column; }
+}
