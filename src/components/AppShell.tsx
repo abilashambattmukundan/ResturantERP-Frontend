@@ -45,7 +45,6 @@ const moduleIcons: Record<string, LucideIcon> = {
   checkout: CreditCard,
   status: PackageCheck,
   pulse: Activity,
-  shifts: CalendarDays,
   procurement: Truck,
   stock: Warehouse,
   'accounts-payable': Wallet,
