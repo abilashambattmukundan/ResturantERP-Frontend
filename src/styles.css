@@ -1386,3 +1386,155 @@ button:disabled { opacity: .55; cursor: not-allowed; }
     flex-direction: column;
   }
 }
+
+
+/* Management organization inventory, order and payment workspaces */
+.management-operations-page .feature-panel {
+  margin-top: 1rem;
+}
+.management-operations-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: .85rem;
+  margin-bottom: 1rem;
+}
+.management-operations-filters label {
+  display: grid;
+  gap: .4rem;
+  min-width: 0;
+  color: var(--muted, #94a3b8);
+  font-size: .78rem;
+}
+.management-operations-filters input,
+.management-operations-filters select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.6rem;
+}
+.management-operations-search {
+  grid-column: span 2;
+}
+.management-operations-search .input-with-icon {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-width: 0;
+  min-height: 2.6rem;
+  padding: 0 .7rem;
+  border: 1px solid var(--line, rgba(148,163,184,.2));
+  border-radius: .65rem;
+  color: var(--muted, #94a3b8);
+  background: var(--surface, rgba(148,163,184,.04));
+}
+.management-operations-search .input-with-icon input {
+  border: 0;
+  outline: 0;
+  background: transparent;
+}
+.management-operations-table th,
+.management-operations-table td {
+  vertical-align: top;
+  white-space: nowrap;
+}
+.management-operations-table td:first-child {
+  min-width: 10rem;
+}
+.management-operations-table .table-secondary {
+  display: block;
+  margin-top: .24rem;
+  color: var(--muted, #94a3b8);
+  font-size: .72rem;
+  white-space: normal;
+}
+.management-operations-empty {
+  display: grid;
+  justify-items: center;
+  gap: .55rem;
+  padding: 2.25rem 1rem;
+  color: var(--muted, #94a3b8);
+  text-align: center;
+}
+.management-operations-empty svg {
+  color: var(--accent, #72d8e6);
+}
+.management-operations-empty strong {
+  color: var(--text, #e6edf5);
+  font-size: .95rem;
+}
+.management-operations-empty span {
+  font-size: .8rem;
+}
+.management-operations-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 1rem;
+  padding-top: .85rem;
+  border-top: 1px solid var(--line, rgba(148,163,184,.16));
+  color: var(--muted, #94a3b8);
+  font-size: .78rem;
+}
+.management-operations-pagination > div {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+.management-operations-pagination button {
+  min-height: 2.2rem;
+}
+.management-operations-footnote {
+  margin: .8rem 0;
+  font-size: .76rem;
+}
+.management-stock-available {
+  color: var(--success, #6dd6a6);
+  font-weight: 700;
+}
+.management-amount-due {
+  color: var(--warning, #e4b86d);
+}
+.management-payment-method {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+}
+.management-order-filters {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.management-payment-status.status-captured {
+  color: var(--success, #6dd6a6);
+}
+.management-payment-status.status-refunded {
+  color: var(--muted, #94a3b8);
+}
+.management-payment-status.status-failed {
+  color: var(--danger, #dc6b6b);
+}
+@media (max-width: 900px) {
+  .management-operations-filters,
+  .management-order-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .management-operations-search {
+    grid-column: span 1;
+  }
+}
+@media (max-width: 640px) {
+  .management-operations-filters,
+  .management-order-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .management-operations-search {
+    grid-column: auto;
+  }
+  .management-operations-pagination {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .management-operations-pagination > div {
+    justify-content: space-between;
+  }
+}
