@@ -27,7 +27,7 @@ describe('workspace commands', () => {
     const commands = buildWorkspaceCommands(app);
 
     expect(filterWorkspaceCommands(commands, 'CHECKOUT print').map((item) => item.id)).toEqual(['receipts']);
-    expect(filterWorkspaceCommands(commands, 'service orders').map((item) => item.id)).toEqual(['orders']);
+    expect(filterWorkspaceCommands(commands, 'service active').map((item) => item.id)).toEqual(['orders']);
   });
 
   it('returns every command for an empty search and no results for an unknown query', () => {
