@@ -22,7 +22,7 @@ export function buildSalesReportCsv(report: OperationsSalesReport): string {
     ['From date', report.fromDate],
     ['To date', report.toDate],
     ['Branch time zone', report.timeZoneId],
-    ['Non-cancelled orders', report.orderCount],
+    ['Orders included in sales report (no discount or approved/automatic discount)', report.orderCount],
     [],
     ['Order value by currency', 'Currency', 'Order count', 'Amount'],
     ...report.orderValueByCurrency.map(item => ['Order value', item.currencyCode, item.count, item.amount]),
@@ -42,7 +42,7 @@ export function buildSalesReportCsv(report: OperationsSalesReport): string {
     ['Peak order hours', 'Local hour', 'Order count'],
     ...report.peakHours.map(item => ['Peak hour', String(item.hourOfDay).padStart(2, '0') + ':00', item.orderCount]),
     [],
-    ['Top products', 'Product ID', 'Product', 'Unit', 'Currency', 'Units sold', 'Ordered subtotal excluding tax', 'Orders'],
+    ['Top products', 'Product ID', 'Product', 'Unit', 'Currency', 'Units sold', 'Pre-tax line subtotal before order-level discount', 'Orders'],
     ...report.topProducts.map(item => [
       'Product', item.productId, item.productName, item.unitCode, item.currencyCode,
       item.unitsSold, item.lineRevenue, item.orderCount,
@@ -99,7 +99,7 @@ export function buildDiscountReportCsv(report: OperationsDiscountReport): string
     [
       'Policy ID', 'Policy name', 'Channel', 'Currency', 'Approval outcome',
       'Discounted orders', 'Requested discount amount', 'Realized customer savings',
-      'Known pre-discount payable including tax', 'Discounted payable total including tax', 'Cancelled orders',
+      'Known pre-discount payable including tax', 'Discounted payable total including tax', 'Requests later cancelled',
       'Orders with unknown historical savings', 'Estimated request dates',
     ],
     ...report.byPolicyChannelAndStatus.map(item => [
