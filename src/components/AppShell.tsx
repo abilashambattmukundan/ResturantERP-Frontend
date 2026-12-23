@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import type { AppDefinition } from '../config/apps';
 import {
-  Activity, Banknote, BarChart3, Bell, BookOpen, Boxes, Building2, CalendarDays, Command,
+  Activity, Banknote, BarChart3, Bell, BookOpen, Boxes, Building2, CalendarDays, Calculator, Clock3, Command,
   ChefHat, CheckCircle2, ClipboardCheck, ClipboardList, CookingPot, CreditCard,
   FileText, GitBranch, LayoutDashboard, LayoutGrid, Landmark, LogOut, Package,
   PackageCheck, Receipt, Search, Settings2, ShieldCheck, ShoppingCart, Store,
@@ -49,14 +49,15 @@ const moduleIcons: Record<string, LucideIcon> = {
   procurement: Truck,
   stock: Warehouse,
   'accounts-payable': Wallet,
-  accounting: Landmark,
+  accounting: Calculator,
   'bank-reconciliation': Landmark,
   'payment-settlements': Banknote,
   employees: Users,
-  attendance: CalendarDays,
+  attendance: ClipboardCheck,
   leave: CalendarDays,
-  manpower: Users,
+  manpower: Building2,
   recruitment: UserRound,
+  shifts: Clock3,
   payroll: Wallet,
   payouts: CreditCard,
   documents: FileText,
