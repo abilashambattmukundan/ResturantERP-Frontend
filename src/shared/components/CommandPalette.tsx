@@ -14,6 +14,7 @@ export function CommandPalette({ app, open, onClose }: CommandPaletteProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
   const navigate = useNavigate();
 
   const commands = useMemo(
@@ -39,6 +40,22 @@ export function CommandPalette({ app, open, onClose }: CommandPaletteProps) {
   function openCommand(href: string): void {
     onClose();
     navigate(href);
+  }
+
+  function handleDialogKeyDown(event: KeyboardEvent<HTMLElement>): void {
+    if (event.key !== 'Tab') return;
+    const focusable = dialogRef.current?.querySelectorAll<HTMLElement>('[data-command-focus]');
+    if (!focusable?.length) return;
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   function handleSearchKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
@@ -70,12 +87,15 @@ export function CommandPalette({ app, open, onClose }: CommandPaletteProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="command-palette-title"
+        ref={dialogRef}
+        onKeyDown={handleDialogKeyDown}
       >
         <h2 className="visually-hidden" id="command-palette-title">Quick search</h2>
         <div className="command-palette-search">
           <Search size={19} aria-hidden="true" />
           <input
             ref={inputRef}
+            data-command-focus
             type="search"
             role="combobox"
             aria-label="Search workspace modules"
@@ -109,6 +129,7 @@ export function CommandPalette({ app, open, onClose }: CommandPaletteProps) {
               id={'workspace-command-' + command.id}
               key={command.id}
               type="button"
+              data-command-focus
               role="option"
               aria-selected={index === activeIndex}
               onMouseEnter={() => setActiveIndex(index)}
