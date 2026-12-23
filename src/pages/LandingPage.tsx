@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import type { AppDefinition } from '../config/apps';
 import {
   Activity, ArrowRight, ArrowUpRight, BarChart3, Boxes, Building2,
-  CalendarDays, Calculator, ChefHat, Clock3, CreditCard, Layers3, LayoutGrid, LockKeyhole, Receipt, ShieldCheck, Store, Table2,
+  CalendarDays, Calculator, ChefHat, Clock3, ClipboardCheck, CreditCard, Layers3, LayoutGrid, LockKeyhole, Receipt, ShieldCheck, Store, Table2, UserRound,
   ShoppingCart, Store, Truck, Users, Utensils, Wallet, Warehouse,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -45,10 +45,10 @@ const moduleIcons: Record<string, LucideIcon> = {
   'bank-reconciliation': CreditCard,
   'payment-settlements': Banknote,
   employees: Users,
-  attendance: Activity,
+  attendance: ClipboardCheck,
   leave: CalendarDays,
   manpower: Building2,
-  recruitment: Users,
+  recruitment: UserRound,
   shifts: Clock3,
   payroll: Wallet,
   payouts: CreditCard,
