@@ -65,7 +65,7 @@ Platform-administrator sign-in requires its separate provisioner API URL, tenant
 
 The eight `dist/<application-code>` outputs are separate root-hosted static applications. Use the deployment runbook for HTTPS origins, customer API CORS, reverse-proxy routing, service-worker caching, artifact promotion, rollback and post-deployment acceptance: [Production deployment](docs/PRODUCTION-DEPLOYMENT.md). A sample Nginx SPA configuration is in `deployment/nginx/restauranterp-app.conf`.
 
-The build rejects unsupported `VITE_APP_CODE` values rather than falling back to Management, requires HTTPS for absolute production API URLs and rejects partial platform-administrator configuration. Same-origin API paths such as `/api/v1` remain supported. Browser build variables are public; provider and database secrets belong only in server-side secret management.
+The build rejects unsupported `VITE_APP_CODE` values rather than falling back to Management, requires HTTPS for absolute production API URLs and rejects partial platform-administrator configuration. The Entra authority can be omitted because the frontend derives the tenant-specific v2.0 authority from the tenant ID. Same-origin API paths such as `/api/v1` remain supported. Browser build variables are public; provider and database secrets belong only in server-side secret management.
 
 ## Validation commands
 
