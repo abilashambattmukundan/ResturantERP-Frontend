@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Command, Search } from 'lucide-react';
 import type { AppDefinition } from '../../config/apps';
@@ -41,7 +41,7 @@ export function CommandPalette({ app, open, onClose }: CommandPaletteProps) {
     navigate(href);
   }
 
-  function handleSearchKeyDown(event: React.KeyboardEvent<HTMLInputElement>): void {
+  function handleSearchKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
     if (event.key === 'ArrowDown') {
       event.preventDefault();
       setActiveIndex((index) => Math.min(index + 1, Math.max(commands.length - 1, 0)));
