@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import type { AppDefinition } from '../config/apps';
 import {
   Activity, ArrowRight, ArrowUpRight, BarChart3, Boxes, Building2,
-  CalendarDays, ChefHat, CreditCard, Layers3, LockKeyhole, ShieldCheck,
+  CalendarDays, Calculator, ChefHat, Clock3, CreditCard, Layers3, LockKeyhole, ShieldCheck,
   ShoppingCart, Store, Truck, Users, Utensils, Wallet, Warehouse,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -42,14 +42,15 @@ const moduleIcons: Record<string, LucideIcon> = {
   procurement: Truck,
   stock: Warehouse,
   'accounts-payable': Wallet,
-  accounting: BarChart3,
+  accounting: Calculator,
   'bank-reconciliation': CreditCard,
   'payment-settlements': Wallet,
   employees: Users,
-  attendance: CalendarDays,
+  attendance: Activity,
   leave: CalendarDays,
-  manpower: Users,
+  manpower: Building2,
   recruitment: Users,
+  shifts: Clock3,
   payroll: Wallet,
   payouts: CreditCard,
 };
