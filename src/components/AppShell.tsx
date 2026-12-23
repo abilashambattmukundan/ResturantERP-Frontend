@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import type { AppDefinition } from '../config/apps';
 import {
-  Activity, Banknote, BarChart3, Bell, BookOpen, Boxes, Building2, CalendarDays,
+  Activity, Banknote, BarChart3, Bell, BookOpen, Boxes, Building2, CalendarDays, Command,
   ChefHat, CheckCircle2, ClipboardCheck, ClipboardList, CookingPot, CreditCard,
   FileText, GitBranch, LayoutDashboard, LayoutGrid, Landmark, LogOut, Package,
   PackageCheck, Receipt, Search, Settings2, ShieldCheck, ShoppingCart, Store,
