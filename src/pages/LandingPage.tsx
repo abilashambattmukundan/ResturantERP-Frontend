@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom';
 import type { AppDefinition } from '../config/apps';
 import {
   Activity, ArrowRight, ArrowUpRight, BarChart3, Boxes, Building2,
-  CalendarDays, Calculator, ChefHat, Clock3, ClipboardCheck, CreditCard, Layers3, LayoutGrid, LockKeyhole, Receipt, ShieldCheck, Store, Table2, UserRound,
-  ShoppingCart, Store, Truck, Users, Utensils, Wallet, Warehouse,
+  Banknote, CalendarDays, Calculator, ChefHat, Clock3, ClipboardCheck, CreditCard, Layers3, LayoutGrid, LockKeyhole, Receipt, ShieldCheck, Store, Table2, UserRound,
+  ShoppingCart, Truck, Users, Utensils, Wallet, Warehouse,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
