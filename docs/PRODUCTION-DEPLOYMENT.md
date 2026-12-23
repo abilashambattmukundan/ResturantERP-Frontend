@@ -45,7 +45,7 @@ Optional platform-administrator settings (Management/provisioner operators only)
 - `VITE_PLATFORM_ADMIN_ENTRA_AUTHORITY`
 - `VITE_ENTRA_ADMIN_SCOPES`
 
-These five values must be configured together or left empty. The administrator token is sent only to the separate provisioner API; it is never used for customer staff API calls. Entra is not the customer staff sign-in system.
+Configure the provisioner API URL, Entra tenant, client ID and scopes together or leave those four values empty. The authority override is optional; when blank, the frontend derives the tenant-specific v2.0 authority from the tenant ID. The administrator token is sent only to the separate provisioner API; it is never used for customer staff API calls. Entra is not the customer staff sign-in system.
 
 Optional public Online Ordering settings:
 
