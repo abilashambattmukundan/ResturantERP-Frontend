@@ -1359,3 +1359,30 @@ button:disabled { opacity: .55; cursor: not-allowed; }
     width: 100%;
   }
 }
+
+
+.management-reports-page .error-text {
+  margin-top: .65rem;
+  color: var(--danger, #dc6b6b);
+  font-size: .82rem;
+}
+.management-reports-page .report-window-panel {
+  margin-bottom: 1.1rem;
+}
+.management-reports-page .management-report-filters label {
+  display: grid;
+  gap: .4rem;
+}
+.management-reports-page .management-report-filters input {
+  min-height: 2.6rem;
+}
+.management-reports-page .management-report-table td {
+  white-space: normal;
+}
+@media (max-width: 640px) {
+  .management-reports-page .feature-panel-heading {
+    align-items: flex-start;
+    gap: .75rem;
+    flex-direction: column;
+  }
+}
