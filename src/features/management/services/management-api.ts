@@ -154,6 +154,87 @@ export type ManagementInventoryItem = {
   expiringWithin30DaysBatchCount: number;
 };
 
+export type ManagementInventoryBatch = {
+  branchId: string;
+  branchName: string;
+  branchCode: string;
+  batchId: string;
+  batchNumber: string;
+  productId: string;
+  productSku: string;
+  productName: string;
+  variantId?: string | null;
+  unitId: string;
+  unitCode: string;
+  unitName: string;
+  status: string;
+  expiresOn?: string | null;
+  onHandQuantity: number;
+  availableQuantity: number;
+};
+
+export type ManagementStockCountRequest = {
+  idempotencyKey: string;
+  countedOn: string;
+  notes?: string | null;
+  items: Array<{ batchId: string; countedQuantity: number }>;
+};
+
+export type ManagementStockCount = {
+  id: string;
+  branchId: string;
+  countNumber: string;
+  countedOn: string;
+  status: string;
+  postedAtUtc: string;
+  notes?: string | null;
+  items: Array<{ batchId: string; batchNumber: string; systemQuantity: number; countedQuantity: number; variance: number }>;
+};
+
+export type ManagementWasteRequest = {
+  idempotencyKey: string;
+  category: 'Spoilage' | 'Expired' | 'Damaged' | 'Preparation' | 'Contamination' | 'Other';
+  reason: string;
+  items: Array<{ batchId: string; quantity: number }>;
+};
+
+export type ManagementWasteRecord = {
+  id: string;
+  branchId: string;
+  wasteNumber: string;
+  category: string;
+  reason: string;
+  recordedAtUtc: string;
+  items: Array<{ batchId: string; batchNumber: string; quantity: number }>;
+};
+
+export type ManagementStockCountListItem = {
+  id: string;
+  branchId: string;
+  countNumber: string;
+  countedOn: string;
+  status: string;
+  postedAtUtc: string;
+  notes?: string | null;
+  lineCount: number;
+};
+
+export type ManagementWasteRecordListItem = {
+  id: string;
+  branchId: string;
+  wasteNumber: string;
+  category: string;
+  reason: string;
+  recordedAtUtc: string;
+  lineCount: number;
+};
+
+export type ManagementInventoryHistoryQuery = {
+  search?: string;
+  page?: number;
+  pageSize?: number;
+};
+
 export type ManagementOrder = {
   orderId: string;
   branchId: string;
@@ -223,6 +304,34 @@ export type ManagementPaymentsQuery = {
 export const managementOperationsService = {
   inventory: async (params: ManagementInventoryQuery = {}) =>
     (await api.get<ManagementPageResponse<ManagementInventoryItem>>('/management/inventory', { params })).data,
+  inventoryBatches: async (branchId: string, params: { search?: string; page?: number; pageSize?: number } = {}) =>
+    (await api.get<ManagementPageResponse<ManagementInventoryBatch>>(
+      '/management/inventory/' + branchId + '/batches', { params },
+    )).data,
+  createStockCount: async (branchId: string, body: ManagementStockCountRequest) =>
+    (await api.post<ManagementStockCount>(
+      '/management/inventory/' + branchId + '/stock-counts', body,
+    )).data,
+  createWasteRecord: async (branchId: string, body: ManagementWasteRequest) =>
+    (await api.post<ManagementWasteRecord>(
+      '/management/inventory/' + branchId + '/waste', body,
+    )).data,
+  stockCounts: async (branchId: string, params: ManagementInventoryHistoryQuery = {}) =>
+    (await api.get<ManagementPageResponse<ManagementStockCountListItem>>(
+      '/management/inventory/' + branchId + '/stock-counts', { params },
+    )).data,
+  stockCount: async (branchId: string, stockCountId: string) =>
+    (await api.get<ManagementStockCount>(
+      '/management/inventory/' + branchId + '/stock-counts/' + stockCountId,
+    )).data,
+  wasteRecords: async (branchId: string, params: ManagementInventoryHistoryQuery = {}) =>
+    (await api.get<ManagementPageResponse<ManagementWasteRecordListItem>>(
+      '/management/inventory/' + branchId + '/waste', { params },
+    )).data,
+  wasteRecord: async (branchId: string, wasteRecordId: string) =>
+    (await api.get<ManagementWasteRecord>(
+      '/management/inventory/' + branchId + '/waste/' + wasteRecordId,
+    )).data,
   orders: async (params: ManagementOrdersQuery = {}) =>
     (await api.get<ManagementPageResponse<ManagementOrder>>('/management/orders', { params })).data,
   payments: async (params: ManagementPaymentsQuery = {}) =>
