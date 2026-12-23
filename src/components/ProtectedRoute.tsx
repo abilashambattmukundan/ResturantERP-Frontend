@@ -51,7 +51,7 @@ export function ProtectedRoute() {
   if (currentApp.code === 'online-ordering') return <Outlet />;
   const authKind = currentAuthKind();
   if (authKind === 'platform-admin') return <Navigate to="/platform-admin" replace />;
-  if (!authenticated || authKind !== 'staff') return <Navigate to="/signin" replace />;
+  if (!authenticated || authKind !== 'staff') return <Navigate to="/home" replace />;
   if (loading) return <div className="auth-state">Verifying RestaurantERP identity, organization membership and application subscription…</div>;
   if (error || !identity) {
     return <div className="auth-state"><h2>Workspace access unavailable</h2><p>{error || 'Your account has no active RestaurantERP membership.'}</p><button onClick={() => window.location.assign('/signin')}>Return to sign in</button></div>;
