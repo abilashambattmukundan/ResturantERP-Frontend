@@ -229,6 +229,101 @@ export const managementOperationsService = {
     (await api.get<ManagementPageResponse<ManagementPayment>>('/management/payments', { params })).data,
 };
 
+export type ManagementPage<T> = {
+  items: T[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+};
+
+export type ManagementInventoryItem = {
+  branchId: string;
+  branchName: string;
+  branchCode: string;
+  productId: string;
+  productSku: string;
+  productName: string;
+  productStatus: string;
+  variantId?: string | null;
+  unitId: string;
+  unitCode: string;
+  unitName: string;
+  onHandQuantity: number;
+  availableQuantity: number;
+  quarantinedQuantity: number;
+  expiredQuantity: number;
+  batchCount: number;
+  expiringWithin30DaysBatchCount: number;
+};
+
+export type ManagementOrder = {
+  orderId: string;
+  branchId: string;
+  branchName: string;
+  branchCode: string;
+  orderNumber: string;
+  channel: string;
+  status: string;
+  discountApprovalStatus: string;
+  currencyCode: string;
+  subtotal: number;
+  taxTotal: number;
+  grandTotal: number;
+  grossCapturedAmount: number;
+  refundedAmount: number;
+  netPaidAmount: number;
+  amountDue: number;
+  paymentState: string;
+  createdAtUtc: string;
+};
+
+export type ManagementPayment = {
+  paymentId: string;
+  orderId: string;
+  branchId: string;
+  branchName: string;
+  branchCode: string;
+  orderNumber: string;
+  method: string;
+  status: string;
+  amount: number;
+  currencyCode: string;
+  createdAtUtc: string;
+  capturedAtUtc?: string | null;
+  refundedAtUtc?: string | null;
+};
+
+export type ManagementOperationalFilters = {
+  branchId?: string;
+  search?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+export type ManagementOrderFilters = ManagementOperationalFilters & {
+  status?: string;
+  channel?: string;
+  fromUtc?: string;
+  toUtc?: string;
+};
+
+export type ManagementPaymentFilters = ManagementOperationalFilters & {
+  status?: string;
+  method?: string;
+  fromUtc?: string;
+  toUtc?: string;
+};
+
+export const managementOperationsService = {
+  inventory: async (params: ManagementOperationalFilters = {}) =>
+    (await api.get<ManagementPage<ManagementInventoryItem>>('/management/inventory', { params })).data,
+  orders: async (params: ManagementOrderFilters = {}) =>
+    (await api.get<ManagementPage<ManagementOrder>>('/management/orders', { params })).data,
+  payments: async (params: ManagementPaymentFilters = {}) =>
+    (await api.get<ManagementPage<ManagementPayment>>('/management/payments', { params })).data,
+};
+
 export const catalogService = {
   categories: async () => (await api.get('/catalog/categories')).data,
   units: async () => (await api.get('/catalog/units')).data,
