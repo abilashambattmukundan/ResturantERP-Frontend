@@ -89,6 +89,43 @@ export const organizationService = {
     (await api.get<SubscriptionCheckout>('/customer/subscription-checkouts/' + checkoutId)).data,
 };
 
+export type ManagementCurrencyTotal = {
+  currencyCode: string;
+  count: number;
+  amount: number;
+};
+
+export type ManagementBranchSales = {
+  branchId: string;
+  branchName: string;
+  branchCode: string;
+  timeZoneId: string;
+  isActive: boolean;
+  orderCount: number;
+  orderValueByCurrency: ManagementCurrencyTotal[];
+  capturedPaymentsByCurrency: ManagementCurrencyTotal[];
+  refundedPaymentsByCurrency: ManagementCurrencyTotal[];
+};
+
+export type ManagementSalesReport = {
+  fromUtc: string;
+  toUtc: string;
+  branchCount: number;
+  activeBranchCount: number;
+  orderCount: number;
+  orderValueByCurrency: ManagementCurrencyTotal[];
+  capturedPaymentsByCurrency: ManagementCurrencyTotal[];
+  refundedPaymentsByCurrency: ManagementCurrencyTotal[];
+  branches: ManagementBranchSales[];
+};
+
+export const managementAnalyticsService = {
+  sales: async (fromUtc: string, toUtc: string) =>
+    (await api.get<ManagementSalesReport>('/management/reports/sales', {
+      params: { fromUtc, toUtc },
+    })).data,
+};
+
 export const catalogService = {
   categories: async () => (await api.get('/catalog/categories')).data,
   units: async () => (await api.get('/catalog/units')).data,

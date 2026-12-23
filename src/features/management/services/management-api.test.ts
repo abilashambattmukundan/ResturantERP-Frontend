@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../../../lib/api';
-import { organizationService } from './management-api';
+import { managementAnalyticsService, organizationService } from './management-api';
 
 vi.mock('../../../lib/api', () => ({ api: {
   get: vi.fn(),
@@ -78,5 +78,30 @@ describe('management commercial entitlement API', () => {
       branchIds: ['branch-1'],
     });
     expect(api.get).toHaveBeenNthCalledWith(2, '/customer/subscription-checkouts/checkout-1');
+  });
+});
+
+describe('Management organization analytics API', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('requests the organization sales report using the explicit UTC window', async () => {
+    const report = {
+      fromUtc: '2026-12-01T00:00:00.000Z',
+      toUtc: '2026-12-23T00:00:00.000Z',
+      branchCount: 1,
+      activeBranchCount: 1,
+      orderCount: 2,
+      orderValueByCurrency: [{ currencyCode: 'INR', count: 2, amount: 209 }],
+      capturedPaymentsByCurrency: [],
+      refundedPaymentsByCurrency: [],
+      branches: [],
+    };
+    vi.mocked(api.get).mockResolvedValue({ data: report } as never);
+
+    await expect(managementAnalyticsService.sales(report.fromUtc, report.toUtc)).resolves.toEqual(report);
+
+    expect(api.get).toHaveBeenCalledWith('/management/reports/sales', {
+      params: { fromUtc: report.fromUtc, toUtc: report.toUtc },
+    });
   });
 });
