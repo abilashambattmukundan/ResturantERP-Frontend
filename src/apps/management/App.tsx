@@ -6,8 +6,9 @@ import { DiningConfigurationPage } from '../../features/management/pages/DiningC
 import { ApplicationLicensingPage } from '../../features/management/pages/ApplicationLicensingPage';
 import { BranchManagementPage } from '../../features/management/pages/BranchManagementPage';
 import { OrganizationOverviewPage } from '../../features/management/pages/OrganizationOverviewPage';
+import { ManagementOverviewPage } from '../../features/management/pages/ManagementOverviewPage';
 export default function ManagementApp() {
-  return <AppFrame app={currentApp} renderModule={(id) => {
+  return <AppFrame app={currentApp} dashboard={<ManagementOverviewPage />} renderModule={(id) => {
     if (id === 'organizations') return <OrganizationOverviewPage />;
     if (id === 'users') return <IdentityUsersPage />;
     if (id === 'branches') return <BranchManagementPage />;
