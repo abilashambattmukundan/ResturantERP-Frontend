@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import type { AppDefinition } from '../config/apps';
 import { Command, LayoutDashboard, LogOut, Search, Settings2, Store } from 'lucide-react';
@@ -9,8 +9,14 @@ import { signOut } from '../lib/auth';
 
 export function AppShell({ app }: { app: AppDefinition }) {
   const [commandOpen, setCommandOpen] = useState(false);
+  const searchTriggerRef = useRef<HTMLButtonElement>(null);
   const settingsModule = app.modules.find((module) => module.id === 'settings');
   const groups = [...new Set(app.modules.map((module) => module.group))];
+
+  function closeCommandPalette(): void {
+    setCommandOpen(false);
+    searchTriggerRef.current?.focus();
+  }
 
   useEffect(() => {
     function handleGlobalShortcut(event: KeyboardEvent): void {
@@ -89,6 +95,7 @@ export function AppShell({ app }: { app: AppDefinition }) {
             <BranchSwitcher />
             <button
               className="search-trigger"
+              ref={searchTriggerRef}
               type="button"
               aria-haspopup="dialog"
               aria-expanded={commandOpen}
@@ -105,7 +112,7 @@ export function AppShell({ app }: { app: AppDefinition }) {
         <div className="page"><Outlet /></div>
       </main>
 
-      <CommandPalette app={app} open={commandOpen} onClose={() => setCommandOpen(false)} />
+      <CommandPalette app={app} open={commandOpen} onClose={closeCommandPalette} />
     </div>
   );
 }
