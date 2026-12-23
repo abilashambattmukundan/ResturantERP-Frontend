@@ -57,7 +57,14 @@ describe('validatePlatformAdminBuildConfig', () => {
     }, 'production')).toThrow(/settings are partial/);
   });
 
-  it('accepts a complete HTTPS provisioner and Entra configuration', () => {
+  it('accepts the tenant-derived authority when no explicit authority is supplied', () => {
+    expect(() => validatePlatformAdminBuildConfig({
+      ...complete,
+      authority: '',
+    }, 'production')).not.toThrow();
+  });
+
+  it('accepts an explicit HTTPS authority override', () => {
     expect(() => validatePlatformAdminBuildConfig(complete, 'production')).not.toThrow();
   });
 
@@ -65,6 +72,13 @@ describe('validatePlatformAdminBuildConfig', () => {
     expect(() => validatePlatformAdminBuildConfig({
       ...complete,
       apiBaseUrl: 'http://provisioner.example.com/api/v1',
+    }, 'production')).toThrow(/must use HTTPS/);
+  });
+
+  it('rejects an insecure explicit authority override in production', () => {
+    expect(() => validatePlatformAdminBuildConfig({
+      ...complete,
+      authority: 'http://login.example.com/tenant/v2.0',
     }, 'production')).toThrow(/must use HTTPS/);
   });
 });
