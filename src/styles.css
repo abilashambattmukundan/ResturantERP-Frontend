@@ -1298,3 +1298,64 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 @media (max-width:640px) {
   .management-identity-panel { align-items:flex-start; flex-direction:column; }
 }
+
+
+/* Management organization sales report */
+.management-report-filters {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+}
+.management-report-filters input {
+  width: 100%;
+  min-width: 0;
+}
+.management-report-metrics .metric-card > strong {
+  overflow-wrap: anywhere;
+  font-size: clamp(1rem, 1.6vw, 1.45rem);
+}
+.management-report-table th,
+.management-report-table td {
+  vertical-align: top;
+}
+.management-report-table td:first-child {
+  min-width: 12rem;
+}
+.management-report-table .table-secondary {
+  display: block;
+  margin-top: .25rem;
+  color: var(--muted, #94a3b8);
+  font-size: .75rem;
+}
+.management-report-footnote {
+  margin-top: .75rem;
+}
+.report-skeleton {
+  min-height: 7.5rem;
+}
+.report-skeleton span,
+.report-skeleton strong,
+.report-skeleton small {
+  display: block;
+  height: .7rem;
+  border-radius: .25rem;
+  background: var(--surface-muted, rgba(148,163,184,.18));
+}
+.report-skeleton strong {
+  width: 55%;
+  height: 1.5rem;
+  margin: 1rem 0 .7rem;
+}
+.report-skeleton small {
+  width: 82%;
+}
+@media (max-width: 760px) {
+  .management-report-filters {
+    grid-template-columns: 1fr;
+  }
+  .management-report-filters .action-row {
+    justify-content: stretch;
+  }
+  .management-report-filters .action-row button {
+    width: 100%;
+  }
+}
