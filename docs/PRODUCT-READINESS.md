@@ -7,18 +7,18 @@ This document separates source implementation, automated CI evidence and environ
 
 ## Current integration heads
 
-| Repository | Main commit | Post-merge CI |
+| Repository | Main commit | CI evidence |
 |---|---|---|
-| Frontend | `1da931e9902faaee11495fdbd617535ec5757283` | [Run 51644474524](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51644474524), all eight application jobs passed |
-| Backend | `08a5333fe66f7d05c033a4eb64195fda97a1a70a` | [Run 51643051065](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51643051065), all 20 workflow steps passed |
+| Frontend | `15728bc3b88f55235c8313cee423e34504bd988c` | [Post-merge run 51663516581](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51663516581), all eight application jobs passed |
+| Backend | `69137b19f4511b27bb6b3ac56f4a07fd6edbc639` | [PR validation run 51664765746](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51664765746) passed the full .NET, PostgreSQL, Docker and migration suite; [post-merge run 51665631022](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51665631022) is running |
 
-Management advanced sales reporting was delivered in backend PR #85 and frontend PR #40; both are merged. Backend post-merge run [#51643051065](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51643051065) passed the .NET 10 Release build, 221 unit tests, 117 PostgreSQL integration tests, deployment-script and PowerShell validation, the production Docker image and EF migration-bundle build, and the clean-database migration application/repeatability test. The smoke test recorded 62 applied EF migrations and a successful repeat run.
+Management advanced sales reporting was delivered in backend PR #85 and frontend PR #40; both are merged. The frontend cancellation safety correction was merged in PR #44 and validated by all eight application jobs in post-merge run [#51663516581](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51663516581).
 
-The latest frontend post-merge run [#51644474524](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51644474524) passed TypeScript, component-size, feature-boundary, application-isolation, Vitest and production-build checks for Management, POS, Waiter, Kitchen, Token Display, Online Ordering, Operations and HRMS. All eight jobs passed.
+Backend recurring entitlement projection and signed customer synchronization were merged in PR #92. Its exact-head CI run [#51664765746](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51664765746) passed the .NET 10 Release build, 250 unit tests, PostgreSQL integration tests, deployment shell/PowerShell validation, production Docker image and EF migration-bundle build, clean-database migration application/repeatability, and a previous-release schema upgrade with representative data, data/index preservation and repeatability.
 
-Both exact `main` commits listed above now have successful post-merge CI.
+The backend post-merge workflow on `main` is [run #51665631022](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51665631022). Verify its final conclusion before declaring post-merge CI green.
 
-CI did not deploy either application, upgrade a representative existing customer database, exercise real payment or bank providers, or test physical devices.
+CI validated an isolated previous-release schema upgrade, not a customer's deployed database. Neither repository CI deploys the customer/provisioner pair, validates live payment/bank accounts, or tests physical restaurant hardware.
 
 ## Product boundaries
 
@@ -60,23 +60,26 @@ The shared shell reads readiness from the backend's anonymous `/health/ready` en
 
 The backend includes customer staff authentication with database-authoritative membership and branch access, a separate Entra-protected provisioner, application/client binding, signed license activation and synchronization, role and feature entitlements, API health endpoints, a customer Docker image and an EF migration bundle.
 
-The merged backend `main` commit passed 221/221 unit tests, 117/117 PostgreSQL integration tests, the .NET 10 Release build, deployment-script and PowerShell validation, the production Docker image build, and the clean-database EF migration bundle application/repeatability check. The merged frontend `main` commit passed all eight application jobs.
+The merged recurring subscription implementation is split across backend PR #91 (Razorpay Plans, recurring contracts, provider webhook inbox and append-only charge ledger) and PR #92 (verified charge projection to application/branch entitlements, renewal and cancellation semantics, signed snapshot support and operator-driven customer synchronization). Only verified recurring charges advance paid-through time. Mandate authentication, activation, failed charges, pause and pending events do not grant a new paid period. Scheduled cycle-end cancellation preserves an already-paid period; immediate provider-confirmed cancellation can revoke access.
+
+The branch CI for PR #92 passed 250 unit tests, PostgreSQL integration tests, Docker/EF bundle build, clean-database migration application/repeatability and a representative previous-release schema upgrade with data/index preservation and repeatability. Backend post-merge CI run [#51665631022](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51665631022) must reach a final success conclusion before post-merge acceptance is recorded. Frontend post-merge CI run #51663516581 passed all eight application jobs.
 
 The following runtime and operational checks remain open:
 
-1. Run the guarded local validation script against a dedicated disposable PostgreSQL test database in the target deployment environment.
-2. Upgrade a representative existing customer database and verify data preservation, indexes, constraints and application compatibility.
-3. Deploy the exact frontend and backend `main` commits together to an isolated staging environment.
-4. Exercise app-client binding, staff authentication, role grants, branch grants, subscription features and tenant isolation through real HTTP requests.
-5. Review the production image, SBOM and dependency vulnerabilities.
-6. Verify customer and provisioner tenant/client registration, CORS, HTTPS, secret storage and credential rotation.
-7. Run encrypted off-host backup and a successful restore drill.
-8. Verify logs, metrics, alerts, rate limits, load and recovery behavior.
-9. Complete independent security, accounting and payroll reviews.
-10. Test POS printers and drawers, Kitchen screens, Token Display kiosks and attendance devices.
-11. Protect both `main` branches. The GitHub branch API reported `protected: false` for the frontend and backend repositories on 2026-12-24. Require pull requests, the backend `build-and-test` check, all eight frontend application checks, and block force pushes and branch deletion.
+1. Deploy the exact frontend and backend `main` commits together to an isolated staging environment and run the guarded validation suite against that deployment.
+2. Exercise customer staff authentication, app-client binding, role/branch grants, application subscription features and tenant isolation through real HTTP requests.
+3. Complete the customer-to-provisioner purchase handoff with short-lived, single-use authorization; the recurring-contract create route is currently provisioner-only.
+4. Add the Management recurring checkout and contract lifecycle UI, including paid-through/next-charge state, pending/halted status, cancellation-at-cycle-end and effective-access polling.
+5. Add outbox-backed signed subscription snapshot delivery with customer acknowledgement, bounded retries and dead-letter visibility. Current synchronization is operator-invoked.
+6. Provision matching customer branch identities before applying signed application-subscription snapshots. First-time `activate` imports organization/license only; the later `sync` operation applies app/branch entitlements and does not create branch records.
+7. Test Razorpay test-mode mandates, recurring charges, signature validation, retries, halt/recovery, pause/resume and immediate/end-of-cycle cancellation. Validate production merchant eligibility, webhook setup and provider invoice evidence.
+8. Review the production image, SBOM and dependency vulnerabilities.
+9. Verify customer and provisioner tenant/client registration, CORS, HTTPS, secret storage and credential rotation.
+10. Run encrypted off-host backup, a successful restore drill, logs/metrics/alerts, rate limits, load and recovery checks.
+11. Complete independent security, accounting and payroll reviews, and test POS printers/drawers, Kitchen screens, Token Display kiosks and attendance devices.
+12. Protect both `main` branches. The GitHub branch API reported `protected: false` for both repositories on 2026-12-24. Require pull requests and the backend `build-and-test` plus all eight frontend application checks; block force pushes and branch deletion.
 
-The historical hosted-runner allocation issue has not appeared in the latest post-merge workflows. Both frontend and backend `main` workflows listed above completed successfully.
+The historical hosted-runner allocation issue has not appeared in the latest successful frontend and backend PR validation runs.
 
 ## Customer deployment model
 
