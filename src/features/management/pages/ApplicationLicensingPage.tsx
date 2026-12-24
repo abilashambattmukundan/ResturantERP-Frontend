@@ -223,16 +223,28 @@ export function ApplicationLicensingPage() {
                   <label>Application subscription<select value={selectedEntitlementApp} onChange={event => { setSelectedEntitlementApp(event.target.value); setEntitlementEnabled(false); setEntitlementFeatures([]); }}>{adminSubscriptions.data.map(subscription=><option key={subscription.applicationCode} value={subscription.applicationCode}>{applicationLabels[subscription.applicationCode] ?? subscription.applicationCode} · {subscription.status}</option>)}</select></label>
                   <label>Branch<select value={selectedEntitlementBranch} onChange={event => setSelectedEntitlementBranch(event.target.value)}>{(branches.data ?? []).map(branch=><option key={branch.id} value={branch.id}>{branch.name}</option>)}</select></label>
                 </div>
-                {selectedAdminSubscription && <div className="notice">Status: {selectedAdminSubscription.status} · Period ends {new Date(selectedAdminSubscription.currentPeriodEndsAtUtc).toLocaleDateString()} · Auto-renew flag: {selectedAdminSubscription.autoRenew ? 'On' : 'Off'} (no recurring payment mandate is enabled).</div>}
+                {selectedAdminSubscription && (
+                  <div className="notice" role="status">
+                    Status: {selectedAdminSubscription.status} · Current period ends {new Date(selectedAdminSubscription.currentPeriodEndsAtUtc).toLocaleDateString()} · Automatic renewal: {selectedAdminSubscription.autoRenew ? 'Enabled' : 'Disabled'}.
+                    {selectedAdminSubscription.autoRenew
+                      ? ' This subscription is linked to recurring provider billing. Use the recurring contract controls to change renewal or cancellation.'
+                      : ' This subscription does not currently request automatic renewal.'}
+                  </div>
+                )}
                 <label className="check-option"><input type="checkbox" checked={entitlementEnabled} onChange={event=>setEntitlementEnabled(event.target.checked)}/> Enable this application for the selected branch</label>
                 <div className="branch-checks">
                   {(selectedAdminSubscription?.features ?? []).map(feature=><label className="check-option" key={feature}><input type="checkbox" checked={entitlementFeatures.includes(feature)} onChange={event=>setEntitlementFeatures(current=>event.target.checked?[...current,feature]:current.filter(value=>value!==feature))}/>{feature}</label>)}
                 </div>
                 <div className="action-row">
                   <button className="primary-action" disabled={!selectedEntitlementApp || !selectedEntitlementBranch || !selectedAdminSubscription?.isEffectiveNow || configureBranch.isPending} onClick={()=>configureBranch.mutate()}>{configureBranch.isPending?'Saving branch access…':'Save branch entitlement'}</button>
-                  <button className="subtle-action" disabled={!selectedEntitlementApp || selectedEntitlementApp === 'management' || cancelSubscription.isPending || ['cancelled','expired'].includes(selectedAdminSubscription?.status.toLowerCase() ?? '')} onClick={()=>{if(window.confirm('Cancel this application subscription? Its branch access will be disabled by the backend.'))cancelSubscription.mutate();}}>{cancelSubscription.isPending?'Cancelling…':selectedEntitlementApp === 'management'?'Management is the admin control plane':'Cancel application subscription'}</button>
+                  <button className="subtle-action" disabled={!selectedEntitlementApp || selectedEntitlementApp === 'management' || selectedAdminSubscription?.autoRenew === true || cancelSubscription.isPending || ['cancelled','expired'].includes(selectedAdminSubscription?.status.toLowerCase() ?? '')} onClick={()=>{if(window.confirm('Cancel this manual application subscription? Its branch access will be disabled by the backend.'))cancelSubscription.mutate();}}>{cancelSubscription.isPending?'Cancelling…':selectedEntitlementApp === 'management'?'Management is the admin control plane':selectedAdminSubscription?.autoRenew ? 'Manage recurring contract separately' : 'Cancel manual subscription'}</button>
                 </div>
                 {configureBranch.isError && <p className="error-text">{apiErrorMessage(configureBranch.error)}</p>}
+                {selectedAdminSubscription?.autoRenew && (
+                  <p className="notice" role="status">
+                    The recurring billing contract controls renewal and cancellation. This manual cancellation action is disabled so it cannot revoke paid access while the provider mandate remains active.
+                  </p>
+                )}
                 {cancelSubscription.isError && <p className="error-text">{apiErrorMessage(cancelSubscription.error)}</p>}
               </>
             )}
