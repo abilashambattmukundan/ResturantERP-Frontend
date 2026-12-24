@@ -95,6 +95,14 @@ describe('Management organization analytics API', () => {
       capturedPaymentsByCurrency: [],
       refundedPaymentsByCurrency: [],
       branches: [],
+      cancelledOrdersByCurrency: [{ currencyCode: 'INR', count: 1, amount: 80 }],
+      salesByChannel: [{ channel: 'dineIn', currencyCode: 'INR', orderCount: 2, orderValue: 209 }],
+      dailySales: [{ utcDate: '2026-12-01', currencyCode: 'INR', orderCount: 2, orderValue: 209 }],
+      topProducts: [{
+        productId: 'product-1', productName: 'Burger', unitCode: 'each',
+        currencyCode: 'INR', unitsSold: 2, netLineSubtotal: 190, orderCount: 2,
+      }],
+      capturedPaymentsByMethod: [{ method: 'upi', currencyCode: 'INR', count: 2, amount: 209 }],
     };
     vi.mocked(api.get).mockResolvedValue({ data: report } as never);
 
