@@ -9,14 +9,14 @@ This document separates source implementation, automated CI evidence and environ
 
 | Repository | Main commit | Post-merge CI |
 |---|---|---|
-| Frontend | `3e532202a05169ae912bd19881a513fbcd268768` | [Run 51643320246](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51643320246), all eight application jobs passed |
-| Backend | `08a5333fe66f7d05c033a4eb64195fda97a1a70a` | [Run 51643051065](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51643051065), post-merge verification is running; the exact PR head passed the full workflow described below |
+| Frontend | `81c2f60dd2b5b32a5e50b47bc02a1e44d139ff30` | [Run 51643898175](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51643898175), all eight application jobs passed |
+| Backend | `08a5333fe66f7d05c033a4eb64195fda97a1a70a` | [Run 51643051065](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51643051065), all 20 workflow steps passed |
 
-Management advanced sales reporting was delivered in backend PR #85 and frontend PR #40; both are merged. The backend PR check [run 51641497161](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51641497161) passed the .NET 10 Release build, 221 unit tests, 117 PostgreSQL integration tests, the production Docker image and EF migration-bundle build, and a clean-database migration application/repeatability test. The smoke test recorded 62 applied EF migrations and a successful repeat run.
+Management advanced sales reporting was delivered in backend PR #85 and frontend PR #40; both are merged. Backend post-merge run [#51643051065](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51643051065) passed the .NET 10 Release build, 221 unit tests, 117 PostgreSQL integration tests, deployment-script and PowerShell validation, the production Docker image and EF migration-bundle build, and the clean-database migration application/repeatability test. The smoke test recorded 62 applied EF migrations and a successful repeat run.
 
-The frontend post-merge run checked TypeScript, component size, feature boundaries, application isolation, Vitest and production builds for Management, POS, Waiter, Kitchen, Token Display, Online Ordering, Operations and HRMS. All eight jobs passed.
+The latest frontend post-merge run [#51643898175](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51643898175) passed TypeScript, component-size, feature-boundary, application-isolation, Vitest and production-build checks for Management, POS, Waiter, Kitchen, Token Display, Online Ordering, Operations and HRMS. All eight jobs passed.
 
-The backend post-merge run on the merged `main` commit is a fresh verification and must complete successfully before treating that exact main commit's CI as green.
+Both exact `main` commits listed above now have successful post-merge CI.
 
 CI did not deploy either application, upgrade a representative existing customer database, exercise real payment or bank providers, or test physical devices.
 
@@ -60,7 +60,7 @@ The shared shell reads readiness from the backend's anonymous `/health/ready` en
 
 The backend includes customer staff authentication with database-authoritative membership and branch access, a separate Entra-protected provisioner, application/client binding, signed license activation and synchronization, role and feature entitlements, API health endpoints, a customer Docker image and an EF migration bundle.
 
-The exact backend PR head passed 221/221 unit tests, 117/117 PostgreSQL integration tests, the .NET 10 Release build, deployment-script and PowerShell validation, the production Docker image build, and the clean-database EF migration bundle application/repeatability check. The merged backend `main` commit has a fresh post-merge workflow running; see the status table above. The frontend `main` workflow passed all eight application jobs.
+The merged backend `main` commit passed 221/221 unit tests, 117/117 PostgreSQL integration tests, the .NET 10 Release build, deployment-script and PowerShell validation, the production Docker image build, and the clean-database EF migration bundle application/repeatability check. The merged frontend `main` commit passed all eight application jobs.
 
 The following runtime and operational checks remain open:
 
@@ -76,7 +76,7 @@ The following runtime and operational checks remain open:
 10. Test POS printers and drawers, Kitchen screens, Token Display kiosks and attendance devices.
 11. Protect both `main` branches. The GitHub branch API reported `protected: false` for the frontend and backend repositories on 2026-12-24. Require pull requests, the backend `build-and-test` check, all eight frontend application checks, and block force pushes and branch deletion.
 
-The historical hosted-runner allocation issue has not appeared in the latest PR workflows. The frontend post-merge workflow is green; the backend post-merge workflow on `08a5333f` is still being verified. Do not report that backend main run as green until it completes.
+The historical hosted-runner allocation issue has not appeared in the latest post-merge workflows. Both frontend and backend `main` workflows listed above completed successfully.
 
 ## Customer deployment model
 
