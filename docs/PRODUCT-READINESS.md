@@ -9,16 +9,16 @@ This document separates source implementation, automated CI evidence and environ
 
 | Repository | Main commit | Post-merge CI |
 |---|---|---|
-| Frontend | `d30db0ec649a88ad46ce234dfe6cb1922d80c205` | [Run 51636237066](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51636237066), all eight application jobs passed |
-| Backend | `8abff82f6e87b58b993d72b7bda84a1e816b72f3` | [Run 51636152484](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51636152484), Release build and test job passed |
+| Frontend | `3e532202a05169ae912bd19881a513fbcd268768` | [Run 51643320246](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51643320246), all eight application jobs passed |
+| Backend | `08a5333fe66f7d05c033a4eb64195fda97a1a70a` | [Run 51643051065](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51643051065), post-merge verification is running; the exact PR head passed the full workflow described below |
 
-The frontend and backend repositories had no open pull requests at this snapshot.
+Management advanced sales reporting was delivered in backend PR #85 and frontend PR #40; both are merged. The backend PR check [run 51641497161](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51641497161) passed the .NET 10 Release build, 221 unit tests, 117 PostgreSQL integration tests, the production Docker image and EF migration-bundle build, and a clean-database migration application/repeatability test. The smoke test recorded 62 applied EF migrations and a successful repeat run.
 
-The frontend run checked TypeScript, component size, feature boundaries, application isolation, Vitest and the production build for Management, POS, Waiter, Kitchen, Token Display, Online Ordering, Operations and HRMS.
+The frontend post-merge run checked TypeScript, component size, feature boundaries, application isolation, Vitest and production builds for Management, POS, Waiter, Kitchen, Token Display, Online Ordering, Operations and HRMS. All eight jobs passed.
 
-The backend run passed 221 unit tests and 117 PostgreSQL integration tests. It also passed deployment scripts, PowerShell parsing, the .NET 10 Release build, and the production Docker image build with its EF migration bundle.
+The backend post-merge run on the merged `main` commit is a fresh verification and must complete successfully before treating that exact main commit's CI as green.
 
-CI did not deploy either application, apply migrations to a customer database, exercise real payment or bank providers, or test physical devices.
+CI did not deploy either application, upgrade a representative existing customer database, exercise real payment or bank providers, or test physical devices.
 
 ## Product boundaries
 
@@ -33,7 +33,7 @@ Canonical repositories:
 
 | Application | Source-backed pages and workflows | Remaining acceptance |
 |---|---|---|
-| Management | Organization overview, branch management, identity and users, application licensing, catalogue, dining configuration, organization sales report, inventory list and batch discovery, physical stock counts, reason-coded waste, count/waste history and detail, order/payment lists and read-only detail panels | Verify the paired APIs against a customer-like database, role and branch grants, subscription lifecycle, business dates and the full organization-admin journey in staging |
+| Management | Organization overview, branch management, identity and users, application licensing, catalogue, dining configuration, inventory list and batch discovery, physical stock counts, reason-coded waste, count/waste history and detail, order/payment lists and read-only detail panels; organization sales totals and branch comparison, daily sales trend, sales by channel, top products, captured payments by method and cancellation totals | Verify the paired APIs against a customer-like database, role and branch grants, subscription lifecycle, business dates and the full organization-admin journey in staging |
 | POS | Register and order entry, active orders, cashier sessions, payments, receipts and reprints, discount policies and approvals, refund workflows | Test concurrent registers, cash reconciliation, fiscal receipt rules, real printer and cash-drawer hardware |
 | Waiter | Floor and table state, table-side order entry, guest service requests, table transfers and merges, bill splitting and participant settlement | Verify real branch/table/role assignments, physical floor operations and service recovery |
 | Kitchen | Ticket board, station and product routing, dispatch, recipe/version controls, waste and production insights | Test live reconnect, alert acknowledgement, high-volume service, kitchen screens and shift operations |
@@ -48,7 +48,7 @@ The Management inventory workspace reads branch-scoped inventory and batch balan
 
 The Management orders and payments workspaces provide filtering, pagination and read-only detail panels. Order detail includes item snapshots, payment lifecycle summaries and calculated paid/due amounts. Payment detail shows the payment attempt lifecycle without exposing gateway credentials or guest contact details.
 
-Management sales reporting uses the organization sales API. Values remain separated by currency, and report dates are converted to UTC windows.
+Management sales reporting uses the organization sales API. Values remain separated by currency and report dates are converted to explicit UTC windows. The report includes realized order totals, branch comparisons, daily UTC trend, sales by channel, top products with allocated-discount net pre-tax line subtotals, gross captured payments by method, refunds and cancellations. Cancellations and payments are grouped by their event timestamps; pending/rejected discounts and cancelled orders are excluded from realized sales.
 
 Backend authorization remains authoritative. Management APIs require the OrganizationAdmin policy, Management application binding, effective subscription/feature access and enabled branch scope. The UI does not grant permissions.
 
@@ -60,24 +60,23 @@ The shared shell reads readiness from the backend's anonymous `/health/ready` en
 
 The backend includes customer staff authentication with database-authoritative membership and branch access, a separate Entra-protected provisioner, application/client binding, signed license activation and synchronization, role and feature entitlements, API health endpoints, a customer Docker image and an EF migration bundle.
 
-The current post-merge CI run passed 221/221 unit tests and 117/117 PostgreSQL integration tests on the exact backend `main` commit listed above. Deployment-script validation, PowerShell parsing, the Release build and the Docker/EF migration-bundle build also passed.
+The exact backend PR head passed 221/221 unit tests, 117/117 PostgreSQL integration tests, the .NET 10 Release build, deployment-script and PowerShell validation, the production Docker image build, and the clean-database EF migration bundle application/repeatability check. The merged backend `main` commit has a fresh post-merge workflow running; see the status table above. The frontend `main` workflow passed all eight application jobs.
 
-The following runtime checks remain open:
+The following runtime and operational checks remain open:
 
-1. Run the guarded local validation script against a dedicated disposable PostgreSQL test database.
-2. Apply the EF migration bundle to a clean database.
-3. Upgrade a representative existing database and verify data and indexes.
-4. Deploy the exact frontend and backend commits together to an isolated staging environment.
-5. Exercise app-client binding, staff authentication, role grants, branch grants, subscription features and tenant isolation through real HTTP requests.
-6. Review the production image, SBOM and dependency vulnerabilities.
-7. Verify customer and provisioner tenant/client registration, CORS, HTTPS, secret storage and credential rotation.
-8. Run encrypted off-host backup and a successful restore drill.
-9. Verify logs, metrics, alerts, rate limits, load and recovery behavior.
-10. Complete independent security, accounting and payroll reviews.
-11. Test POS printers and drawers, Kitchen screens, Token Display kiosks and attendance devices.
-12. Protect both `main` branches. The GitHub branch API reported `protected: false` for the frontend and backend repositories on 2026-12-24. Require pull requests, the backend `build-and-test` check, all eight frontend application checks, and block force pushes and branch deletion.
+1. Run the guarded local validation script against a dedicated disposable PostgreSQL test database in the target deployment environment.
+2. Upgrade a representative existing customer database and verify data preservation, indexes, constraints and application compatibility.
+3. Deploy the exact frontend and backend `main` commits together to an isolated staging environment.
+4. Exercise app-client binding, staff authentication, role grants, branch grants, subscription features and tenant isolation through real HTTP requests.
+5. Review the production image, SBOM and dependency vulnerabilities.
+6. Verify customer and provisioner tenant/client registration, CORS, HTTPS, secret storage and credential rotation.
+7. Run encrypted off-host backup and a successful restore drill.
+8. Verify logs, metrics, alerts, rate limits, load and recovery behavior.
+9. Complete independent security, accounting and payroll reviews.
+10. Test POS printers and drawers, Kitchen screens, Token Display kiosks and attendance devices.
+11. Protect both `main` branches. The GitHub branch API reported `protected: false` for the frontend and backend repositories on 2026-12-24. Require pull requests, the backend `build-and-test` check, all eight frontend application checks, and block force pushes and branch deletion.
 
-The historical hosted-runner allocation issue is not present in the latest main-branch run. Both post-merge workflows completed successfully. Do not use old runner failures as current release status.
+The historical hosted-runner allocation issue has not appeared in the latest PR workflows. The frontend post-merge workflow is green; the backend post-merge workflow on `08a5333f` is still being verified. Do not report that backend main run as green until it completes.
 
 ## Customer deployment model
 

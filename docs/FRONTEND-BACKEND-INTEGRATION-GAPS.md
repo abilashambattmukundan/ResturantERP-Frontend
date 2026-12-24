@@ -25,13 +25,20 @@ CI is not runtime acceptance. The paired versions must still be deployed to an i
 
 ## Current known release gaps
 
-- Management's inventory, orders, payments and advanced reports still need full, dedicated workflows rather than the generic in-progress fallback.
-- Operations analytics and discount-sales eligibility require the outstanding backend correction and paired frontend correction to be merged only after backend execution and PostgreSQL validation.
-- POS hardware acceptance remains for printers, cash drawers, physical tills and sequential fiscal receipt requirements.
-- Kitchen and Token Display need unattended hardware/device acceptance and health/rotation operations.
-- Online Ordering needs real Razorpay credentials, verified webhooks and complete refund/payment retry acceptance.
-- HRMS needs configured real email delivery, payroll statutory policy, employee payout acceptance and attendance-device rollout.
+The following source-backed workflows are merged. Their final customer-facing acceptance remains dependent on staging evidence:
+
+- Management inventory, stock counts, waste posting/history, order/payment drill-down and advanced organization sales reporting (branch comparisons, daily trend, channel mix, top products, captured payment methods and cancellation totals).
+- Operations sales, waste and discount analytics, including the separation of approved versus pending/rejected discount requests in realized-sales reporting.
+- The Management report's UTC daily aggregation and event-timestamp semantics need verification against representative branch-local business data and customer accounting expectations.
+
+Remaining release gaps are environment, provider, hardware and operational acceptance:
+
+- POS hardware acceptance remains for printers, cash drawers, physical tills, concurrent registers and sequential fiscal receipt requirements.
+- Kitchen and Token Display need unattended hardware/device acceptance, reconnect/recovery and health/rotation operations.
+- Online Ordering needs production Razorpay credentials, verified webhooks and complete refund/payment retry acceptance.
+- HRMS needs configured real email delivery, statutory payroll policy, employee payout acceptance and attendance-device rollout.
 - Subscription recurring mandate, automatic renewal, dunning and proration require separate commercial lifecycle implementation and provider acceptance.
-- All deployments still require real tenant/client IDs, HTTPS origins/CORS, secret-manager configuration, immutable signed image deployment, encrypted off-host backups, a tested restore drill, telemetry, load/recovery and security/accounting/payroll reviews.
+- The migration bundle has passed clean-database CI application and repeatability. A representative existing-database upgrade, data/index verification and rollback/recovery procedure remain open.
+- All deployments still require real tenant/client IDs, HTTPS origins/CORS, secret-manager configuration, immutable signed image deployment, encrypted off-host backups, a tested restore drill, telemetry, load/recovery and independent security/accounting/payroll reviews.
 
 Do not present the product as production-ready until these release gates have evidence.
