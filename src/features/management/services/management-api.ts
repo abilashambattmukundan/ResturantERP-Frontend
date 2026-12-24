@@ -272,6 +272,86 @@ export type ManagementPayment = {
   refundedAtUtc?: string | null;
 };
 
+export type ManagementOrderLineDetail = {
+  lineId: string;
+  productId: string;
+  sku: string;
+  productName: string;
+  quantity: number;
+  unitPrice: number;
+  modifierTotal: number;
+  taxRatePercent: number;
+  taxInclusive: boolean;
+  lineSubtotal: number;
+  taxAmount: number;
+  lineTotal: number;
+  modifierSnapshotJson: string;
+  diningAreaId?: string | null;
+  diningAreaNameSnapshot?: string | null;
+};
+
+export type ManagementOrderPaymentDetail = {
+  paymentId: string;
+  method: string;
+  status: string;
+  amount: number;
+  currencyCode: string;
+  createdAtUtc: string;
+  capturedAtUtc?: string | null;
+  refundedAtUtc?: string | null;
+};
+
+export type ManagementOrderDetail = {
+  orderId: string;
+  branchId: string;
+  branchName: string;
+  branchCode: string;
+  orderNumber: string;
+  channel: string;
+  status: string;
+  discountApprovalStatus: string;
+  currencyCode: string;
+  subtotal: number;
+  taxTotal: number;
+  grandTotal: number;
+  grossCapturedAmount: number;
+  refundedAmount: number;
+  netPaidAmount: number;
+  amountDue: number;
+  paymentState: string;
+  tableLabel?: string | null;
+  diningAreaNameSnapshot?: string | null;
+  tableCodeSnapshot?: string | null;
+  discountPolicyNameSnapshot?: string | null;
+  discountAmount: number;
+  discountReason?: string | null;
+  discountRequestedAtUtc?: string | null;
+  discountApprovedAtUtc?: string | null;
+  discountRejectedAtUtc?: string | null;
+  createdAtUtc: string;
+  updatedAtUtc: string;
+  cancelledAtUtc?: string | null;
+  items: ManagementOrderLineDetail[];
+  payments: ManagementOrderPaymentDetail[];
+};
+
+export type ManagementPaymentDetail = {
+  paymentId: string;
+  orderId: string;
+  branchId: string;
+  branchName: string;
+  branchCode: string;
+  orderNumber: string;
+  method: string;
+  status: string;
+  amount: number;
+  currencyCode: string;
+  createdAtUtc: string;
+  updatedAtUtc: string;
+  capturedAtUtc?: string | null;
+  refundedAtUtc?: string | null;
+};
+
 export type ManagementInventoryQuery = {
   branchId?: string;
   search?: string;
@@ -336,6 +416,10 @@ export const managementOperationsService = {
     (await api.get<ManagementPageResponse<ManagementOrder>>('/management/orders', { params })).data,
   payments: async (params: ManagementPaymentsQuery = {}) =>
     (await api.get<ManagementPageResponse<ManagementPayment>>('/management/payments', { params })).data,
+  orderDetail: async (orderId: string) =>
+    (await api.get<ManagementOrderDetail>('/management/orders/' + encodeURIComponent(orderId))).data,
+  paymentDetail: async (paymentId: string) =>
+    (await api.get<ManagementPaymentDetail>('/management/payments/' + encodeURIComponent(paymentId))).data,
 };
 
 export const catalogService = {

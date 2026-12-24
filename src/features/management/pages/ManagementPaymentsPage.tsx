@@ -1,28 +1,16 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CreditCard, RefreshCw, Search, WalletCards } from 'lucide-react';
+import { CreditCard, Eye, RefreshCw, Search, WalletCards, X } from 'lucide-react';
 import { apiErrorMessage } from '../../../lib/api';
 import { getBranches, type BranchChoice } from '../../../lib/identity';
+import { createManagementUtcDateRange } from '../utils/management-date-range';
 import {
   managementOperationsService,
   type ManagementPayment,
+  type ManagementPaymentDetail,
 } from '../services/management-api';
 
 const PAGE_SIZE = 25;
-
-function localDayStartUtc(value: string): string | undefined {
-  if (!value) return undefined;
-  const date = new Date(value + 'T00:00:00');
-  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
-}
-
-function localDayEndExclusiveUtc(value: string): string | undefined {
-  if (!value) return undefined;
-  const date = new Date(value + 'T00:00:00');
-  if (Number.isNaN(date.getTime())) return undefined;
-  date.setDate(date.getDate() + 1);
-  return date.toISOString();
-}
 
 function formatMoney(amount: number, currency: string): string {
   try {
@@ -32,17 +20,60 @@ function formatMoney(amount: number, currency: string): string {
   }
 }
 
-function formatDate(value?: string | null): string {
+function formatDate(value?: string | null, timeZone?: string): string {
   if (!value) return '—';
   const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? 'Unavailable'
-    : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+  if (Number.isNaN(date.getTime())) return 'Unavailable';
+  try {
+    return new Intl.DateTimeFormat(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      ...(timeZone ? { timeZone } : {}),
+    }).format(date);
+  } catch {
+    return new Intl.DateTimeFormat(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(date);
+  }
 }
 
 function label(value: string): string {
   return value.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[-_]/g, ' ')
     .replace(/^\w/, character => character.toUpperCase());
+}
+
+function PaymentDetailPanel({ payment, onClose, timeZoneId }: { payment: ManagementPaymentDetail; onClose: () => void; timeZoneId: string }) {
+  return (
+    <section className="management-detail-panel" aria-label={'Payment detail for ' + payment.orderNumber}>
+      <div className="management-detail-panel-heading">
+        <div>
+          <span className="section-overline">READ-ONLY PAYMENT DETAIL</span>
+          <h2>{payment.orderNumber}</h2>
+          <p>{payment.branchName} · {payment.branchCode} · {label(payment.method)}</p>
+        </div>
+        <button className="subtle-action" type="button" onClick={onClose} aria-label="Close payment details">
+          <X size={16} aria-hidden="true" /> Close
+        </button>
+      </div>
+      <div className="management-detail-grid">
+        <div><span>Payment status</span><strong>{label(payment.status)}</strong></div>
+        <div><span>Amount</span><strong>{formatMoney(payment.amount, payment.currencyCode)}</strong></div>
+        <div><span>Currency</span><strong>{payment.currencyCode}</strong></div>
+        <div><span>Method</span><strong>{label(payment.method)}</strong></div>
+      </div>
+      <div className="management-detail-meta">
+        <div><span>Created</span><strong>{formatDate(payment.createdAtUtc, timeZoneId)}</strong></div>
+        <div><span>Last updated</span><strong>{formatDate(payment.updatedAtUtc, timeZoneId)}</strong></div>
+        <div><span>Captured</span><strong>{formatDate(payment.capturedAtUtc, timeZoneId)}</strong></div>
+        <div><span>Refunded</span><strong>{formatDate(payment.refundedAtUtc, timeZoneId)}</strong></div>
+        <div><span>Order reference</span><strong>{payment.orderNumber}</strong></div>
+      </div>
+      <p className="management-detail-readonly-note">
+        Payment detail is provided for oversight only. Gateway identifiers, private credentials and idempotency keys are not displayed.
+      </p>
+    </section>
+  );
 }
 
 export function ManagementPaymentsPage() {
@@ -53,6 +84,7 @@ export function ManagementPaymentsPage() {
   const [toDate, setToDate] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+  const [selectedPaymentId, setSelectedPaymentId] = useState('');
 
   const branches = useQuery<BranchChoice[]>({
     queryKey: ['management', 'operational-branches'],
@@ -60,10 +92,24 @@ export function ManagementPaymentsPage() {
     staleTime: 30_000,
   });
 
-  const fromUtc = localDayStartUtc(fromDate);
-  const toUtc = localDayEndExclusiveUtc(toDate);
-  const validWindow = Boolean(!fromDate || fromUtc) && Boolean(!toDate || toUtc) &&
-    (!fromUtc || !toUtc || new Date(toUtc).getTime() > new Date(fromUtc).getTime());
+  const deviceTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  const selectedBranch = branches.data?.find(branch => branch.id === branchId);
+  const filterTimeZone = branchId
+    ? selectedBranch?.timeZoneId || deviceTimeZone
+    : deviceTimeZone;
+  const dateRange = createManagementUtcDateRange(fromDate, toDate, filterTimeZone);
+  const fromUtc = dateRange.fromUtc;
+  const toUtc = dateRange.toUtc;
+  const validWindow = (!branchId || Boolean(selectedBranch)) && dateRange.isValid;
+  const dateTimeZoneHint = !branchId
+    ? 'All branches: dates use your device time zone (' + deviceTimeZone + ').'
+    : selectedBranch?.timeZoneId
+      ? 'Dates use the selected branch time zone (' + selectedBranch.timeZoneId + ').'
+      : selectedBranch
+      ? 'Branch time zone is unavailable; dates use your device time zone (' + deviceTimeZone + ').'
+      : branches.isLoading
+        ? 'Loading the selected branch time zone…'
+        : 'Selected branch is unavailable. Refresh branch access to continue.';
 
   const payments = useQuery({
     queryKey: ['management', 'payments', branchId, status, method, fromUtc, toUtc, search, page],
@@ -80,6 +126,13 @@ export function ManagementPaymentsPage() {
     enabled: validWindow,
     staleTime: 10_000,
     refetchInterval: 20_000,
+  });
+
+  const paymentDetail = useQuery({
+    queryKey: ['management', 'payment-detail', selectedPaymentId],
+    queryFn: () => managementOperationsService.paymentDetail(selectedPaymentId),
+    enabled: Boolean(selectedPaymentId),
+    staleTime: 15_000,
   });
 
   const items = payments.data?.items ?? [];
@@ -101,7 +154,7 @@ export function ManagementPaymentsPage() {
       <section className="feature-panel">
         <div className="management-operations-filters">
           <label>Branch
-            <select value={branchId} onChange={event => { setBranchId(event.target.value); setPage(1); }}>
+            <select value={branchId} onChange={event => { setBranchId(event.target.value); setSelectedPaymentId(''); setPage(1); }}>
               <option value="">All Management-enabled branches</option>
               {(branches.data ?? []).map(branch => (
                 <option key={branch.id} value={branch.id}>{branch.name} · {branch.code ?? branch.id.slice(0, 8)}</option>
@@ -144,7 +197,8 @@ export function ManagementPaymentsPage() {
         </div>
 
         {branches.isError && <div className="error-state" role="alert">{apiErrorMessage(branches.error)}</div>}
-        {!validWindow && <p className="error-text" role="alert">Choose a valid date window with the end on or after the start.</p>}
+        <p className="muted-copy management-date-timezone-note">{dateTimeZoneHint}</p>
+        {!validWindow && <p className="error-text" role="alert">Choose a valid date window and ensure the selected branch time zone is available.</p>}
         {payments.isLoading ? (
           <div className="empty-state" role="status">Loading organization payments…</div>
         ) : payments.isError ? (
@@ -160,7 +214,7 @@ export function ManagementPaymentsPage() {
             <table className="data-table management-operations-table">
               <thead><tr>
                 <th>Order / branch</th><th>Method</th><th>Status</th><th>Amount</th>
-                <th>Created</th><th>Captured</th><th>Refunded</th>
+                <th>Created</th><th>Captured</th><th>Refunded</th><th>Details</th>
               </tr></thead>
               <tbody>
                 {items.map((payment: ManagementPayment) => (
@@ -169,9 +223,16 @@ export function ManagementPaymentsPage() {
                     <td><span className="management-payment-method"><CreditCard size={14} aria-hidden="true" /> {label(payment.method)}</span></td>
                     <td><span className={'status-pill management-payment-status status-' + payment.status.toLowerCase()}>{label(payment.status)}</span></td>
                     <td><b>{formatMoney(payment.amount, payment.currencyCode)}</b></td>
-                    <td>{formatDate(payment.createdAtUtc)}</td>
-                    <td>{formatDate(payment.capturedAtUtc)}</td>
-                    <td>{formatDate(payment.refundedAtUtc)}</td>
+                    <td>{formatDate(payment.createdAtUtc, filterTimeZone)}</td>
+                    <td>{formatDate(payment.capturedAtUtc, filterTimeZone)}</td>
+                    <td>{formatDate(payment.refundedAtUtc, filterTimeZone)}</td>
+                    <td>
+                      <button className="subtle-action management-detail-open" type="button"
+                        aria-expanded={selectedPaymentId === payment.paymentId}
+                        onClick={() => setSelectedPaymentId(value => value === payment.paymentId ? '' : payment.paymentId)}>
+                        <Eye size={15} aria-hidden="true" /> Details
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -190,6 +251,14 @@ export function ManagementPaymentsPage() {
               onClick={() => setPage(value => value + 1)}>Next</button>
           </div>
         </div>
+
+        {selectedPaymentId && (
+          <div className="management-detail-container">
+            {paymentDetail.isLoading ? <div className="empty-state" role="status">Loading payment detail…</div> :
+              paymentDetail.isError ? <div className="error-state" role="alert">{apiErrorMessage(paymentDetail.error)}</div> :
+                paymentDetail.data ? <PaymentDetailPanel payment={paymentDetail.data} timeZoneId={filterTimeZone} onClose={() => setSelectedPaymentId('')} /> : null}
+          </div>
+        )}
       </section>
       <p className="muted-copy management-operations-footnote">
         This is a read-only transaction listing. Refund initiation, gateway reconciliation and settlement posting remain in the
