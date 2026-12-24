@@ -30,6 +30,19 @@ function formatTotals(values: readonly ManagementCurrencyTotal[]): string {
 }
 
 
+function formatLabel(value: string): string {
+  return value.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[-_]/g, ' ')
+    .replace(/^\\w/, character => character.toUpperCase());
+}
+
+function formatAmount(amount: number, currencyCode: string): string {
+  try {
+    return new Intl.NumberFormat(undefined, { style: 'currency', currency: currencyCode }).format(amount);
+  } catch {
+    return currencyCode + ' ' + amount.toFixed(2);
+  }
+}
+
 function formatLocalTimestamp(value: string): string {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
@@ -201,6 +214,12 @@ export function ManagementReportsPage() {
               detail="Refunds completed during the selected window"
               icon={<RefreshCw size={17} />}
             />
+            <MetricCard
+              label="Cancelled orders"
+              value={formatTotals(data.cancelledOrdersByCurrency)}
+              detail="Orders cancelled during the selected window"
+              icon={<ReceiptText size={17} />}
+            />
           </div>
 
           <section className="feature-panel">
@@ -236,9 +255,115 @@ export function ManagementReportsPage() {
             )}
           </section>
 
+          <section className="feature-panel">
+            <div className="feature-panel-heading">
+              <div>
+                <h2>Sales by channel</h2>
+                <p>Realized order value grouped by service channel and currency.</p>
+              </div>
+            </div>
+            {data.salesByChannel.length === 0 ? (
+              <div className="empty-state">No eligible channel sales in this window.</div>
+            ) : (
+              <div className="table-wrap">
+                <table className="data-table management-report-table">
+                  <thead><tr><th>Channel</th><th>Currency</th><th>Orders</th><th>Realized value</th></tr></thead>
+                  <tbody>{data.salesByChannel.map((item, index) => (
+                    <tr key={item.channel + item.currencyCode + index}>
+                      <td>{formatLabel(item.channel)}</td>
+                      <td>{item.currencyCode}</td>
+                      <td>{item.orderCount}</td>
+                      <td>{formatAmount(item.orderValue, item.currencyCode)}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          <section className="feature-panel">
+            <div className="feature-panel-heading">
+              <div>
+                <h2>Daily sales trend</h2>
+                <p>UTC calendar date and currency-specific realized totals.</p>
+              </div>
+            </div>
+            {data.dailySales.length === 0 ? (
+              <div className="empty-state">No daily sales activity in this window.</div>
+            ) : (
+              <div className="table-wrap">
+                <table className="data-table management-report-table">
+                  <thead><tr><th>UTC date</th><th>Currency</th><th>Orders</th><th>Order value</th></tr></thead>
+                  <tbody>{data.dailySales.map((item, index) => (
+                    <tr key={item.utcDate + item.currencyCode + index}>
+                      <td>{item.utcDate}</td>
+                      <td>{item.currencyCode}</td>
+                      <td>{item.orderCount}</td>
+                      <td>{formatAmount(item.orderValue, item.currencyCode)}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          <section className="feature-panel">
+            <div className="feature-panel-heading">
+              <div>
+                <h2>Top products</h2>
+                <p>Top 10 by net pre-tax line subtotal within each currency; quantities retain their measurement unit.</p>
+              </div>
+            </div>
+            {data.topProducts.length === 0 ? (
+              <div className="empty-state">No eligible product sales in this window.</div>
+            ) : (
+              <div className="table-wrap">
+                <table className="data-table management-report-table">
+                  <thead><tr><th>Product</th><th>Units sold</th><th>Orders</th><th>Currency</th><th>Net line subtotal</th></tr></thead>
+                  <tbody>{data.topProducts.map((item) => (
+                    <tr key={item.productId + item.currencyCode}>
+                      <td><b>{item.productName}</b></td>
+                      <td>{item.unitsSold.toLocaleString()} {item.unitCode}</td>
+                      <td>{item.orderCount}</td>
+                      <td>{item.currencyCode}</td>
+                      <td>{formatAmount(item.netLineSubtotal, item.currencyCode)}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          <section className="feature-panel">
+            <div className="feature-panel-heading">
+              <div>
+                <h2>Captured payments by method</h2>
+                <p>Gross captured amounts grouped by payment method and currency, including payments refunded later.</p>
+              </div>
+            </div>
+            {data.capturedPaymentsByMethod.length === 0 ? (
+              <div className="empty-state">No captured payments in this window.</div>
+            ) : (
+              <div className="table-wrap">
+                <table className="data-table management-report-table">
+                  <thead><tr><th>Method</th><th>Currency</th><th>Transactions</th><th>Gross captured</th></tr></thead>
+                  <tbody>{data.capturedPaymentsByMethod.map((item, index) => (
+                    <tr key={item.method + item.currencyCode + index}>
+                      <td>{formatLabel(item.method)}</td>
+                      <td>{item.currencyCode}</td>
+                      <td>{item.count}</td>
+                      <td>{formatAmount(item.amount, item.currencyCode)}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
           <p className="muted-copy management-report-footnote">
-            Realized sales exclude cancelled orders and discount requests that are pending or rejected.
-            Currency totals are never combined. Branch time zones are shown as context; this report uses one explicit UTC window.
+            Realized sales exclude cancelled orders and discount requests that are pending or rejected. Cancellation totals use the cancellation timestamp; gross captures and refunds use their respective payment-event timestamps.
+            Currency totals are never combined. Branch comparison uses each Management-enabled branch; daily trend is grouped by UTC date for a consistent organization-wide window.
+            Product values are net pre-tax line subtotals after discounts allocated to order lines.
           </p>
         </>
       )}
