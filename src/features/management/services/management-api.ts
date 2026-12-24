@@ -107,6 +107,37 @@ export type ManagementBranchSales = {
   refundedPaymentsByCurrency: ManagementCurrencyTotal[];
 };
 
+export type ManagementSalesChannel = {
+  channel: string;
+  currencyCode: string;
+  orderCount: number;
+  orderValue: number;
+};
+
+export type ManagementSalesDay = {
+  utcDate: string;
+  currencyCode: string;
+  orderCount: number;
+  orderValue: number;
+};
+
+export type ManagementTopProduct = {
+  productId: string;
+  productName: string;
+  unitCode: string;
+  currencyCode: string;
+  unitsSold: number;
+  netLineSubtotal: number;
+  orderCount: number;
+};
+
+export type ManagementCapturedPaymentMethod = {
+  method: string;
+  currencyCode: string;
+  count: number;
+  amount: number;
+};
+
 export type ManagementSalesReport = {
   fromUtc: string;
   toUtc: string;
@@ -117,6 +148,11 @@ export type ManagementSalesReport = {
   capturedPaymentsByCurrency: ManagementCurrencyTotal[];
   refundedPaymentsByCurrency: ManagementCurrencyTotal[];
   branches: ManagementBranchSales[];
+  cancelledOrdersByCurrency: ManagementCurrencyTotal[];
+  salesByChannel: ManagementSalesChannel[];
+  dailySales: ManagementSalesDay[];
+  topProducts: ManagementTopProduct[];
+  capturedPaymentsByMethod: ManagementCapturedPaymentMethod[];
 };
 
 export const managementAnalyticsService = {
