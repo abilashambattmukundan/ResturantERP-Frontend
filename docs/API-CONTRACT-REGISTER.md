@@ -3,7 +3,7 @@
 ## Current integration targets
 
 - Frontend `main`: `d30db0ec649a88ad46ce234dfe6cb1922d80c205`. [Post-merge CI run 51636237066](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51636237066) passed all eight application jobs.
-- Backend `main`: `8abff82f6e87b58b993d72b7bda84a1e816b72f3`. [Post-merge CI run 51636152484](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51636152484) passed the .NET Release build, unit tests, PostgreSQL integration tests, script validation and Docker/EF migration-bundle build.
+- Backend `main`: `8abff82f6e87b58b993d72b7bda84a1e816b72f3`. [Post-merge CI run 51636152484](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51636152484) passed 221/221 unit tests, 117/117 PostgreSQL integration tests, the .NET Release build, script validation and Docker/EF migration-bundle build.
 
 The six integration PRs that were open on 2026-12-23 have merged. Both canonical repositories had zero open PRs when these commits were checked on 2026-12-24.
 
@@ -131,7 +131,7 @@ See backend `docs/hrms-api.md` for the detailed contract.
 
 The current frontend `main` run passed all eight application jobs. Each job ran TypeScript validation, component-size, feature-boundary and application-isolation guards, Vitest and the application production build.
 
-The current backend `main` run passed the API Release build, unit tests, PostgreSQL integration tests, deployment-script and PowerShell validation, and production Docker image/EF migration-bundle build.
+The current backend `main` run passed the API Release build, 221/221 unit tests, 117/117 PostgreSQL integration tests, deployment-script and PowerShell validation, and production Docker image/EF migration-bundle build.
 
 CI validates source and test behavior. It does not validate provider accounts, a customer deployment, physical hardware or a database migration performed in a deployed environment.
 
