@@ -178,3 +178,163 @@ describe('Management operational read APIs', () => {
     });
   });
 });
+
+
+describe('Management stock count and waste commands', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('lists batch options for one selected Management branch', async () => {
+    const response = { items: [], totalCount: 0, page: 1, pageSize: 100, totalPages: 0 };
+    vi.mocked(api.get).mockResolvedValue({ data: response } as never);
+
+    await expect(managementOperationsService.inventoryBatches('branch-1', {
+      search: 'LOT',
+      page: 1,
+      pageSize: 100,
+    })).resolves.toEqual(response);
+
+    expect(api.get).toHaveBeenCalledWith('/management/inventory/branch-1/batches', {
+      params: { search: 'LOT', page: 1, pageSize: 100 },
+    });
+  });
+
+  it('posts an idempotent physical stock count through the Management API', async () => {
+    const request = {
+      idempotencyKey: 'stock-count-request-1',
+      countedOn: '2026-12-23',
+      notes: 'Monthly physical count',
+      items: [{ batchId: 'batch-1', countedQuantity: 92 }],
+    };
+    const response = { id: 'count-1', countNumber: 'SC-1' };
+    vi.mocked(api.post).mockResolvedValue({ data: response } as never);
+
+    await expect(managementOperationsService.createStockCount('branch-1', request))
+      .resolves.toEqual(response);
+
+    expect(api.post).toHaveBeenCalledWith(
+      '/management/inventory/branch-1/stock-counts',
+      request,
+    );
+  });
+
+  it('posts reason-coded waste with the selected batch and quantity', async () => {
+    const request = {
+      idempotencyKey: 'waste-request-1',
+      category: 'Spoilage' as const,
+      reason: 'Spoilage found during inspection',
+      items: [{ batchId: 'batch-1', quantity: 2 }],
+    };
+    const response = { id: 'waste-1', wasteNumber: 'WS-1' };
+    vi.mocked(api.post).mockResolvedValue({ data: response } as never);
+
+    await expect(managementOperationsService.createWasteRecord('branch-1', request))
+      .resolves.toEqual(response);
+
+    expect(api.post).toHaveBeenCalledWith(
+      '/management/inventory/branch-1/waste',
+      request,
+    );
+  });
+});
+
+
+describe('Management inventory history API', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('lists stock count history and retrieves a selected count detail', async () => {
+    const page = { items: [], totalCount: 0, page: 1, pageSize: 10, totalPages: 1 };
+    const detail = { id: 'count-1', countNumber: 'SC-1', items: [] };
+    vi.mocked(api.get)
+      .mockResolvedValueOnce({ data: page } as never)
+      .mockResolvedValueOnce({ data: detail } as never);
+
+    await expect(managementOperationsService.stockCounts('branch-1', {
+      search: 'SC-',
+      page: 1,
+      pageSize: 10,
+    })).resolves.toEqual(page);
+    await expect(managementOperationsService.stockCount('branch-1', 'count-1')).resolves.toEqual(detail);
+
+    expect(api.get).toHaveBeenNthCalledWith(1, '/management/inventory/branch-1/stock-counts', {
+      params: { search: 'SC-', page: 1, pageSize: 10 },
+    });
+    expect(api.get).toHaveBeenNthCalledWith(2, '/management/inventory/branch-1/stock-counts/count-1');
+  });
+
+  it('lists waste history and retrieves a selected waste detail', async () => {
+    const page = { items: [], totalCount: 0, page: 2, pageSize: 10, totalPages: 3 };
+    const detail = { id: 'waste-1', wasteNumber: 'WS-1', items: [] };
+    vi.mocked(api.get)
+      .mockResolvedValueOnce({ data: page } as never)
+      .mockResolvedValueOnce({ data: detail } as never);
+
+    await expect(managementOperationsService.wasteRecords('branch-1', {
+      search: 'damaged',
+      page: 2,
+      pageSize: 10,
+    })).resolves.toEqual(page);
+    await expect(managementOperationsService.wasteRecord('branch-1', 'waste-1')).resolves.toEqual(detail);
+
+    expect(api.get).toHaveBeenNthCalledWith(1, '/management/inventory/branch-1/waste', {
+      params: { search: 'damaged', page: 2, pageSize: 10 },
+    });
+    expect(api.get).toHaveBeenNthCalledWith(2, '/management/inventory/branch-1/waste/waste-1');
+  });
+});
+
+describe('Management inventory control actions', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('fetches batch-level ledger balances for a selected branch', async () => {
+    const response = { items: [], totalCount: 0, page: 1, pageSize: 100, totalPages: 0 };
+    vi.mocked(api.get).mockResolvedValue({ data: response } as never);
+
+    await expect(managementOperationsService.inventoryBatches('branch-1', {
+      search: 'LOT',
+      page: 2,
+      pageSize: 100,
+    })).resolves.toEqual(response);
+
+    expect(api.get).toHaveBeenCalledWith('/management/inventory/branch-1/batches', {
+      params: { search: 'LOT', page: 2, pageSize: 100 },
+    });
+  });
+
+  it('posts physical count lines with an idempotency key', async () => {
+    const body = {
+      idempotencyKey: 'count-attempt-1',
+      countedOn: '2026-12-23',
+      notes: 'Monthly stock verification',
+      items: [{ batchId: 'batch-1', countedQuantity: 92 }],
+    };
+    const response = { id: 'count-1', countNumber: 'SC-1', items: [] };
+    vi.mocked(api.post).mockResolvedValue({ data: response } as never);
+
+    await expect(managementOperationsService.createStockCount('branch-1', body))
+      .resolves.toEqual(response);
+
+    expect(api.post).toHaveBeenCalledWith(
+      '/management/inventory/branch-1/stock-counts',
+      body,
+    );
+  });
+
+  it('posts waste category, reason and batch quantity through Management', async () => {
+    const body = {
+      idempotencyKey: 'waste-attempt-1',
+      category: 'Spoilage' as const,
+      reason: 'Spoilage found in cold storage',
+      items: [{ batchId: 'batch-1', quantity: 2 }],
+    };
+    const response = { id: 'waste-1', wasteNumber: 'WS-1', items: [] };
+    vi.mocked(api.post).mockResolvedValue({ data: response } as never);
+
+    await expect(managementOperationsService.createWasteRecord('branch-1', body))
+      .resolves.toEqual(response);
+
+    expect(api.post).toHaveBeenCalledWith(
+      '/management/inventory/branch-1/waste',
+      body,
+    );
+  });
+});
