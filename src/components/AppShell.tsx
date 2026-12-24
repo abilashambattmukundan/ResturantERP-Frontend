@@ -1,11 +1,71 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import type { AppDefinition } from '../config/apps';
-import { Command, LayoutDashboard, LogOut, Search, Settings2, Store } from 'lucide-react';
+import {
+  Activity, Banknote, BarChart3, Bell, BookOpen, Boxes, Building2, CalendarDays, Calculator, Clock3, Command,
+  ChefHat, CheckCircle2, ClipboardCheck, ClipboardList, CookingPot, CreditCard,
+  FileText, GitBranch, LayoutDashboard, LayoutGrid, Landmark, LogOut, Package,
+  PackageCheck, Receipt, Search, Settings2, ShieldCheck, ShoppingCart, Store,
+  Table2, Truck, UserRound, Users, Utensils, Wallet, Warehouse,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { BranchSwitcher } from './BranchSwitcher';
 import { ServiceReadinessIndicator } from './ServiceReadinessIndicator';
 import { CommandPalette } from '../shared/components/CommandPalette';
 import { signOut } from '../lib/auth';
+
+const moduleIcons: Record<string, LucideIcon> = {
+  overview: LayoutDashboard,
+  organizations: Building2,
+  branches: GitBranch,
+  users: Users,
+  applications: ShieldCheck,
+  subscriptions: CreditCard,
+  catalogue: Utensils,
+  dining: Table2,
+  inventory: Boxes,
+  orders: ClipboardList,
+  payments: Wallet,
+  reports: BarChart3,
+  register: CreditCard,
+  receipts: Receipt,
+  'cash-sessions': Banknote,
+  floor: LayoutGrid,
+  'take-order': ShoppingCart,
+  tables: Table2,
+  requests: Bell,
+  queue: ChefHat,
+  completed: CheckCircle2,
+  stations: CookingPot,
+  preparing: Activity,
+  ready: PackageCheck,
+  settings: Settings2,
+  menu: BookOpen,
+  cart: ShoppingCart,
+  checkout: CreditCard,
+  status: PackageCheck,
+  pulse: Activity,
+  procurement: Truck,
+  stock: Warehouse,
+  'accounts-payable': Wallet,
+  accounting: Calculator,
+  'bank-reconciliation': Landmark,
+  'payment-settlements': Banknote,
+  employees: Users,
+  attendance: ClipboardCheck,
+  leave: CalendarDays,
+  manpower: Building2,
+  recruitment: UserRound,
+  shifts: Clock3,
+  payroll: Wallet,
+  payouts: CreditCard,
+  documents: FileText,
+  approvals: ClipboardCheck,
+  'service-requests': Bell,
+  kitchen: ChefHat,
+  'stock-counts': ClipboardCheck,
+  'waste-records': Package,
+};
 
 export function AppShell({ app }: { app: AppDefinition }) {
   const [commandOpen, setCommandOpen] = useState(false);
@@ -51,18 +111,22 @@ export function AppShell({ app }: { app: AppDefinition }) {
         </div>
 
         <NavLink to="/" end className="nav-link">
-          <LayoutDashboard size={17} aria-hidden="true" />
-          Overview
+          <LayoutDashboard size={18} strokeWidth={1.8} aria-hidden="true" />
+          <span>Overview</span>
         </NavLink>
 
         {groups.map((group) => (
           <section className="nav-group" key={group} aria-label={group}>
             <div className="nav-heading">{group}</div>
-            {app.modules.filter((module) => module.group === group).map((module) => (
-              <NavLink key={module.id} to={'/modules/' + module.id} className="nav-link">
-                {module.label}
-              </NavLink>
-            ))}
+            {app.modules.filter((module) => module.group === group).map((module) => {
+              const ModuleIcon = moduleIcons[module.id] ?? Package;
+              return (
+                <NavLink key={module.id} to={'/modules/' + module.id} className="nav-link">
+                  <ModuleIcon size={18} strokeWidth={1.8} aria-hidden="true" />
+                  <span>{module.label}</span>
+                </NavLink>
+              );
+            })}
           </section>
         ))}
 

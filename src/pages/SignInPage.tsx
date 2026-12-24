@@ -46,6 +46,7 @@ export function SignInPage() {
   }
 
   return <main className="signin"><section className="signin-card">
+    <Link to="/home" className="signin-home-link">← Back to RestaurantOS home</Link>
     <div className="brand-mark">R</div>
     <div className="eyebrow">RESTAURANTERP WORKSPACE ACCESS</div>
     <h1>Welcome back.</h1>
