@@ -2,10 +2,10 @@
 
 ## Current integration targets
 
-- Frontend `main`: `3e532202a05169ae912bd19881a513fbcd268768`. [Post-merge CI run 51643320246](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51643320246) passed all eight application jobs.
-- Backend `main`: `08a5333fe66f7d05c033a4eb64195fda97a1a70a`. [Post-merge CI run 51643051065](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51643051065) is running on this exact commit. The merged backend PR's source-head run [51641497161](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51641497161) passed 221/221 unit tests, 117/117 PostgreSQL integration tests, the .NET 10 Release build, script validation, production Docker/EF bundle build and clean-database migration/repeatability smoke.
+- Frontend `main`: `81c2f60dd2b5b32a5e50b47bc02a1e44d139ff30`. [Post-merge CI run 51643898175](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51643898175) passed all eight application jobs.
+- Backend `main`: `08a5333fe66f7d05c033a4eb64195fda97a1a70a`. [Post-merge CI run 51643051065](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51643051065) passed all 20 workflow steps, including 221/221 unit tests, 117/117 PostgreSQL integration tests, .NET 10 Release build, script validation, production Docker/EF bundle build, and clean-database migration application/repeatability (62 migrations applied with a successful no-op repeat).
 
-Management advanced sales reporting shipped in backend PR #85 and frontend PR #40. The frontend contains the paired sales, daily trend, channel, top-product, payment-method and cancellation views. A green source-head workflow is strong code evidence; the fresh post-merge backend workflow is still running.
+Management advanced sales reporting shipped in backend PR #85 and frontend PR #40. The paired frontend and backend implementations are merged, and both exact `main` commits have successful post-merge CI.
 
 A green CI result proves the checked source and tests. It does not prove a customer deployment, a representative existing-database upgrade, a real payment provider, an external bank integration or physical device acceptance. Complete the paired runtime acceptance gates below before production approval.
 
@@ -138,7 +138,7 @@ See backend `docs/hrms-api.md` for the detailed contract.
 
 The frontend `main` run 51643320246 passed all eight application jobs. Each job ran TypeScript validation, component-size, feature-boundary and application-isolation guards, Vitest and the application production build.
 
-Backend PR #85 source-head run 51641497161 passed the API Release build, 221/221 unit tests, 117/117 PostgreSQL integration tests, deployment-script and PowerShell validation, production Docker image/EF migration-bundle build, and clean-database migration application/repeatability (62 migrations applied and a successful no-op repeat). The fresh post-merge backend `main` run 51643051065 is the current final verification and should be checked before reporting its conclusion.
+Backend post-merge `main` run 51643051065 passed the API Release build, 221/221 unit tests, 117/117 PostgreSQL integration tests, deployment-script and PowerShell validation, production Docker image/EF migration-bundle build, and clean-database migration application/repeatability (62 migrations applied and a successful no-op repeat).
 
 CI validates source and test behavior. It does not validate provider accounts, a customer deployment, physical hardware, an existing-customer database upgrade or a migration performed in a deployed environment.
 
