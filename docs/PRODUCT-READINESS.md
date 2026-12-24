@@ -75,6 +75,7 @@ The following runtime checks remain open:
 9. Verify logs, metrics, alerts, rate limits, load and recovery behavior.
 10. Complete independent security, accounting and payroll reviews.
 11. Test POS printers and drawers, Kitchen screens, Token Display kiosks and attendance devices.
+12. Protect both `main` branches. The GitHub branch API reported `protected: false` for the frontend and backend repositories on 2026-12-24. Require pull requests, the backend `build-and-test` check, all eight frontend application checks, and block force pushes and branch deletion.
 
 The historical hosted-runner allocation issue is not present in the latest main-branch run. Both post-merge workflows completed successfully. Do not use old runner failures as current release status.
 
