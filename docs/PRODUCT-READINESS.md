@@ -16,7 +16,7 @@ The frontend and backend repositories had no open pull requests at this snapshot
 
 The frontend run checked TypeScript, component size, feature boundaries, application isolation, Vitest and the production build for Management, POS, Waiter, Kitchen, Token Display, Online Ordering, Operations and HRMS.
 
-The backend run checked deployment scripts, PowerShell parsing, the .NET 10 Release build, unit tests, PostgreSQL integration tests and the production Docker image with its EF migration bundle.
+The backend run passed 221 unit tests and 117 PostgreSQL integration tests. It also passed deployment scripts, PowerShell parsing, the .NET 10 Release build, and the production Docker image build with its EF migration bundle.
 
 CI did not deploy either application, apply migrations to a customer database, exercise real payment or bank providers, or test physical devices.
 
@@ -60,7 +60,7 @@ The shared shell reads readiness from the backend's anonymous `/health/ready` en
 
 The backend includes customer staff authentication with database-authoritative membership and branch access, a separate Entra-protected provisioner, application/client binding, signed license activation and synchronization, role and feature entitlements, API health endpoints, a customer Docker image and an EF migration bundle.
 
-The current post-merge CI run passed the Release build, unit tests, PostgreSQL integration tests, deployment-script validation and Docker/migration-bundle build on the exact backend `main` commit listed above.
+The current post-merge CI run passed 221/221 unit tests and 117/117 PostgreSQL integration tests on the exact backend `main` commit listed above. Deployment-script validation, PowerShell parsing, the Release build and the Docker/EF migration-bundle build also passed.
 
 The following runtime checks remain open:
 
