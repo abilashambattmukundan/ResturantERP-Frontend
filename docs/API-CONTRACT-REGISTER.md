@@ -2,7 +2,7 @@
 
 ## Current integration targets
 
-- Frontend `main`: `81c2f60dd2b5b32a5e50b47bc02a1e44d139ff30`. [Post-merge CI run 51643898175](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51643898175) passed all eight application jobs.
+- Frontend `main`: `1da931e9902faaee11495fdbd617535ec5757283`. [Post-merge CI run 51644474524](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51644474524) passed all eight application jobs.
 - Backend `main`: `08a5333fe66f7d05c033a4eb64195fda97a1a70a`. [Post-merge CI run 51643051065](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51643051065) passed all 20 workflow steps, including 221/221 unit tests, 117/117 PostgreSQL integration tests, .NET 10 Release build, script validation, production Docker/EF bundle build, and clean-database migration application/repeatability (62 migrations applied with a successful no-op repeat).
 
 Management advanced sales reporting shipped in backend PR #85 and frontend PR #40. The paired frontend and backend implementations are merged, and both exact `main` commits have successful post-merge CI.

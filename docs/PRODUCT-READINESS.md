@@ -1,7 +1,7 @@
 # RestaurantERP product readiness
 
 **Status:** active engineering product. Customer production deployment is not approved.
-**Snapshot date:** 2026-12-24.
+**Snapshot date:** 2026-12-25.
 
 This document separates source implementation, automated CI evidence and environment-dependent acceptance. A page or passing build does not prove that a live customer workflow is complete.
 
@@ -9,12 +9,12 @@ This document separates source implementation, automated CI evidence and environ
 
 | Repository | Main commit | Post-merge CI |
 |---|---|---|
-| Frontend | `81c2f60dd2b5b32a5e50b47bc02a1e44d139ff30` | [Run 51643898175](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51643898175), all eight application jobs passed |
+| Frontend | `1da931e9902faaee11495fdbd617535ec5757283` | [Run 51644474524](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51644474524), all eight application jobs passed |
 | Backend | `08a5333fe66f7d05c033a4eb64195fda97a1a70a` | [Run 51643051065](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51643051065), all 20 workflow steps passed |
 
 Management advanced sales reporting was delivered in backend PR #85 and frontend PR #40; both are merged. Backend post-merge run [#51643051065](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51643051065) passed the .NET 10 Release build, 221 unit tests, 117 PostgreSQL integration tests, deployment-script and PowerShell validation, the production Docker image and EF migration-bundle build, and the clean-database migration application/repeatability test. The smoke test recorded 62 applied EF migrations and a successful repeat run.
 
-The latest frontend post-merge run [#51643898175](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51643898175) passed TypeScript, component-size, feature-boundary, application-isolation, Vitest and production-build checks for Management, POS, Waiter, Kitchen, Token Display, Online Ordering, Operations and HRMS. All eight jobs passed.
+The latest frontend post-merge run [#51644474524](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51644474524) passed TypeScript, component-size, feature-boundary, application-isolation, Vitest and production-build checks for Management, POS, Waiter, Kitchen, Token Display, Online Ordering, Operations and HRMS. All eight jobs passed.
 
 Both exact `main` commits listed above now have successful post-merge CI.
 
