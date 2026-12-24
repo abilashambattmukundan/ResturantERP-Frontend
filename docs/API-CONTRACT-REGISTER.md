@@ -2,12 +2,12 @@
 
 ## Current integration targets
 
-- Frontend `main`: `d30db0ec649a88ad46ce234dfe6cb1922d80c205`. [Post-merge CI run 51636237066](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51636237066) passed all eight application jobs.
-- Backend `main`: `8abff82f6e87b58b993d72b7bda84a1e816b72f3`. [Post-merge CI run 51636152484](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51636152484) passed 221/221 unit tests, 117/117 PostgreSQL integration tests, the .NET Release build, script validation and Docker/EF migration-bundle build.
+- Frontend `main`: `3e532202a05169ae912bd19881a513fbcd268768`. [Post-merge CI run 51643320246](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51643320246) passed all eight application jobs.
+- Backend `main`: `08a5333fe66f7d05c033a4eb64195fda97a1a70a`. [Post-merge CI run 51643051065](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51643051065) is running on this exact commit. The merged backend PR's source-head run [51641497161](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51641497161) passed 221/221 unit tests, 117/117 PostgreSQL integration tests, the .NET 10 Release build, script validation, production Docker/EF bundle build and clean-database migration/repeatability smoke.
 
-The six integration PRs that were open on 2026-12-23 have merged. Both canonical repositories had zero open PRs when these commits were checked on 2026-12-24.
+Management advanced sales reporting shipped in backend PR #85 and frontend PR #40. The frontend contains the paired sales, daily trend, channel, top-product, payment-method and cancellation views. A green source-head workflow is strong code evidence; the fresh post-merge backend workflow is still running.
 
-A green CI result proves the checked source and tests. It does not prove a customer deployment, a real payment provider, an external bank integration or physical device acceptance. Complete the paired runtime acceptance gates below before production approval.
+A green CI result proves the checked source and tests. It does not prove a customer deployment, a representative existing-database upgrade, a real payment provider, an external bank integration or physical device acceptance. Complete the paired runtime acceptance gates below before production approval.
 
 ## Shared application access
 
@@ -56,7 +56,14 @@ Order detail reports gross captured, refunded, net paid and amount due values. I
 
 Sales reporting:
 
-- `GET /api/v1/management/reports/sales` returns organization sales totals and branch comparisons for the requested UTC date window. Totals remain separated by currency and use the effective Management branch entitlements.
+- `GET /api/v1/management/reports/sales` returns organization sales totals and branch comparisons for the requested explicit UTC window. The caller cannot supply organization or branch IDs; the backend derives branch scope from effective Management subscription entitlements and confirms branch ownership.
+- `orderValueByCurrency`, `capturedPaymentsByCurrency` and `refundedPaymentsByCurrency` remain separated by currency; values are never combined across currencies.
+- `salesByChannel` groups realized sales by service channel and currency.
+- `dailySales` groups realized sales by UTC calendar date and currency.
+- `topProducts` returns up to ten products per currency, ordered by net pre-tax line subtotal. Quantities retain the product's base unit; the line subtotal reflects discount allocations.
+- `capturedPaymentsByMethod` groups gross captured payments by payment method and currency, including transactions subsequently refunded.
+- `cancelledOrdersByCurrency` groups cancelled orders by the cancellation event timestamp, not the original order-creation timestamp.
+- Realized sales exclude cancelled orders and pending/rejected discount requests. Captured-payment and refunded-payment totals use their respective payment event timestamps. These are separate accounting views, not a single net-cash figure.
 
 ### POS
 
@@ -129,20 +136,20 @@ See backend `docs/hrms-api.md` for the detailed contract.
 
 ## Automated validation
 
-The current frontend `main` run passed all eight application jobs. Each job ran TypeScript validation, component-size, feature-boundary and application-isolation guards, Vitest and the application production build.
+The frontend `main` run 51643320246 passed all eight application jobs. Each job ran TypeScript validation, component-size, feature-boundary and application-isolation guards, Vitest and the application production build.
 
-The current backend `main` run passed the API Release build, 221/221 unit tests, 117/117 PostgreSQL integration tests, deployment-script and PowerShell validation, and production Docker image/EF migration-bundle build.
+Backend PR #85 source-head run 51641497161 passed the API Release build, 221/221 unit tests, 117/117 PostgreSQL integration tests, deployment-script and PowerShell validation, production Docker image/EF migration-bundle build, and clean-database migration application/repeatability (62 migrations applied and a successful no-op repeat). The fresh post-merge backend `main` run 51643051065 is the current final verification and should be checked before reporting its conclusion.
 
-CI validates source and test behavior. It does not validate provider accounts, a customer deployment, physical hardware or a database migration performed in a deployed environment.
+CI validates source and test behavior. It does not validate provider accounts, a customer deployment, physical hardware, an existing-customer database upgrade or a migration performed in a deployed environment.
 
 ## Production and paired-runtime acceptance still required
 
-- Deploy the exact frontend and backend `main` commits together to an isolated staging environment. Apply and verify ordered database migrations against a clean database and a representative existing database.
+- Deploy the exact frontend and backend `main` commits together to an isolated staging environment. The clean-database migration bundle is exercised by CI; verify the ordered upgrade path against a representative existing customer database and confirm data/index preservation.
 - Verify application-client registrations, issuer/tenant/audience/allowed-client configuration, CORS, HTTPS, secret storage and branch/role grants. Entra live Graph name lookup is deferred by request and is not part of the current operational completion gate.
 - Exercise POS concurrent registers, cash reconciliation, discount approvals, refund accounting/provider settlement, receipt print/reprint and real printer/cash-drawer hardware.
 - Exercise Waiter reassignment, physical table merge/release, split allocations, participant payments and guest receipts.
 - Exercise Kitchen station routing, dispatch, recipe approval/version activation, costing, yield variance and inventory handover.
-- Exercise Management stock counts, waste posting, order/payment drill-down, date filters, branch-local time zones and tenant/branch access with representative data.
+- Exercise Management stock counts, waste posting, order/payment drill-down, organization sales, branch comparisons, UTC daily trend, channel mix, top products, captured payment methods, cancellations, date filters and tenant/branch access with representative data.
 - Exercise anonymous guest checkout, payment retry, signed webhook settlement and guest-token status.
 - Enroll a real attendance kiosk. Test QR pairing, one-time challenge expiry/replay rejection, secure credential persistence after sign-out, rotation/revocation and camera permissions on physical devices.
 - Validate Operations shift lifecycle, branch-local business dates, pulse metrics and analytics against representative transactions.
