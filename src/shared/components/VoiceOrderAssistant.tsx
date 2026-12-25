@@ -142,7 +142,7 @@ export function VoiceOrderAssistant({
         <div>
           <span className="voice-order-kicker">HANDS-FREE ORDER ENTRY</span>
           <h2>Speak the order</h2>
-          <p>Say the item names and quantities. Review the recognized items before adding them to the cart.</p>
+          <p>Choose your speaking language, say the menu item names and quantities, then review the recognized items before adding them to the cart.</p>
         </div>
         <span className="voice-order-badge"><Mic size={14} /> Voice</span>
       </div>
@@ -171,6 +171,7 @@ export function VoiceOrderAssistant({
       </div>
 
       {listening && <p className="voice-order-listening" role="status">Listening… speak clearly, then pause to finish.</p>}
+      <small className="voice-order-safety">Recognition availability depends on the browser and its speech service for the selected language.</small>
       {error && <p className="voice-order-error" role="alert">{error}</p>}
       {transcript && (
         <div className="voice-order-transcript">
