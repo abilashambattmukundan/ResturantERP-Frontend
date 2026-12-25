@@ -59,6 +59,70 @@ describe('management commercial entitlement API', () => {
     expect(api.get).toHaveBeenNthCalledWith(3, '/subscriptions/audit-events', { params: { take: 25 } });
   });
 
+  it('reads the server-authoritative recurring purchase context', async () => {
+    const context = {
+      organizationId: 'org-1',
+      installationId: 'install-1',
+      branchRosterRevision: 4,
+      branchRosterHash: 'a'.repeat(64),
+      generatedAtUtc: '2026-12-25T10:00:00Z',
+      branches: [{ branchId: 'branch-1', name: 'Main', code: 'MAIN', isActive: true }],
+      delivery: {
+        isAvailable: true,
+        lastAcknowledgedRevision: 4,
+        pendingMessages: 0,
+        isDeadLettered: false,
+        isSynchronized: true,
+      },
+      canPurchase: true,
+    };
+    vi.mocked(api.get).mockResolvedValue({ data: context } as never);
+
+    await expect(organizationService.recurringPurchaseContext()).resolves.toEqual(context);
+
+    expect(api.get).toHaveBeenCalledWith('/customer/recurring-subscription-purchases/context');
+  });
+
+  it('creates and verifies recurring checkout through customer Management routes', async () => {
+    const purchase = {
+      contract: { id: 'contract-1', providerSubscriptionId: 'sub_123', status: 'created' },
+      razorpayPublicKeyId: 'rzp_public',
+    };
+    const verification = { verified: true, contract: purchase.contract };
+    vi.mocked(api.post)
+      .mockResolvedValueOnce({ data: purchase } as never)
+      .mockResolvedValueOnce({ data: verification } as never);
+
+    await expect(organizationService.createRecurringPurchase({
+      authorizationId: 'purchase-attempt-1',
+      bundleCode: 'PRO-SUITE',
+      branchIds: ['branch-1'],
+      branchRosterRevision: 4,
+      totalCount: 12,
+    })).resolves.toEqual(purchase);
+
+    await expect(organizationService.verifyRecurringCheckout({
+      authorizationId: 'callback-attempt-1',
+      paymentId: 'pay_123',
+      providerSubscriptionId: 'sub_123',
+      razorpaySignature: 'a'.repeat(64),
+    })).resolves.toEqual(verification);
+
+    expect(api.post).toHaveBeenNthCalledWith(1, '/customer/recurring-subscription-purchases/', {
+      authorizationId: 'purchase-attempt-1',
+      bundleCode: 'PRO-SUITE',
+      branchIds: ['branch-1'],
+      branchRosterRevision: 4,
+      totalCount: 12,
+    });
+    expect(api.post).toHaveBeenNthCalledWith(2, '/customer/recurring-subscription-purchases/verify-checkout', {
+      authorizationId: 'callback-attempt-1',
+      paymentId: 'pay_123',
+      providerSubscriptionId: 'sub_123',
+      razorpaySignature: 'a'.repeat(64),
+    });
+  });
+
   it('creates checkout from the selected server-priced bundle and branch set', async () => {
     vi.mocked(api.get).mockResolvedValue({ data: [] } as never);
     vi.mocked(api.post).mockResolvedValue({ data: { id: 'checkout-1', status: 'creatingOrder' } } as never);
