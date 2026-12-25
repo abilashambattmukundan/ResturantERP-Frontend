@@ -158,6 +158,17 @@ export const organizationService = {
     (await api.post<CustomerRecurringCheckoutVerification>(
       '/customer/recurring-subscription-purchases/verify-checkout', body,
     )).data,
+
+  recurringContracts: async () =>
+    (await api.get<CommercialRecurringContract[]>(
+      '/customer/recurring-subscription-purchases/contracts',
+    )).data,
+  cancelRecurringContract: async (contractId: string, body: { cancelAtCycleEnd: boolean }) =>
+    (await api.post<CommercialRecurringContract>(
+      '/customer/recurring-subscription-purchases/contracts/' +
+      encodeURIComponent(contractId) + '/cancel',
+      body,
+    )).data,
 };
 
 export type ManagementCurrencyTotal = {
