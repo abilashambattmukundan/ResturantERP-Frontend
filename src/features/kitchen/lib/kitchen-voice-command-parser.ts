@@ -12,28 +12,28 @@ export type KitchenVoiceCommandResult =
 type ActionIntent = { status: KitchenNextStatus; label: string };
 
 const MULTILINGUAL_PRODUCT_ALIASES: Array<{ key: string; aliases: string[] }> = [
-  { key: 'espresso', aliases: ['എസ്പ്രസ്സോ', 'எஸ்பிரெசோ', 'ఎస్ప్రెస్సో', 'ಎಸ್ಪ್ರೆಸೊ', 'एस्प्रेसो', 'Espresso'] },
+  { key: 'espresso', aliases: ['എസ്പ്രസ്സോ', 'எஸ்பிரெசோ', 'ఎస్ప్రెస్సో', 'ಎಸ್ಪ್ರೆಸೊ', 'एस्प्रेसो', 'اسبريسو', 'إسبريسو', 'Espresso'] },
   { key: 'cappuccino', aliases: [
     'കാപ്പുച്ചിനോ', 'கப்புச்சினோ', 'காப்புச்சினோ', 'కాపుచినో', 'కప్పుచినో',
-    'ಕ್ಯಾಪುಚಿನೋ', 'ಕಪ್ಪುಚಿನೋ', 'कैप्पुचीनो', 'कैपुचीनो', 'Cappuccino',
+    'ಕ್ಯಾಪುಚಿನೋ', 'ಕಪ್ಪುಚಿನೋ', 'कैप्पुचीनो', 'कैपुचीनो', 'كابتشينو', 'capuchino', 'Cappuccino',
   ] },
   { key: 'cold coffee', aliases: [
     'കോൾഡ് കോഫി', 'குளிர் காபி', 'கோல்ட் காபி', 'చల్లని కాఫీ', 'కోల్డ్ కాఫీ',
-    'ತಣ್ಣನೆಯ ಕಾಫಿ', 'ಕೋಲ್ಡ್ ಕಾಫಿ', 'ठंडी कॉफी', 'कोल्ड कॉफी', 'Eiskaffee', 'kalter Kaffee',
+    'ತಣ್ಣನೆಯ ಕಾಫಿ', 'ಕೋಲ್ಡ್ ಕಾಫಿ', 'ठंडी कॉफी', 'कोल्ड कॉफी', 'قهوة باردة', 'café froid', 'café glacé', 'café frío', 'Eiskaffee', 'kalter Kaffee',
   ] },
   { key: 'burger', aliases: [
     'வெஜ் பர்கர்', 'பர்கர்', 'వెజ్ బర్గర్', 'బర్గర్', 'ವೆಜ್ ಬರ್ಗರ್', 'ಬರ್ಗರ್',
-    'वेज बर्गर', 'बर्गर', 'Veggie Burger',
+    'वेज बर्गर', 'बर्गर', 'برغر نباتي', 'برغر', 'burger végétarien', 'hamburguesa vegetariana', 'Veggie Burger',
   ] },
-  { key: 'pasta', aliases: ['பாஸ்தா', 'పాస్తా', 'ಪಾಸ್ತಾ', 'पास्ता', 'Nudeln', 'Pasta'] },
+  { key: 'pasta', aliases: ['பாஸ்தா', 'పాస్తా', 'ಪಾಸ್ತಾ', 'पास्ता', 'معكرونة', 'pâtes', 'Nudeln', 'Pasta'] },
   { key: 'fries', aliases: [
     'பிரெஞ்ச் ஃபிரைஸ்', 'ஃபிரைஸ்', 'ఫ్రెంచ్ ఫ్రైస్', 'ఫ్రైస్',
-    'ಫ್ರೆಂಚ್ ಫ್ರೈಸ್', 'ಫ್ರೈಸ್', 'फ्रेंच फ्राइज', 'फ्राइज', 'Pommes frites', 'Pommes',
+    'ಫ್ರೆಂಚ್ ಫ್ರೈಸ್', 'ಫ್ರೈಸ್', 'फ्रेंच फ्राइज', 'फ्राइज', 'بطاطس مقلية', 'بطاطا مقلية', 'frites', 'patatas fritas', 'Pommes frites', 'Pommes',
   ] },
-  { key: 'brownie', aliases: ['பிரவுனி', 'சாக்லேட் பிரவுனி', 'బ్రౌనీ', 'ಬ್ರೌನಿ', 'ब्राउनी', 'Brownie'] },
+  { key: 'brownie', aliases: ['பிரவுனி', 'சாக்லேட் பிரவுனி', 'బ్రౌనీ', 'ಬ್ರೌನಿ', 'ब्राउनी', 'براوني', 'brownie', 'Brownie'] },
   { key: 'lime soda', aliases: [
     'லைம் சோடா', 'எலுமிச்சை சோடா', 'లైమ్ సోడా', 'నిమ్మ సోడా',
-    'ಲೈಮ್ ಸೋಡಾ', 'ನಿಂಬೆ ಸೋಡಾ', 'लाइम सोडा', 'नींबू सोडा', 'Zitronenlimonade',
+    'ಲೈಮ್ ಸೋಡಾ', 'ನಿಂಬೆ ಸೋಡಾ', 'लाइम सोडा', 'नींबू सोडा', 'صودا الليمون', 'limonade au citron', 'limonada', 'Zitronenlimonade',
   ] },
 ];
 
@@ -46,6 +46,7 @@ const HANDOVER_PHRASES = [
   'ವೇಟರ್‌ಗೆ ಕೊಡಿ', 'ವೇಟರ್ ಗೆ ಕೊಡಿ', 'ಹಸ್ತಾಂತರಿಸಿ', 'ಕಳುಹಿಸಿ',
   'वेटर को दो', 'वेटर को दे दो', 'सौंप दो', 'भेज दो', 'डिलीवरी के लिए भेजो',
   'übergeben', 'an den kellner geben', 'an service übergeben', 'ausliefern', 'zur auslieferung',
+  'remettre au serveur', 'donner au serveur', 'envoyer en livraison', 'entregar al camarero', 'entregar al repartidor', 'enviar a domicilio', 'سلم للنادل', 'سلّم للنادل', 'أرسل للتوصيل',
 ];
 
 const READY_PHRASES = [
@@ -55,7 +56,7 @@ const READY_PHRASES = [
   'సిద్ధం', 'సిద్ధంగా ఉంది', 'తయారైంది', 'పూర్తయింది',
   'ಸಿದ್ಧವಾಗಿದೆ', 'ತಯಾರಾಗಿದೆ', 'ಮುಗಿದಿದೆ',
   'तैयार है', 'तैयार', 'हो गया', 'पूरा हुआ',
-  'fertig', 'bereit', 'ist fertig', 'ist bereit',
+  'fertig', 'bereit', 'ist fertig', 'ist bereit', 'prêt', 'prête', 'terminé', 'terminée', 'listo', 'lista', 'preparado', 'جاهز', 'جاهزة', 'انتهى',
 ];
 
 const PREPARING_PHRASES = [
@@ -65,7 +66,7 @@ const PREPARING_PHRASES = [
   'ప్రారంభించు', 'వండటం ప్రారంభించు', 'తయారు చేయడం ప్రారంభించు',
   'ಪ್ರಾರಂಭಿಸಿ', 'ಅಡುಗೆ ಪ್ರಾರಂಭಿಸಿ', 'ತಯಾರಿಸಲು ಪ್ರಾರಂಭಿಸಿ',
   'शुरू करो', 'शुरू करें', 'पकाना शुरू करो', 'बनाना शुरू करो',
-  'starte', 'beginne', 'zubereiten', 'kochen', 'mit der zubereitung beginnen',
+  'starte', 'beginne', 'zubereiten', 'kochen', 'mit der zubereitung beginnen', 'commencer', 'préparer', 'cuisiner', 'empezar', 'preparar', 'cocinar', 'ابدأ', 'ابدأ التحضير', 'حضّر', 'اطبخ',
 ];
 
 export function normalizeKitchenVoiceText(value: string): string {
