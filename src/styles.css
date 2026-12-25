@@ -2313,3 +2313,23 @@ body { font-size: 15px; }
   .recurring-contract-heading { align-items:flex-start; flex-direction:column; }
   .recurring-purchase-actions > button { width:100%; }
 }
+
+
+.recurring-contract-history { display:grid; gap:.75rem; padding-top:.35rem; }
+.recurring-contract-history .section-heading { margin-bottom:.1rem; }
+.recurring-contract-history .section-heading p { margin:.2rem 0 0; color:var(--muted,#94a3b8); font-size:.76rem; }
+.recurring-history-list { display:grid; gap:.7rem; }
+.recurring-history-card {
+  display:grid;
+  gap:.75rem;
+  padding:.9rem;
+  border:1px solid var(--line,rgba(148,163,184,.2));
+  border-radius:.9rem;
+  background:var(--surface-raised,rgba(148,163,184,.035));
+}
+.recurring-history-card .recurring-contract-heading { align-items:flex-start; }
+.recurring-history-card .subtle-action { justify-self:start; }
+@media (max-width:640px) {
+  .recurring-contract-history .section-heading { align-items:stretch; flex-direction:column; }
+  .recurring-history-card .recurring-contract-heading { align-items:flex-start; flex-direction:column; }
+}

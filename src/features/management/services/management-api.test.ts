@@ -143,6 +143,32 @@ describe('management commercial entitlement API', () => {
     });
     expect(api.get).toHaveBeenNthCalledWith(2, '/customer/subscription-checkouts/checkout-1');
   });
+  it('lists recurring contract history and schedules a cycle-end cancellation', async () => {
+    const contracts = [{
+      id: 'contract-1',
+      bundleCode: 'PRO-SUITE',
+      status: 'active',
+      amountMinor: 299900,
+      currencyCode: 'INR',
+      totalCount: 12,
+      paidCount: 3,
+      cancelAtCycleEnd: false,
+    }];
+    vi.mocked(api.get).mockResolvedValue({ data: contracts } as never);
+    vi.mocked(api.post).mockResolvedValue({ data: { ...contracts[0], cancelAtCycleEnd: true } } as never);
+
+    await expect(organizationService.recurringContracts()).resolves.toEqual(contracts);
+    await expect(organizationService.cancelRecurringContract('contract-1', {
+      cancelAtCycleEnd: true,
+    })).resolves.toMatchObject({ id: 'contract-1', cancelAtCycleEnd: true });
+
+    expect(api.get).toHaveBeenCalledWith('/customer/recurring-subscription-purchases/contracts');
+    expect(api.post).toHaveBeenCalledWith(
+      '/customer/recurring-subscription-purchases/contracts/contract-1/cancel',
+      { cancelAtCycleEnd: true },
+    );
+  });
+
 });
 
 describe('Management organization analytics API', () => {
