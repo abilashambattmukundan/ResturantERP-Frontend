@@ -39,6 +39,12 @@ export function RecurringSubscriptionPurchasePanel() {
     queryKey: ['management', 'subscription-bundles'],
     queryFn: organizationService.subscriptionBundles,
   });
+  const contracts = useQuery({
+    queryKey: ['management', 'recurring-subscription-contracts'],
+    queryFn: organizationService.recurringContracts,
+    refetchOnWindowFocus: true,
+    refetchInterval: 30000,
+  });
 
   useEffect(() => {
     if (bundles.data?.length && !bundleCode)
@@ -68,6 +74,7 @@ export function RecurringSubscriptionPurchasePanel() {
     onSuccess: async result => {
       setPurchase(result);
       setCallback(null);
+      await queryClient.invalidateQueries({ queryKey: ['management', 'recurring-subscription-contracts'] });
       setMessage(
         'Recurring subscription created. Complete the secure Razorpay subscription checkout. Access remains unchanged until the signed provider webhook is processed.',
       );
@@ -105,6 +112,20 @@ export function RecurringSubscriptionPurchasePanel() {
         queryClient.invalidateQueries({ queryKey: ['management', 'effective-application-access'] }),
         queryClient.invalidateQueries({ queryKey: ['identity', 'application-access'] }),
         queryClient.invalidateQueries({ queryKey: ['management', 'recurring-purchase-context'] }),
+        queryClient.invalidateQueries({ queryKey: ['management', 'recurring-subscription-contracts'] }),
+      ]);
+    },
+    onError: error => setMessage(apiErrorMessage(error)),
+  });
+
+  const cancelRecurring = useMutation({
+    mutationFn: (contractId: string) =>
+      organizationService.cancelRecurringContract(contractId, { cancelAtCycleEnd: true }),
+    onSuccess: async () => {
+      setMessage('Cancellation at the end of the current billing period has been requested. The final status will follow Razorpay’s signed webhook.');
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['management', 'recurring-subscription-contracts'] }),
+        queryClient.invalidateQueries({ queryKey: ['management', 'application-subscriptions'] }),
       ]);
     },
     onError: error => setMessage(apiErrorMessage(error)),
@@ -175,6 +196,68 @@ export function RecurringSubscriptionPurchasePanel() {
               {!context.data.delivery.isSynchronized && !context.data.delivery.isDeadLettered && <small>Checkout is disabled until the provisioner acknowledges the latest branch revision.</small>}
             </div>
           )}
+
+          <section className="recurring-contract-history">
+            <div className="section-heading">
+              <div>
+                <h3>Recurring contract history</h3>
+                <p>Provider-confirmed lifecycle status and paid-through dates.</p>
+              </div>
+              <button className="subtle-action" onClick={() => void contracts.refetch()}>Refresh contracts</button>
+            </div>
+            {contracts.isLoading ? (
+              <div className="empty-state">Loading recurring contracts…</div>
+            ) : contracts.isError ? (
+              <div className="error-state">{apiErrorMessage(contracts.error)}</div>
+            ) : !contracts.data?.length ? (
+              <div className="empty-state">No recurring contracts have been created for this installation.</div>
+            ) : (
+              <div className="recurring-history-list">
+                {contracts.data.map(contract => {
+                  const terminal = ['cancelled', 'completed', 'expired'].includes(contract.status.toLowerCase());
+                  const cancellable = contract.autoRenew &&
+                    !contract.cancelAtCycleEnd &&
+                    !terminal &&
+                    !['creating', 'pending-authentication'].includes(contract.status.toLowerCase()) &&
+                    Boolean(contract.providerSubscriptionId);
+                  return (
+                    <article className="recurring-history-card" key={contract.id}>
+                      <div className="recurring-contract-heading">
+                        <div>
+                          <span>{contract.bundleCode}</span>
+                          <strong>{currency(contract.amountMinor, contract.currencyCode)} · {contract.totalCount} cycles</strong>
+                        </div>
+                        <span className="status-pill">{contract.status}</span>
+                      </div>
+                      <div className="management-detail-grid">
+                        <div><span>Paid cycles</span><strong>{contract.paidCount} / {contract.totalCount}</strong></div>
+                        <div><span>Branches</span><strong>{contract.branchIds.length}</strong></div>
+                        <div><span>Paid through</span><strong>{contract.paidThroughUtc ? new Date(contract.paidThroughUtc).toLocaleDateString() : 'Not yet paid'}</strong></div>
+                        <div><span>Next charge</span><strong>{contract.nextChargeAtUtc ? new Date(contract.nextChargeAtUtc).toLocaleDateString() : 'Not scheduled'}</strong></div>
+                      </div>
+                      {contract.cancelAtCycleEnd ? (
+                        <p className="management-detail-readonly-note">Cancellation is scheduled for the end of the current billing period. Existing paid access remains controlled by the provider-confirmed paid-through date.</p>
+                      ) : cancellable ? (
+                        <button
+                          className="subtle-action"
+                          disabled={cancelRecurring.isPending}
+                          onClick={() => {
+                            if (window.confirm('Schedule this recurring subscription to cancel at the end of the current billing period?')) {
+                              cancelRecurring.mutate(contract.id);
+                            }
+                          }}
+                        >
+                          {cancelRecurring.isPending ? 'Requesting cancellation…' : 'Cancel at period end'}
+                        </button>
+                      ) : (
+                        <p className="management-detail-readonly-note">No customer cancellation action is available for this contract state.</p>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
 
           {!bundles.data?.length ? (
             <div className="empty-state">No recurring subscription bundles are currently available.</div>
@@ -331,6 +414,7 @@ export function RecurringSubscriptionPurchasePanel() {
       {message && <p className="form-message" role="status">{message}</p>}
       {createPurchase.isError && <p className="error-text">{apiErrorMessage(createPurchase.error)}</p>}
       {verifyCallback.isError && <p className="error-text">{apiErrorMessage(verifyCallback.error)}</p>}
+      {cancelRecurring.isError && <p className="error-text">{apiErrorMessage(cancelRecurring.error)}</p>}
     </section>
   );
 }
