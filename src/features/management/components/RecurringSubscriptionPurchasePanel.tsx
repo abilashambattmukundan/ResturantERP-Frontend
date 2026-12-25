@@ -36,7 +36,7 @@ export function RecurringSubscriptionPurchasePanel() {
     refetchOnWindowFocus: true,
   });
   const bundles = useQuery({
-    queryKey: ['management', 'subscription-bundles'],
+    queryKey: ['management', 'recurring-subscription-bundles'],
     queryFn: organizationService.recurringSubscriptionBundles,
   });
   const contracts = useQuery({
