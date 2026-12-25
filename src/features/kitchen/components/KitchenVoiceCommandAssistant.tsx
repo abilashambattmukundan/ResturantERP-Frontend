@@ -189,6 +189,7 @@ export function KitchenVoiceCommandAssistant({
       </div>
 
       {listening && <p className="kitchen-voice-listening" role="status">Listening… say the action, item and (when needed) order number.</p>}
+      <p className="kitchen-voice-safety">Recognition availability depends on the browser and its speech service for the selected language.</p>
       {error && <p className="kitchen-voice-error" role="alert">{error}</p>}
       {message && <p className="kitchen-voice-success" role="status">{message}</p>}
 
@@ -232,7 +233,7 @@ export function KitchenVoiceCommandAssistant({
         <small>“Start cappuccino for order 102”</small>
         <small>“Mark fries ready for order 101”</small>
         <small>“Hand over burger for order 103”</small>
-        <small>Malayalam: “കാപ്പുച്ചിനോ റെഡി ഓർഡർ 102”</small>
+        <small>Use the same command format in the selected language.</small>
       </div>
       <p className="kitchen-voice-safety">Voice commands prepare a proposed ticket change only. The kitchen staff must confirm before the server updates the ticket. The backend still enforces status transitions and branch permissions.</p>
     </section>
