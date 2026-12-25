@@ -109,6 +109,27 @@ describe('voice order parser', () => {
     ]);
   });
 
+  it('matches French menu names and quantities', () => {
+    const result = parseVoiceOrder('deux cappuccino et une frites', products);
+    expect(result.map(item => [item.product.id, item.quantity])).toEqual([
+      ['coffee-1', 2], ['fries-1', 1],
+    ]);
+  });
+
+  it('matches Spanish menu names and quantities', () => {
+    const result = parseVoiceOrder('dos capuchino y una patatas fritas', products);
+    expect(result.map(item => [item.product.id, item.quantity])).toEqual([
+      ['coffee-1', 2], ['fries-1', 1],
+    ]);
+  });
+
+  it('matches Arabic menu names and quantities', () => {
+    const result = parseVoiceOrder('اثنان كابتشينو وواحدة بطاطس مقلية', products);
+    expect(result.map(item => [item.product.id, item.quantity])).toEqual([
+      ['coffee-1', 2], ['fries-1', 1],
+    ]);
+  });
+
   it('does not infer a table number as an item quantity', () => {
     const result = parseVoiceOrder('table 4 cappuccino', products);
     expect(result[0]?.quantity).toBe(1);
