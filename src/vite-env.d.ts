@@ -11,3 +11,5 @@ interface ImportMetaEnv {
   readonly VITE_PUBLIC_GUEST_SERVICE_URL?: string;
 }
 interface ImportMeta { readonly env: ImportMetaEnv }
+  readonly VITE_DEMO_ACCESS_ENABLED?: string;
+  readonly VITE_DEMO_ACCOUNTS_JSON?: string;
