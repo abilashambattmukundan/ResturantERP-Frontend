@@ -48,6 +48,9 @@ const QUANTITY_WORDS: Record<string, number> = {
   एक: 1, दो: 2, तीन: 3, चार: 4, पाँच: 5, छह: 6, सात: 7, आठ: 8, नौ: 9, दस: 10,
   eins: 1, ein: 1, eine: 1, einen: 1, zwei: 2, drei: 3, vier: 4, fünf: 5,
   sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10,
+  un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, sept: 7, huit: 8, neuf: 9, dix: 10,
+  uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10,
+  واحد: 1, واحدة: 1, اثنان: 2, اثنين: 2, ثلاثة: 3, أربعة: 4, اربعة: 4, خمسة: 5, ستة: 6, سبعة: 7, ثمانية: 8, تسعة: 9, عشرة: 10,
   un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10,
   uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10,
   واحد: 1, واحدة: 1, اثنان: 2, اثنين: 2, ثلاثة: 3, أربع: 4, أربعة: 4, خمسة: 5, ستة: 6, سبعة: 7, ثمانية: 8, تسعة: 9, عشرة: 10,
@@ -59,8 +62,8 @@ const FILLER_WORDS = new Set([
   'சேர்க்கவும்', 'வேண்டும்', 'ஆர்டர்', 'மேசை',
   'జోడించు', 'కావాలి', 'ఆర్డర్', 'టేబుల్',
   'ಸೇರಿಸಿ', 'ಬೇಕು', 'ಆರ್ಡರ್', 'ಟೇಬಲ್',
-  'जोड़ें', 'चाहिए', 'ऑर्डर', 'टेबल',
-  'bitte', 'bestellung', 'tisch', 'hinzufügen', 'ajouter', 'commande', 'table', 'por favor', 'pedido', 'mesa', 'أضف', 'طلب', 'طاولة',
+  'जोड़ें', 'चाहिए', 'ऑर्डर', 'टेबल', 'ajoutez', 'commander', 'por favor',
+  'bitte', 'bestellung', 'tisch', 'hinzufügen', 'ajouter', 'commande', 'table', 'por', 'favor', 'pedido', 'mesa', 'أضف', 'طلب', 'طاولة',
 ]);
 
 const CONJUNCTIONS = new Set([
