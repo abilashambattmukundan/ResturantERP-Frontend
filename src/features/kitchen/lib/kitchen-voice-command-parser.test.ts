@@ -71,7 +71,7 @@ describe('kitchen voice command parser', () => {
     const result = parseKitchenVoiceCommand('start cappuccino', tickets);
     expect(result.type).toBe('ambiguous');
     if (result.type !== 'ambiguous') return;
-    expect(result.candidates.map(ticket => ticket.id)).toEqual(['ticket-1']);
+    expect(result.candidates.map(ticket => ticket.id)).toEqual(['ticket-1', 'ticket-2']);
   });
 
   it('does not allow skipping the preparing stage', () => {
