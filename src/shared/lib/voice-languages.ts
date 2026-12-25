@@ -6,6 +6,9 @@ export const VOICE_LANGUAGES = [
   { value: 'kn-IN', label: 'Kannada' },
   { value: 'hi-IN', label: 'Hindi' },
   { value: 'de-DE', label: 'German (Germany)' },
+  { value: 'fr-FR', label: 'French (France)' },
+  { value: 'es-ES', label: 'Spanish (Spain)' },
+  { value: 'ar-SA', label: 'Arabic (Saudi Arabia)' },
 ] as const;
 
 export type SupportedVoiceLanguage = (typeof VOICE_LANGUAGES)[number]['value'];
