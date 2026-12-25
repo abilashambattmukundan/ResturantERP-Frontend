@@ -115,6 +115,38 @@ describe('kitchen voice command parser', () => {
     expect(result.nextStatus).toBe('HandedOver');
   });
 
+  it('recognizes French Kitchen ready commands', () => {
+    const result = parseKitchenVoiceCommand('Cappuccino prêt commande 102', tickets);
+    expect(result.type).toBe('matched');
+    if (result.type !== 'matched') return;
+    expect(result.ticket.id).toBe('ticket-2');
+    expect(result.nextStatus).toBe('Ready');
+  });
+
+  it('recognizes Spanish Kitchen ready commands', () => {
+    const result = parseKitchenVoiceCommand('capuchino listo pedido 102', tickets);
+    expect(result.type).toBe('matched');
+    if (result.type !== 'matched') return;
+    expect(result.ticket.id).toBe('ticket-2');
+    expect(result.nextStatus).toBe('Ready');
+  });
+
+  it('recognizes Arabic Kitchen ready commands', () => {
+    const result = parseKitchenVoiceCommand('كابتشينو جاهز طلب 102', tickets);
+    expect(result.type).toBe('matched');
+    if (result.type !== 'matched') return;
+    expect(result.ticket.id).toBe('ticket-2');
+    expect(result.nextStatus).toBe('Ready');
+  });
+
+  it('recognizes French handover commands', () => {
+    const result = parseKitchenVoiceCommand('burger remettre au serveur commande 104', tickets);
+    expect(result.type).toBe('matched');
+    if (result.type !== 'matched') return;
+    expect(result.ticket.id).toBe('ticket-4');
+    expect(result.nextStatus).toBe('HandedOver');
+  });
+
   it('requires an order number when the same item has multiple active tickets', () => {
     const result = parseKitchenVoiceCommand('start cappuccino', tickets);
     expect(result.type).toBe('ambiguous');
