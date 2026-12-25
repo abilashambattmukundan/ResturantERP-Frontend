@@ -32,6 +32,7 @@ export type KitchenRecipeSummary = {
 export type KitchenWasteBatchOption = {
   batchId: string; productId: string; sku: string; productName: string; variantId?: string | null;
   batchNumber: string; unitId: string; unitCode: string; availableQuantity: number; expiresOn?: string | null;
+  status: string; isExpired: boolean;
 };
 export type KitchenIngredientOption = { productId: string; sku: string; name: string; unitId: string; unitCode: string };
 export type KitchenRecipeDraftIngredient = { productId: string; variantId?: string | null; unitId: string; quantity: number; wastePercentage: number };
