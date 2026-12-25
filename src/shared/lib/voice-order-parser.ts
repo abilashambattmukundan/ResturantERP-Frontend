@@ -20,7 +20,7 @@ const PRODUCT_ALIASES: Array<{ key: string; aliases: string[] }> = [
     'कोल्ड कॉफी', 'ठंडी कॉफी', 'Eiskaffee', 'kalter Kaffee',
   ] },
   { key: 'burger', aliases: [
-    'வெஜ் பர்கர்', 'வெஜ் பர்கர்', 'బర్గర్', 'వెజ్ బర్గర్',
+    'வெஜ் பர்கர்', 'బర్గర్', 'వెజ్ బర్గర్',
     'ವೆಜ್ ಬರ್ಗರ್', 'ಬರ್ಗರ್', 'वेज बर्गर', 'बर्गर', 'Veggie Burger',
   ] },
   { key: 'pasta', aliases: ['പാസ്ത', 'பாஸ்தா', 'పాస్తా', 'ಪಾಸ್ತಾ', 'पास्ता', 'Nudeln', 'Pasta'] },
