@@ -31,7 +31,7 @@ function localToday(timeZoneId?: string): string {
 }
 
 function batchLabel(batch: ManagementInventoryBatch): string {
-  return batch.productName + ' · ' + batch.batchNumber + ' · ' +
+  return batch.status.toUpperCase() + ' · ' + batch.productName + ' · ' + batch.batchNumber + ' · ' +
     formatQuantity(batch.availableQuantity, batch.unitCode) + ' available';
 }
 
@@ -428,8 +428,13 @@ export function ManagementInventoryPage() {
               <div className="management-action-form-grid">
                 <label>Batch to write off
                   <select value={wasteBatchId} onChange={event => {
-                    setWasteBatchId(event.target.value);
+                    const nextBatchId = event.target.value;
+                    const nextBatch = wasteEligibleBatches.find(batch => batch.batchId === nextBatchId);
+                    setWasteBatchId(nextBatchId);
                     setWasteQuantity('');
+                    setWasteCategory(nextBatch?.status.toLowerCase() === 'expired' ||
+                      Boolean(nextBatch?.expiresOn && nextBatch.expiresOn < localToday(selectedBranch?.timeZoneId))
+                      ? 'Expired' : 'Spoilage');
                     setWasteIdempotencyKey(newRequestKey('mgmt-waste-'));
                   }} required>
                     <option value="">Select a batch</option>

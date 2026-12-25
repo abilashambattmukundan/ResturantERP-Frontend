@@ -23,7 +23,7 @@ export function KitchenWastePanel({ branchId }: { branchId: string }) {
   });
   const batchId = selectedBatchId || batches.data?.[0]?.batchId || '';
   const selectedBatch = batches.data?.find(batch => batch.batchId === batchId);
-  const selectedCategory = category || categories.data?.[0] || '';
+  const selectedCategory = category || (selectedBatch?.isExpired ? 'Expired' : categories.data?.[0] || '');
   const createWaste = useMutation({
     mutationFn: () => kitchenService.createWasteRecord(branchId, {
       idempotencyKey: crypto.randomUUID(),
@@ -43,13 +43,18 @@ export function KitchenWastePanel({ branchId }: { branchId: string }) {
 
   return (
     <section className="kitchen-waste-panel">
-      <div className="feature-panel-heading"><div><h2>Kitchen waste capture</h2><p>Record preparation loss against an available stock batch. Posted quantities flow into the shared inventory waste ledger.</p></div><Trash2 size={19}/></div>
+      <div className="feature-panel-heading"><div><h2>Kitchen waste capture</h2><p>Record preparation loss, expired stock or quarantined ingredients. Posted quantities flow into the shared inventory waste ledger.</p></div><Trash2 size={19}/></div>
       {batches.isError && <p className="error-text">{apiErrorMessage(batches.error)}</p>}
       {categories.isError && <p className="error-text">{apiErrorMessage(categories.error)}</p>}
-      {(batches.data?.length ?? 0) === 0 && !batches.isLoading ? <p className="muted-copy">No available, non-expired stock batches can be recorded as waste.</p> :
+      {(batches.data?.length ?? 0) === 0 && !batches.isLoading ? <p className="muted-copy">No stock batches with an unreserved quantity are available for waste capture.</p> :
         <div className="kitchen-waste-form">
-          <label>Ingredient batch<select value={batchId} onChange={event => setSelectedBatchId(event.target.value)}>
-            {(batches.data ?? []).map(batch => <option key={batch.batchId} value={batch.batchId}>{batch.productName} · {batch.batchNumber} · {batch.availableQuantity} {batch.unitCode} available</option>)}
+          <label>Ingredient batch<select value={batchId} onChange={event => {
+            const nextBatchId = event.target.value;
+            const nextBatch = batches.data?.find(batch => batch.batchId === nextBatchId);
+            setSelectedBatchId(nextBatchId);
+            setCategory(nextBatch?.isExpired ? 'Expired' : '');
+          }}>
+            {(batches.data ?? []).map(batch => <option key={batch.batchId} value={batch.batchId}>{batch.isExpired ? 'EXPIRED · ' : batch.status.toLowerCase() === 'quarantined' ? 'QUARANTINED · ' : ''}{batch.productName} · {batch.batchNumber} · {batch.availableQuantity} {batch.unitCode} available</option>)}
           </select></label>
           <label>Waste category<select value={selectedCategory} onChange={event => setCategory(event.target.value)}>
             {(categories.data ?? []).map(value => <option key={value} value={value}>{value.replaceAll('_', ' ')}</option>)}
