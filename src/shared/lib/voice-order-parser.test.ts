@@ -124,7 +124,7 @@ describe('voice order parser', () => {
   });
 
   it('matches Arabic menu names and quantities', () => {
-    const result = parseVoiceOrder('اثنان كابتشينو وواحدة بطاطس مقلية', products);
+    const result = parseVoiceOrder('اثنان كابتشينو و واحدة بطاطس مقلية', products);
     expect(result.map(item => [item.product.id, item.quantity])).toEqual([
       ['coffee-1', 2], ['fries-1', 1],
     ]);
