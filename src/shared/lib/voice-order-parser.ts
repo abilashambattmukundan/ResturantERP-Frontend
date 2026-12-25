@@ -47,7 +47,7 @@ const QUANTITY_WORDS: Record<string, number> = {
   ಒಂದು: 1, ಒಂದನ್ನು: 1, ಎರಡು: 2, ಮೂರು: 3, ನಾಲ್ಕು: 4, ಐದು: 5,
   एक: 1, दो: 2, तीन: 3, चार: 4, पाँच: 5, छह: 6, सात: 7, आठ: 8, नौ: 9, दस: 10,
   eins: 1, ein: 1, eine: 1, einen: 1, zwei: 2, drei: 3, vier: 4, fünf: 5,
-  six: 6, sieben: 7, acht: 8, neun: 9, zehn: 10,
+  sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10,
   un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10,
   uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10,
   واحد: 1, واحدة: 1, اثنان: 2, اثنين: 2, ثلاثة: 3, أربع: 4, أربعة: 4, خمسة: 5, ستة: 6, سبعة: 7, ثمانية: 8, تسعة: 9, عشرة: 10,
