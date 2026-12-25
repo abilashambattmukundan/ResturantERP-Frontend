@@ -2438,3 +2438,23 @@ body { font-size: 15px; }
   .platform-key-item-actions { justify-content:flex-start; }
   .platform-key-primary { width:100%; }
 }
+
+/* Optional public sandbox role picker on the staff sign-in page. */
+.signin-demo { display:grid; gap:12px; margin-top:18px; padding-top:18px; border-top:1px solid var(--line,rgba(148,163,184,.2)); text-align:left; }
+.signin-demo-heading { display:grid; gap:5px; }
+.signin-demo-kicker { color:var(--accent,#67e8f9); font-size:.62rem; font-weight:800; letter-spacing:.16em; }
+.signin-demo-heading h2 { margin:0; font-size:1.15rem; letter-spacing:-.025em; }
+.signin-demo-heading p { margin:0; color:var(--muted,#94a3b8); font-size:.76rem; line-height:1.55; }
+.signin-demo-list { display:grid; gap:8px; }
+.signin-demo-account { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 12px; border:1px solid var(--line,rgba(148,163,184,.2)); border-radius:11px; background:var(--surface-raised,rgba(148,163,184,.045)); }
+.signin-demo-account-copy { display:grid; gap:3px; min-width:0; }
+.signin-demo-account-copy > span { color:var(--accent,#67e8f9); font-size:.63rem; font-weight:750; letter-spacing:.08em; text-transform:uppercase; }
+.signin-demo-account-copy strong { font-size:.83rem; }
+.signin-demo-account-copy small { color:var(--muted,#94a3b8); font-size:.68rem; line-height:1.4; }
+.signin-demo-account button { flex:0 0 auto; min-height:34px; padding:7px 10px; border:1px solid var(--line-strong,rgba(148,163,184,.34)); border-radius:8px; color:var(--text,#f8fafc); background:var(--surface,rgba(148,163,184,.1)); font:inherit; font-size:.68rem; font-weight:700; cursor:pointer; }
+.signin-demo-account button:hover { border-color:var(--accent,#67e8f9); }
+.signin-demo-warning { color:var(--muted,#94a3b8); font-size:.65rem; line-height:1.5; }
+@media (max-width:420px) {
+  .signin-demo-account { align-items:stretch; flex-direction:column; }
+  .signin-demo-account button { width:100%; }
+}
