@@ -8,31 +8,64 @@ export type VoiceOrderSelection = {
 
 type AliasEntry = { alias: string; product: OperationalMenu['products'][number] };
 
-const MALAYALAM_ALIASES: Array<{ key: string; aliases: string[] }> = [
-  { key: 'espresso', aliases: ['എസ്പ്രസ്സോ', 'എസ്പ്രെസോ'] },
-  { key: 'cappuccino', aliases: ['കാപ്പുച്ചിനോ', 'കപ്പുച്ചിനോ'] },
-  { key: 'cold coffee', aliases: ['കോൾഡ് കോഫി', 'തണുത്ത കാപ്പി'] },
-  { key: 'burger', aliases: ['വെജ് ബർഗർ', 'വെജിറ്റബിൾ ബർഗർ', 'ബർഗർ'] },
-  { key: 'pasta', aliases: ['പാസ്ത', 'പാസ്താ'] },
-  { key: 'fries', aliases: ['ഫ്രഞ്ച് ഫ്രൈസ്', 'ഫ്രൈസ്'] },
-  { key: 'brownie', aliases: ['ബ്രൗണി', 'ചോക്ലേറ്റ് ബ്രൗണി'] },
-  { key: 'lime soda', aliases: ['ലൈം സോഡ', 'നാരങ്ങ സോഡ', 'ഫ്രഷ് ലൈം സോഡ'] },
+const PRODUCT_ALIASES: Array<{ key: string; aliases: string[] }> = [
+  { key: 'espresso', aliases: ['എസ്പ്രസ്സോ', 'எஸ்பிரெசோ', 'ఎస్ప్రెస్సో', 'ಎಸ್ಪ್ರೆಸೊ', 'एस्प्रेसो', 'Espresso'] },
+  { key: 'cappuccino', aliases: [
+    'കാപ്പുച്ചിനോ', 'கப்புச்சினோ', 'காப்புச்சினோ', 'కాపుచినో', 'కప్పుచినో',
+    'ಕ್ಯಾಪುಚಿನೋ', 'ಕಪ್ಪುಚಿನೋ', 'कैप्पुचीनो', 'कैपुचीनो', 'Cappuccino',
+  ] },
+  { key: 'cold coffee', aliases: [
+    'കോൾഡ് കോഫി', 'தண кофе', 'குளிர் காபி', 'கோல்ட் காபி',
+    'కోల్డ్ కాఫీ', 'చల్లని కాఫీ', 'ಕೋಲ್ಡ್ ಕಾಫಿ', 'ತಣ್ಣನೆಯ ಕಾಫಿ',
+    'कोल्ड कॉफी', 'ठंडी कॉफी', 'Eiskaffee', 'kalter Kaffee',
+  ] },
+  { key: 'burger', aliases: [
+    'வெஜ் பர்கர்', 'வெஜ் பர்கர்', 'బర్గర్', 'వెజ్ బర్గర్',
+    'ವೆಜ್ ಬರ್ಗರ್', 'ಬರ್ಗರ್', 'वेज बर्गर', 'बर्गर', 'Veggie Burger',
+  ] },
+  { key: 'pasta', aliases: ['പാസ്ത', 'பாஸ்தா', 'పాస్తా', 'ಪಾಸ್ತಾ', 'पास्ता', 'Nudeln', 'Pasta'] },
+  { key: 'fries', aliases: [
+    'ഫ്രഞ്ച് ഫ്രൈസ്', 'ഫ്രൈസ്', 'பிரெஞ்ச் ஃபிரைஸ்', 'ஃபிரைஸ்',
+    'ఫ్రెంచ్ ఫ్రైస్', 'ఫ్రైస్', 'ಫ್ರೆಂಚ್ ಫ್ರೈಸ್', 'ಫ್ರೈಸ್',
+    'फ्रेंच फ्राइज', 'फ्राइज', 'Pommes', 'Pommes frites',
+  ] },
+  { key: 'brownie', aliases: ['ബ്രൗണി', 'சாக்லேட் பிரவுனி', 'பிரவுனி', 'బ్రౌనీ', 'ಬ್ರೌನಿ', 'ब्राउनी', 'Brownie'] },
+  { key: 'lime soda', aliases: [
+    'ലൈം സോഡ', 'നാരങ്ങ സോഡ', 'லைம் சோடா', 'எலுமிச்சை சோடா',
+    'లైమ్ సోడా', 'నిమ్మ సోడా', 'ಲೈಮ್ ಸೋಡಾ', 'ನಿಂಬೆ ಸೋಡಾ',
+    'लाइम सोडा', 'नींबू सोडा', 'Zitronenlimonade',
+  ] },
 ];
 
 const QUANTITY_WORDS: Record<string, number> = {
   a: 1, an: 1, one: 1, single: 1,
   two: 2, pair: 2, three: 3, four: 4, five: 5,
   six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
-  ഒന്ന്: 1, ഒരു: 1, രണ്ട്: 2, രണ്ടു: 2, മൂന്ന്: 3, മൂന്നു: 3,
-  നാല്: 4, നാലു: 4, അഞ്ച്: 5, അഞ്ചു: 5, ആറ്: 6, ആറു: 6,
-  ഏഴ്: 7, ഏഴു: 7, എട്ട്: 8, എട്ടു: 8, ഒൻപത്: 9, ഒമ്പത്: 9,
-  പത്ത്: 10, പത്തു: 10,
+  ഒന്ന്: 1, ഒരു: 1, രണ്ട്: 2, രണ്ടു: 2, രണ്ട്: 2, മൂന്ന്: 3, மூன்று: 3,
+  ஒன்று: 1, ஒரு: 1, இரண்டு: 2, மூன்று: 3, நான்கு: 4, ஐந்து: 5,
+  ఆ: 1, ఒకటి: 1, ఒక: 1, రెండు: 2, మూడూ: 3, మూడు: 3, నాలుగు: 4, ఐదు: 5,
+  ಒಂದು: 1, ಒಂದನ್ನು: 1, ಎರಡು: 2, ಮೂರು: 3, ನಾಲ್ಕು: 4, ಐದು: 5,
+  एक: 1, दो: 2, तीन: 3, चार: 4, पाँच: 5, छह: 6, सात: 7, आठ: 8, नौ: 9, दस: 10,
+  eins: 1, ein: 1, eine: 1, einen: 1, zwei: 2, drei: 3, vier: 4, fünf: 5,
+  sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10,
 };
 
 const FILLER_WORDS = new Set([
   'add', 'please', 'order', 'give', 'get', 'want', 'table',
   'ടേബിൾ', 'വേണം', 'തരണം', 'ചേർക്കുക', 'ഓർഡർ',
+  'சேர்க்கவும்', 'வேண்டும்', 'ஆர்டர்', 'மேசை',
+  'జోడించు', 'కావాలి', 'ఆర్డర్', 'టేబుల్',
+  'ಸೇರಿಸಿ', 'ಬೇಕು', 'ಆರ್ಡರ್', 'ಟೇಬಲ್',
+  'जोड़ें', 'चाहिए', 'ऑर्डर', 'टेबल',
+  'bitte', 'bestellung', 'tisch', 'hinzufügen',
 ]);
+
+const CONJUNCTIONS = new Set([
+  'and', 'plus', 'then', 'ഉം', 'കൂടി', 'പിന്നെ', 'மற்றும்', 'உம்', 'கூட',
+  'మరియు', 'కూడా', 'ಮತ್ತು', 'ಹಾಗೂ', 'और', 'तथा', 'und', 'dann', 'plus',
+]);
+
+const TABLE_WORDS = new Set(['table', 'ടേബിൾ', 'மேசை', 'టేబుల్', 'ಟೇಬಲ್', 'टेबल', 'tisch']);
 
 export function normalizeVoiceText(value: string): string {
   return value.normalize('NFKC').toLocaleLowerCase()
@@ -43,17 +76,18 @@ function isWordCharacter(value: string | undefined): boolean {
   return Boolean(value && /[\p{L}\p{M}\p{N}]/u.test(value));
 }
 
-function getMalayalamAliases(product: OperationalMenu['products'][number]): string[] {
+function getTranslatedAliases(product: OperationalMenu['products'][number]): string[] {
   const identity = normalizeVoiceText(product.name + ' ' + product.sku);
-  return MALAYALAM_ALIASES.filter(entry => identity.includes(entry.key)).flatMap(entry => entry.aliases);
+  return PRODUCT_ALIASES.filter(entry => identity.includes(entry.key))
+    .flatMap(entry => entry.aliases.map(normalizeVoiceText));
 }
 
 function getAliases(product: OperationalMenu['products'][number]): string[] {
-  const words = normalizeVoiceText(product.name).split(' ').filter(Boolean);
-  const aliases = new Set<string>();
-  aliases.add(normalizeVoiceText(product.name));
+  const normalizedName = normalizeVoiceText(product.name);
+  const words = normalizedName.split(' ').filter(Boolean);
+  const aliases = new Set<string>([normalizedName]);
   for (let index = 0; index < words.length; index += 1) aliases.add(words.slice(index).join(' '));
-  for (const alias of getMalayalamAliases(product)) aliases.add(normalizeVoiceText(alias));
+  for (const alias of getTranslatedAliases(product)) aliases.add(alias);
 
   const identity = normalizeVoiceText(product.name + ' ' + product.sku);
   if (identity.includes('french fries') || identity.includes('fries')) {
@@ -108,13 +142,13 @@ function quantityFromContext(context: string): number | null {
   const tokens = normalizeVoiceText(context).split(' ').filter(Boolean);
   for (let index = tokens.length - 1; index >= Math.max(0, tokens.length - 3); index -= 1) {
     const token = tokens[index];
-    if (FILLER_WORDS.has(token)) continue;
+    if (FILLER_WORDS.has(token) || CONJUNCTIONS.has(token)) continue;
     const numeric = /^\d{1,2}$/.test(token) ? Number(token) : QUANTITY_WORDS[token];
     if (numeric && numeric >= 1 && numeric <= 20) {
-      if (index > 0 && (tokens[index - 1] === 'table' || tokens[index - 1] === 'ടേബിൾ')) continue;
+      if (index > 0 && TABLE_WORDS.has(tokens[index - 1])) continue;
       return numeric;
     }
-    if (!/^(and|plus|then|ഉം|കൂടി|പിന്നെ)$/.test(token)) break;
+    break;
   }
   return null;
 }
