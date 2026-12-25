@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import type { OperationalMenu } from '../contracts/operational-menu';
+import { normalizeVoiceText, parseVoiceOrder } from './voice-order-parser';
+
+const products = [
+  {
+    id: 'coffee-1', sku: 'CAPPUCCINO', name: 'Cappuccino', description: '',
+    fulfilmentType: 'ReadyToServe', kind: 'Standard',
+    category: { id: 'beverages', code: 'BEV', name: 'Beverages' },
+    variants: [], modifierGroups: [],
+    price: { amount: 180, currencyCode: 'INR' },
+  },
+  {
+    id: 'fries-1', sku: 'FRENCH-FRIES', name: 'Classic French Fries', description: '',
+    fulfilmentType: 'ReadyToServe', kind: 'Standard',
+    category: { id: 'sides', code: 'SIDE', name: 'Sides' },
+    variants: [], modifierGroups: [],
+    price: { amount: 140, currencyCode: 'INR' },
+  },
+  {
+    id: 'burger-1', sku: 'VEG-BURGER', name: 'Garden Veg Burger', description: '',
+    fulfilmentType: 'ReadyToServe', kind: 'Standard',
+    category: { id: 'mains', code: 'MAIN', name: 'Mains' },
+    variants: [], modifierGroups: [],
+    price: { amount: 260, currencyCode: 'INR' },
+  },
+  {
+    id: 'cold-1', sku: 'COLD-COFFEE', name: 'Classic Cold Coffee', description: '',
+    fulfilmentType: 'ReadyToServe', kind: 'Standard',
+    category: { id: 'beverages', code: 'BEV', name: 'Beverages' },
+    variants: [], modifierGroups: [],
+    price: { amount: 190, currencyCode: 'INR' },
+  },
+] as unknown as OperationalMenu['products'];
+
+describe('voice order parser', () => {
+  it('normalizes punctuation and repeated whitespace without losing Malayalam text', () => {
+    expect(normalizeVoiceText('  TWO,   Cappuccino!  ')).toBe('two cappuccino');
+    expect(normalizeVoiceText('രണ്ട് കാപ്പുച്ചിനോ')).toBe('രണ്ട് കാപ്പുച്ചിനോ');
+  });
+
+  it('matches English item names and quantities', () => {
+    const result = parseVoiceOrder('Add two cappuccinos and one french fries', products);
+    expect(result.map(item => [item.product.id, item.quantity])).toEqual([
+      ['coffee-1', 2],
+      ['fries-1', 1],
+    ]);
+  });
+
+  it('matches curated Malayalam item aliases and number words', () => {
+    const result = parseVoiceOrder('രണ്ട് കാപ്പുച്ചിനോ, ഒരു ഫ്രഞ്ച് ഫ്രൈസ്', products);
+    expect(result.map(item => [item.product.id, item.quantity])).toEqual([
+      ['coffee-1', 2],
+      ['fries-1', 1],
+    ]);
+  });
+
+  it('uses one as the default quantity when no quantity is spoken', () => {
+    const result = parseVoiceOrder('one veg burger and cold coffee', products);
+    expect(result.map(item => [item.product.id, item.quantity])).toEqual([
+      ['burger-1', 1],
+      ['cold-1', 1],
+    ]);
+  });
+
+  it('combines repeated mentions of the same item', () => {
+    const result = parseVoiceOrder('two cappuccino and one cappuccino', products);
+    expect(result).toHaveLength(1);
+    expect(result[0].quantity).toBe(3);
+  });
+
+  it('does not select products that are not in the active menu', () => {
+    expect(parseVoiceOrder('two pizzas', products)).toEqual([]);
+    expect(parseVoiceOrder('', products)).toEqual([]);
+  });
+
+  it('does not infer a table number as an item quantity', () => {
+    const result = parseVoiceOrder('table 4 cappuccino', products);
+    expect(result[0]?.quantity).toBe(1);
+  });
+});
