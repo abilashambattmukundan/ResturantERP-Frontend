@@ -67,6 +67,54 @@ describe('kitchen voice command parser', () => {
     expect(result.nextStatus).toBe('Ready');
   });
 
+  it('recognizes Tamil ticket actions and product names', () => {
+    const result = parseKitchenVoiceCommand('கப்புச்சினோ தயார் ஆர்டர் 102', tickets);
+    expect(result.type).toBe('matched');
+    if (result.type !== 'matched') return;
+    expect(result.ticket.id).toBe('ticket-2');
+    expect(result.nextStatus).toBe('Ready');
+  });
+
+  it('recognizes Telugu ticket actions and product names', () => {
+    const result = parseKitchenVoiceCommand('కాపుచినో సిద్ధంగా ఉంది ఆర్డర్ 102', tickets);
+    expect(result.type).toBe('matched');
+    if (result.type !== 'matched') return;
+    expect(result.ticket.id).toBe('ticket-2');
+    expect(result.nextStatus).toBe('Ready');
+  });
+
+  it('recognizes Kannada ticket actions and product names', () => {
+    const result = parseKitchenVoiceCommand('ಕ್ಯಾಪುಚಿನೋ ಸಿದ್ಧವಾಗಿದೆ ಆರ್ಡರ್ 102', tickets);
+    expect(result.type).toBe('matched');
+    if (result.type !== 'matched') return;
+    expect(result.ticket.id).toBe('ticket-2');
+    expect(result.nextStatus).toBe('Ready');
+  });
+
+  it('recognizes Hindi ticket actions and product names', () => {
+    const result = parseKitchenVoiceCommand('कैपुचीनो तैयार है ऑर्डर 102', tickets);
+    expect(result.type).toBe('matched');
+    if (result.type !== 'matched') return;
+    expect(result.ticket.id).toBe('ticket-2');
+    expect(result.nextStatus).toBe('Ready');
+  });
+
+  it('recognizes German ticket actions and product names', () => {
+    const result = parseKitchenVoiceCommand('Cappuccino fertig Bestellung 102', tickets);
+    expect(result.type).toBe('matched');
+    if (result.type !== 'matched') return;
+    expect(result.ticket.id).toBe('ticket-2');
+    expect(result.nextStatus).toBe('Ready');
+  });
+
+  it('recognizes German delivery handover wording', () => {
+    const result = parseKitchenVoiceCommand('Veggie Burger übergeben Bestellung 104', tickets);
+    expect(result.type).toBe('matched');
+    if (result.type !== 'matched') return;
+    expect(result.ticket.id).toBe('ticket-4');
+    expect(result.nextStatus).toBe('HandedOver');
+  });
+
   it('requires an order number when the same item has multiple active tickets', () => {
     const result = parseKitchenVoiceCommand('start cappuccino', tickets);
     expect(result.type).toBe('ambiguous');
