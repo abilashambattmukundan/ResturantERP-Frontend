@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { apiErrorMessage, platformAdminApi } from '../../lib/api';
 
 type PurchaseSigningKey = {
@@ -10,7 +10,7 @@ type PurchaseSigningKey = {
 };
 
 function isGuid(value: string): boolean {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value.trim());
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.trim());
 }
 
 export function CustomerPurchaseSigningKeyManager() {
@@ -105,8 +105,8 @@ export function CustomerPurchaseSigningKeyManager() {
         keyCollectionPath() + '/' + encodeURIComponent(keyId) + '/revoke',
         { installationId: installationId.trim() },
       );
-      setMessage('Signing key revoked. The customer installation must use another active enrolled key.');
       await loadKeys();
+      setMessage('Signing key revoked. The customer installation must use another active enrolled key.');
     } catch (reason) {
       setError(apiErrorMessage(reason));
     } finally {
