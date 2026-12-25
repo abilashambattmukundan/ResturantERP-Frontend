@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Mic, MicOff, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import type { OperationalMenu } from '../contracts/operational-menu';
 import { parseVoiceOrder, type VoiceOrderSelection } from '../lib/voice-order-parser';
+import { VOICE_LANGUAGES, type SupportedVoiceLanguage } from '../lib/voice-languages';
 
 type MenuProduct = OperationalMenu['products'][number];
 type SpeechResult = { transcript: string };
@@ -35,7 +36,7 @@ export function VoiceOrderAssistant({
   onAddToCart: (selections: VoiceOrderSelection[]) => boolean;
   disabled?: boolean;
 }) {
-  const [language, setLanguage] = useState<'en-IN' | 'ml-IN'>('en-IN');
+  const [language, setLanguage] = useState<SupportedVoiceLanguage>('en-IN');
   const [listening, setListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [selections, setSelections] = useState<VoiceOrderSelection[]>([]);
@@ -141,7 +142,7 @@ export function VoiceOrderAssistant({
         <div>
           <span className="voice-order-kicker">HANDS-FREE ORDER ENTRY</span>
           <h2>Speak the order</h2>
-          <p>Say the item names and quantities. Review the recognized items before adding them to the cart.</p>
+          <p>Choose your speaking language, say the menu item names and quantities, then review the recognized items before adding them to the cart.</p>
         </div>
         <span className="voice-order-badge"><Mic size={14} /> Voice</span>
       </div>
@@ -150,8 +151,7 @@ export function VoiceOrderAssistant({
         <label className="voice-order-language">
           Speech language
           <select value={language} onChange={event => setLanguage(event.target.value as typeof language)} disabled={listening}>
-            <option value="en-IN">English (India)</option>
-            <option value="ml-IN">Malayalam</option>
+            {VOICE_LANGUAGES.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </label>
         <button
@@ -171,6 +171,7 @@ export function VoiceOrderAssistant({
       </div>
 
       {listening && <p className="voice-order-listening" role="status">Listening… speak clearly, then pause to finish.</p>}
+      <small className="voice-order-safety">Recognition availability depends on the browser and its speech service for the selected language.</small>
       {error && <p className="voice-order-error" role="alert">{error}</p>}
       {transcript && (
         <div className="voice-order-transcript">
