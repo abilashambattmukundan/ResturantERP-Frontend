@@ -45,3 +45,28 @@ A successful login is not sufficient for application access. Restaurant routes r
 ## Deployment note
 
 For cross-origin web/API deployments, the API must allow the exact web origin with credentials. The refresh cookie must be Secure and HttpOnly, use a deliberate SameSite policy, `Path=/` and no Domain attribute (the HTTPS cookie uses the `__Host-` prefix). Do not use wildcard CORS origins with credentials. HTTPS is mandatory outside local development.
+
+## Public sandbox demo access
+
+A deployment may expose a small role picker on the staff sign-in page using:
+
+- `VITE_DEMO_ACCESS_ENABLED=true`
+- `VITE_DEMO_ACCOUNTS_JSON=[...]`
+
+The JSON value is compiled into browser assets and is therefore public. It is a credential-sharing convenience, not a secret store or an authentication bypass. Configure it only on a dedicated, isolated demo deployment with synthetic data and disposable, least-privilege users. Never include OrganizationAdmin, Platform Administrator, payroll approver, finance approver, or any account that can access real customer information. Do not enable it on production. Leave `VITE_DEMO_ACCESS_ENABLED=false` for all normal deployments.
+
+Example shape (replace the placeholder password with a disposable account password created for the sandbox):
+
+```json
+[
+  {
+    "label": "Cashier workspace",
+    "role": "Cashier",
+    "email": "demo-cashier@example.test",
+    "password": "REPLACE_WITH_SANDBOX_PASSWORD",
+    "description": "Explore the point-of-sale workflow."
+  }
+]
+```
+
+The role picker only fills the normal staff email/password form. Authentication still calls `POST /api/v1/auth/staff/login` with the current application code and all backend subscription, identity and branch permissions remain enforced. Seed accounts through the backend's controlled demo-account provisioning process; use the generated credentials from its private local credentials file and transfer only disposable sandbox credentials into the isolated demo deployment configuration. Never commit the generated file or actual passwords.
