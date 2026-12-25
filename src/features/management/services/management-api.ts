@@ -132,6 +132,8 @@ export const organizationService = {
   applicationAccessAuditEvents: async (take = 100) =>
     (await api.get('/subscriptions/audit-events', { params: { take } })).data,
   subscriptionBundles: async () => (await api.get<SubscriptionBundle[]>('/customer/subscription-bundles')).data,
+  recurringSubscriptionBundles: async () =>
+    (await api.get<SubscriptionBundle[]>('/customer/recurring-subscription-purchases/bundles')).data,
   createSubscriptionCheckout: async (body: { bundleCode: string; idempotencyKey: string; branchIds: string[] }) =>
     (await api.post<SubscriptionCheckout>('/customer/subscription-checkouts', body)).data,
   subscriptionCheckout: async (checkoutId: string) =>
