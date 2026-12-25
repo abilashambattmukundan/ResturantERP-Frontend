@@ -58,6 +58,55 @@ export type SubscriptionCheckout = {
   provisionedAtUtc?: string | null;
 };
 
+export type CustomerRecurringPurchaseContext = {
+  organizationId: string;
+  installationId: string;
+  branchRosterRevision: number;
+  branchRosterHash: string;
+  generatedAtUtc: string;
+  branches: Array<{ branchId: string; name: string; code: string; isActive: boolean }>;
+  delivery: {
+    isAvailable: boolean;
+    lastAcknowledgedRevision: number;
+    pendingMessages: number;
+    isDeadLettered: boolean;
+    isSynchronized: boolean;
+  };
+  canPurchase: boolean;
+};
+
+export type CommercialRecurringContract = {
+  id: string;
+  organizationId: string;
+  installationId: string;
+  planRevisionId: string;
+  bundleCode: string;
+  branchIds: string[];
+  branchRosterRevision: number;
+  amountMinor: number;
+  currencyCode: string;
+  status: string;
+  providerSubscriptionId?: string | null;
+  providerPlanId: string;
+  totalCount: number;
+  paidCount: number;
+  paidThroughUtc?: string | null;
+  nextChargeAtUtc?: string | null;
+  autoRenew: boolean;
+  cancelAtCycleEnd: boolean;
+  createdAtUtc: string;
+};
+
+export type CustomerRecurringPurchaseCheckout = {
+  contract: CommercialRecurringContract;
+  razorpayPublicKeyId: string;
+};
+
+export type CustomerRecurringCheckoutVerification = {
+  verified: boolean;
+  contract: CommercialRecurringContract;
+};
+
 export const organizationService = {
   current: async () => (await api.get('/organizations/current')).data,
   license: async () => (await api.get('/organizations/current/license')).data,
@@ -87,6 +136,28 @@ export const organizationService = {
     (await api.post<SubscriptionCheckout>('/customer/subscription-checkouts', body)).data,
   subscriptionCheckout: async (checkoutId: string) =>
     (await api.get<SubscriptionCheckout>('/customer/subscription-checkouts/' + checkoutId)).data,
+
+  recurringPurchaseContext: async () =>
+    (await api.get<CustomerRecurringPurchaseContext>('/customer/recurring-subscription-purchases/context')).data,
+  createRecurringPurchase: async (body: {
+    authorizationId: string;
+    bundleCode: string;
+    branchIds: string[];
+    branchRosterRevision: number;
+    totalCount: number;
+  }) =>
+    (await api.post<CustomerRecurringPurchaseCheckout>(
+      '/customer/recurring-subscription-purchases/', body,
+    )).data,
+  verifyRecurringCheckout: async (body: {
+    authorizationId: string;
+    paymentId: string;
+    providerSubscriptionId: string;
+    razorpaySignature: string;
+  }) =>
+    (await api.post<CustomerRecurringCheckoutVerification>(
+      '/customer/recurring-subscription-purchases/verify-checkout', body,
+    )).data,
 };
 
 export type ManagementCurrencyTotal = {
