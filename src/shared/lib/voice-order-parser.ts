@@ -36,11 +36,11 @@ const FILLER_WORDS = new Set([
 
 export function normalizeVoiceText(value: string): string {
   return value.normalize('NFKC').toLocaleLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ');
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim().replace(/\s+/g, ' ');
 }
 
 function isWordCharacter(value: string | undefined): boolean {
-  return Boolean(value && /[\p{L}\p{N}]/u.test(value));
+  return Boolean(value && /[\p{L}\p{M}\p{N}]/u.test(value));
 }
 
 function getMalayalamAliases(product: OperationalMenu['products'][number]): string[] {
