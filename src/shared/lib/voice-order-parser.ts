@@ -9,31 +9,31 @@ export type VoiceOrderSelection = {
 type AliasEntry = { alias: string; product: OperationalMenu['products'][number] };
 
 const PRODUCT_ALIASES: Array<{ key: string; aliases: string[] }> = [
-  { key: 'espresso', aliases: ['എസ്പ്രസ്സോ', 'எஸ்பிரெசோ', 'ఎస్ప్రెస్సో', 'ಎಸ್ಪ್ರೆಸೊ', 'एस्प्रेसो', 'Espresso'] },
+  { key: 'espresso', aliases: ['എസ്പ്രസ്സോ', 'எஸ்பிரெசோ', 'ఎస్ప్రెస్సో', 'ಎಸ್ಪ್ರೆಸೊ', 'एस्प्रेसो', 'اسبريسو', 'إسبريسو', 'Espresso'] },
   { key: 'cappuccino', aliases: [
     'കാപ്പുച്ചിനോ', 'கப்புச்சினோ', 'காப்புச்சினோ', 'కాపుచినో', 'కప్పుచినో',
-    'ಕ್ಯಾಪುಚಿನೋ', 'ಕಪ್ಪುಚಿನೋ', 'कैप्पुचीनो', 'कैपुचीनो', 'Cappuccino',
+    'ಕ್ಯಾಪುಚಿನೋ', 'ಕಪ್ಪುಚಿನೋ', 'कैप्पुचीनो', 'कैपुचीनो', 'كابتشينو', 'capuchino', 'Cappuccino',
   ] },
   { key: 'cold coffee', aliases: [
     'കോൾഡ് കോഫി', 'குளிர் காபி', 'கோல்ட் காபி',
     'కోల్డ్ కాఫీ', 'చల్లని కాఫీ', 'ಕೋಲ್ಡ್ ಕಾಫಿ', 'ತಣ್ಣನೆಯ ಕಾಫಿ',
-    'कोल्ड कॉफी', 'ठंडी कॉफी', 'Eiskaffee', 'kalter Kaffee',
+    'कोल्ड कॉफी', 'ठंडी कॉफी', 'قهوة باردة', 'café froid', 'café glacé', 'café frío', 'Eiskaffee', 'kalter Kaffee',
   ] },
   { key: 'burger', aliases: [
     'வெஜ் பர்கர்', 'బర్గర్', 'వెజ్ బర్గర్',
-    'ವೆಜ್ ಬರ್ಗರ್', 'ಬರ್ಗರ್', 'वेज बर्गर', 'बर्गर', 'Veggie Burger',
+    'ವೆಜ್ ಬರ್ಗರ್', 'ಬರ್ಗರ್', 'वेज बर्गर', 'बर्गर', 'برغر نباتي', 'برغر', 'burger végétarien', 'hamburguesa vegetariana', 'Veggie Burger',
   ] },
-  { key: 'pasta', aliases: ['പാസ്ത', 'பாஸ்தா', 'పాస్తా', 'ಪಾಸ್ತಾ', 'पास्ता', 'Nudeln', 'Pasta'] },
+  { key: 'pasta', aliases: ['പാസ്ത', 'பாஸ்தா', 'పాస్తా', 'ಪಾಸ್ತಾ', 'पास्ता', 'معكرونة', 'pâtes', 'Nudeln', 'Pasta'] },
   { key: 'fries', aliases: [
     'ഫ്രഞ്ച് ഫ്രൈസ്', 'ഫ്രൈസ്', 'பிரெஞ்ச் ஃபிரைஸ்', 'ஃபிரைஸ்',
     'ఫ్రెంచ్ ఫ్రైస్', 'ఫ్రైస్', 'ಫ್ರೆಂಚ್ ಫ್ರೈಸ್', 'ಫ್ರೈಸ್',
-    'फ्रेंच फ्राइज', 'फ्राइज', 'Pommes', 'Pommes frites',
+    'फ्रेंच फ्राइज', 'फ्राइज', 'بطاطس مقلية', 'بطاطا مقلية', 'frites', 'patatas fritas', 'Pommes', 'Pommes frites',
   ] },
-  { key: 'brownie', aliases: ['ബ്രൗണി', 'சாக்லேட் பிரவுனி', 'பிரவுனி', 'బ్రౌనీ', 'ಬ್ರೌನಿ', 'ब्राउनी', 'Brownie'] },
+  { key: 'brownie', aliases: ['ബ്രൗണി', 'சாக்லேட் பிரவுனி', 'பிரவுனி', 'బ్రౌనీ', 'ಬ್ರೌನಿ', 'ब्राउनी', 'براوني', 'brownie', 'Brownie'] },
   { key: 'lime soda', aliases: [
     'ലൈം സോഡ', 'നാരങ്ങ സോഡ', 'லைம் சோடா', 'எலுமிச்சை சோடா',
     'లైమ్ సోడా', 'నిమ్మ సోడా', 'ಲೈಮ್ ಸೋಡಾ', 'ನಿಂಬೆ ಸೋಡಾ',
-    'लाइम सोडा', 'नींबू सोडा', 'Zitronenlimonade',
+    'लाइम सोडा', 'नींबू सोडा', 'صودا الليمون', 'limonade au citron', 'limonada', 'Zitronenlimonade',
   ] },
 ];
 
@@ -47,7 +47,10 @@ const QUANTITY_WORDS: Record<string, number> = {
   ಒಂದು: 1, ಒಂದನ್ನು: 1, ಎರಡು: 2, ಮೂರು: 3, ನಾಲ್ಕು: 4, ಐದು: 5,
   एक: 1, दो: 2, तीन: 3, चार: 4, पाँच: 5, छह: 6, सात: 7, आठ: 8, नौ: 9, दस: 10,
   eins: 1, ein: 1, eine: 1, einen: 1, zwei: 2, drei: 3, vier: 4, fünf: 5,
-  sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10,
+  six: 6, sieben: 7, acht: 8, neun: 9, zehn: 10,
+  un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10,
+  uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10,
+  واحد: 1, واحدة: 1, اثنان: 2, اثنين: 2, ثلاثة: 3, أربع: 4, أربعة: 4, خمسة: 5, ستة: 6, سبعة: 7, ثمانية: 8, تسعة: 9, عشرة: 10,
 };
 
 const FILLER_WORDS = new Set([
@@ -57,15 +60,15 @@ const FILLER_WORDS = new Set([
   'జోడించు', 'కావాలి', 'ఆర్డర్', 'టేబుల్',
   'ಸೇರಿಸಿ', 'ಬೇಕು', 'ಆರ್ಡರ್', 'ಟೇಬಲ್',
   'जोड़ें', 'चाहिए', 'ऑर्डर', 'टेबल',
-  'bitte', 'bestellung', 'tisch', 'hinzufügen',
+  'bitte', 'bestellung', 'tisch', 'hinzufügen', 'ajouter', 'commande', 'table', 'por favor', 'pedido', 'mesa', 'أضف', 'طلب', 'طاولة',
 ]);
 
 const CONJUNCTIONS = new Set([
   'and', 'plus', 'then', 'ഉം', 'കൂടി', 'പിന്നെ', 'மற்றும்', 'உம்', 'கூட',
-  'మరియు', 'కూడా', 'ಮತ್ತು', 'ಹಾಗೂ', 'और', 'तथा', 'und', 'dann', 'plus',
+  'మరియు', 'కూడా', 'ಮತ್ತು', 'ಹಾಗೂ', 'और', 'तथा', 'und', 'dann', 'plus', 'et', 'y', 'و',
 ]);
 
-const TABLE_WORDS = new Set(['table', 'ടേബിൾ', 'மேசை', 'టేబుల్', 'ಟೇಬಲ್', 'टेबल', 'tisch']);
+const TABLE_WORDS = new Set(['table', 'ടേബിൾ', 'மேசை', 'టేబుల్', 'ಟೇಬಲ್', 'टेबल', 'tisch', 'mesa', 'table', 'طاولة']);
 
 export function normalizeVoiceText(value: string): string {
   return value.normalize('NFKC').toLocaleLowerCase()
