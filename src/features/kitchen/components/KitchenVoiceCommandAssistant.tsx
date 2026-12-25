@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Mic, MicOff, RotateCcw, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { VOICE_LANGUAGES, type SupportedVoiceLanguage } from '../../../shared/lib/voice-languages';
 import type { KitchenTicket } from '../services/kitchen-api';
 import {
   parseKitchenVoiceCommand,
@@ -37,7 +38,7 @@ export function KitchenVoiceCommandAssistant({
   onApply: (ticket: KitchenTicket, status: string) => Promise<void>;
   disabled?: boolean;
 }) {
-  const [language, setLanguage] = useState<'en-IN' | 'ml-IN'>('en-IN');
+  const [language, setLanguage] = useState<SupportedVoiceLanguage>('en-IN');
   const [listening, setListening] = useState(false);
   const [applying, setApplying] = useState(false);
   const [transcript, setTranscript] = useState('');
@@ -168,8 +169,7 @@ export function KitchenVoiceCommandAssistant({
         <label>
           Speech language
           <select value={language} onChange={event => setLanguage(event.target.value as typeof language)} disabled={listening || busy}>
-            <option value="en-IN">English (India)</option>
-            <option value="ml-IN">Malayalam</option>
+            {VOICE_LANGUAGES.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         </label>
         <button
