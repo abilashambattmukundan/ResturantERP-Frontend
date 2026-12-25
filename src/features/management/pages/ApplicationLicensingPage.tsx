@@ -4,6 +4,7 @@ import { apiErrorMessage } from '../../../lib/api';
 import { getApplicationAccess } from '../../../lib/identity';
 import { openRazorpayCheckout } from '../../../lib/razorpay';
 import { branchAdminService, organizationService, type SubscriptionCheckout } from '../services/management-api';
+import { RecurringSubscriptionPurchasePanel } from '../components/RecurringSubscriptionPurchasePanel';
 
 type License = {
   id: string;
@@ -261,8 +262,10 @@ export function ApplicationLicensingPage() {
         </>
       )}
 
+      <RecurringSubscriptionPurchasePanel />
+
       <section className="feature-panel">
-        <div className="feature-panel-heading"><div><h2>Purchase or expand application access</h2><p>Choose a server-priced bundle and the branches that should receive its applications. Subscription activation occurs only after Razorpay's signed webhook is verified by the backend.</p></div></div>
+        <div className="feature-panel-heading"><div><h2>One-time application checkout</h2><p>Use this one-time payment flow only for manual application purchases. Automatic renewals are available in the recurring subscription section above.</p></div></div>
         {bundles.isLoading ? <div className="empty-state">Loading available bundles…</div> : bundles.isError ? <div className="error-state">{apiErrorMessage(bundles.error)}</div> : !bundles.data?.length ? <div className="empty-state">No active subscription bundles are currently available.</div> : (
           <>
             <div className="bundle-grid">
@@ -287,7 +290,7 @@ export function ApplicationLicensingPage() {
                 ))}
               </div>
             )}
-            {selectedBundle && <p className="notice">The backend will calculate the final price from bundle {selectedBundle.code}. This is a one-time checkout; automatic recurring collection is not enabled.</p>}
+            {selectedBundle && <p className="notice">The backend will calculate the final price from bundle {selectedBundle.code}. This is a single payment and does not create an automatic recurring mandate.</p>}
             <button className="primary-action" disabled={!selectedBundleCode || selectedBranchIds.length === 0 || createCheckout.isPending || branches.isLoading} onClick={() => createCheckout.mutate()}>
               {createCheckout.isPending ? 'Creating secure checkout…' : 'Continue to secure payment'}
             </button>
