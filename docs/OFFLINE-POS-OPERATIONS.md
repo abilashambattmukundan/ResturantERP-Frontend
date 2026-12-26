@@ -58,3 +58,8 @@ The browser does not run a Background Sync worker. Automatic synchronization req
 - [ ] Change the outstanding balance or cancel the order before sync; verify the server rejects the conflicting payment/order and the queue preserves the reason.
 - [ ] Switch staff account and branch on the same workstation; verify the prior user's queue is not shown in the new scope.
 - [ ] Verify manual retry, completed-record removal, browser reload and application update behavior.
+
+
+## Price-change review during synchronization
+
+The encrypted local record retains the menu subtotal and branch currency shown when the operator captured the draft. Before confirming the server order or synchronizing any offline cash receipt, the client compares the current server subtotal/currency with the captured or previously accepted values. A difference moves the record to Needs review and stops Kitchen confirmation and cash posting. The operator must inspect the captured estimate and current server subtotal, then explicitly accept that exact server value. If the subtotal or currency changes again before confirmation, the queue pauses for another review. The backend remains authoritative for tax, final totals, catalogue availability and stock; stock is not reserved while the device is offline.
