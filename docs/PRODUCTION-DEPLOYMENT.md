@@ -122,7 +122,7 @@ Required behaviors:
 - Return 404 for missing static assets instead of rewriting them to the SPA shell.
 - Send security headers; set HSTS at the HTTPS ingress after verifying every subdomain is HTTPS-only.
 
-Do not cache customer API responses in the static host or service worker. The current PWA has no Workbox runtime API caching rule. Offline mode is limited to the app shell; order submission, payment, stock, attendance and payroll require a secure online connection.
+Do not cache customer API responses in the static host or service worker. The current PWA has no Workbox runtime API caching rule. The app shell is available offline, and POS additionally supports encrypted local order capture plus optional cash-received recording for an already authenticated user and authorized branch. POS drafts remain local and unconfirmed until the app reconnects and synchronizes with the API; card/UPI provider payment, stock reservation or mutation, Waiter orders, online ordering, attendance and payroll require a secure online connection. Reconnect synchronization runs while POS is open; browser Background Sync is not implemented. See OFFLINE-POS-OPERATIONS.md for storage, idempotency and conflict boundaries.
 
 ## 5. Customer API and identity configuration
 
