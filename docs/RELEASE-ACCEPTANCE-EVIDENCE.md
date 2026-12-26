@@ -20,6 +20,9 @@ The frontend CI includes a Chromium suite that exercises the production IndexedD
 
 The API in these tests is an idempotent test double intercepted by Playwright. These checks validate browser storage and client synchronization behavior, not connectivity to a deployed staging API, physical cash drawers or live payment providers.
 
+
+The browser suite also mounts the actual Waiter and Kitchen voice components with a controlled SpeechRecognition adapter. It checks that all ten configured locale values are passed to the browser recognition object, that locale-specific menu phrases create the correct Waiter draft and Kitchen preview, and that Kitchen status changes still require the explicit confirmation click. This is an app-wiring/parser contract test; it does not measure real speech-to-text accuracy or regional accent performance.
+
 ## Real-device speech acceptance
 
 See [VOICE-DEVICE-ACCEPTANCE.md](VOICE-DEVICE-ACCEPTANCE.md). Parser and selected-locale contract tests are automated. Real speech-to-text accuracy must be recorded on the actual browser/microphone combinations used by restaurant staff.

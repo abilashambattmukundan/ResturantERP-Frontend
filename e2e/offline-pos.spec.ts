@@ -30,11 +30,17 @@ type OfflinePayload = {
   orderNumber: null;
   lastError: null;
 };
+type OfflineStoredPayload = Omit<OfflinePayload, 'stage' | 'orderId' | 'orderNumber' | 'lastError'> & {
+  stage: 'queued' | 'created' | 'confirmed' | 'completed';
+  orderId: string | null;
+  orderNumber: string | null;
+  lastError: string | null;
+};
 type OfflineRecord = {
   id: string;
   scopeKey: string;
   status: 'queued' | 'syncing' | 'needs-attention' | 'completed';
-  payload: OfflinePayload & Record<string, unknown>;
+  payload: OfflineStoredPayload;
 };
 type BrowserHarness = {
   ready: boolean;
