@@ -173,7 +173,7 @@ describe('kitchen voice command parser', () => {
     const customTicket = { ...tickets[0], productName: 'Masala Dosa', voiceAliases: [
       { languageCode: 'ml-IN', phrase: 'മസാല ദോശ' },
     ] };
-    const result = parseKitchenVoiceCommand('തയ്യാറാക്കുക മസാല ദോശ ഓർഡർ 101', [customTicket], 'ml-IN');
+    const result = parseKitchenVoiceCommand('തുടങ്ങുക മസാല ദോശ ഓർഡർ 101', [customTicket], 'ml-IN');
     expect(result.type).toBe('matched');
     if (result.type !== 'matched') return;
     expect(result.ticket.id).toBe('ticket-1');

@@ -24,7 +24,7 @@ export const productSchema = z.object({
   voiceAliases: z.array(z.object({
     languageCode: z.string().trim().regex(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/),
     phrase: z.string().trim().min(1).max(120),
-  })).max(100),
+  })).max(100).optional().default([]),
 });
 
 export const branchSchema = z.object({
