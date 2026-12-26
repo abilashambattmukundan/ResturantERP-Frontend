@@ -313,8 +313,8 @@ test('two simultaneous POS tabs cannot claim the same offline order', async ({ c
   const localRecord = await enqueue(page, selectedScope, payload());
 
   const [firstClaim, secondClaim] = await Promise.all([
-    page.evaluate(input => window.offlinePosAcceptance!.claimNext(input.scope, 'pos-tab-a'), selectedScope),
-    secondTab.evaluate(input => window.offlinePosAcceptance!.claimNext(input.scope, 'pos-tab-b'), selectedScope),
+    page.evaluate(input => window.offlinePosAcceptance!.claimNext(input.scope, input.owner), { scope: selectedScope, owner: 'pos-tab-a' }),
+    secondTab.evaluate(input => window.offlinePosAcceptance!.claimNext(input.scope, input.owner), { scope: selectedScope, owner: 'pos-tab-b' }),
   ]);
   expect([firstClaim, secondClaim].filter(Boolean)).toHaveLength(1);
   const claimed = firstClaim ?? secondClaim;
@@ -326,8 +326,8 @@ test('expired lease can be recovered by a new tab after the original tab closes'
   const selectedScope = scope();
   const localRecord = await enqueue(page, selectedScope, payload());
   const abandoned = await page.evaluate(
-    input => window.offlinePosAcceptance!.claimNext(input.scope, 'crashed-tab', 30),
-    selectedScope,
+    input => window.offlinePosAcceptance!.claimNext(input.scope, input.owner, 30),
+    { scope: selectedScope, owner: 'crashed-tab' },
   );
   expect(abandoned?.id).toBe(localRecord.id);
   await page.close();
@@ -336,8 +336,8 @@ test('expired lease can be recovered by a new tab after the original tab closes'
   const restartedPage = await context.newPage();
   await openHarness(restartedPage);
   const recovered = await restartedPage.evaluate(
-    input => window.offlinePosAcceptance!.claimNext(input.scope, 'restarted-tab', 30_000),
-    selectedScope,
+    input => window.offlinePosAcceptance!.claimNext(input.scope, input.owner, 30_000),
+    { scope: selectedScope, owner: 'restarted-tab' },
   );
   expect(recovered?.id).toBe(localRecord.id);
   expect(recovered?.payload.orderRequest.idempotencyKey).toBe(localRecord.payload.orderRequest.idempotencyKey);
