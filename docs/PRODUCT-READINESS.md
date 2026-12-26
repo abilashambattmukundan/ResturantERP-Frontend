@@ -1,7 +1,7 @@
 # RestaurantERP product readiness
 
 **Status:** active engineering product. Customer production deployment is not approved.
-**Snapshot date:** 2026-12-25.
+**Snapshot date:** 2026-12-27.
 
 This document separates source implementation, automated CI evidence and environment-dependent acceptance. A page or passing build does not prove that a live customer workflow is complete.
 
@@ -9,20 +9,20 @@ This document separates source implementation, automated CI evidence and environ
 
 | Repository | Main commit | CI evidence |
 |---|---|---|
-| Frontend | `15728bc3b88f55235c8313cee423e34504bd988c` | [Post-merge run 51663516581](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51663516581), all eight application jobs passed |
-| Backend | `69137b19f4511b27bb6b3ac56f4a07fd6edbc639` | [PR validation run 51664765746](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51664765746) passed the full .NET, PostgreSQL, Docker and migration suite; [post-merge run 51665631022](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51665631022) is running |
+| Frontend | `56f9a3b514287df7677602a993161053933cf6f3` | [Post-merge run 51993065075](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51993065075) passed all eight application matrix jobs plus offline POS Chromium acceptance |
+| Backend | `844157260b28557816d75a95387b7f27eba5471c` | [Post-merge run 51980995836](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51980995836) passed the .NET, PostgreSQL, Docker/EF bundle and clean/upgrade migration validation suite |
 
-Management advanced sales reporting was delivered in backend PR #85 and frontend PR #40; both are merged. The frontend cancellation safety correction was merged in PR #44 and validated by all eight application jobs in post-merge run [#51663516581](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51663516581).
+Management advanced sales reporting was delivered in backend PR #85 and frontend PR #40; both are merged. The frontend cancellation safety correction was merged in PR #44. Frontend route-wiring PR #57 is also merged; it connects the existing feature pages for all configured staff modules and adds exhaustive route-registry coverage. The current frontend post-merge CI [run #51993065075](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51993065075) passed all nine jobs.
 
 Backend recurring entitlement projection and signed customer synchronization were merged in PR #92. Its exact-head CI run [#51664765746](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51664765746) passed the .NET 10 Release build, 250 unit tests, PostgreSQL integration tests, deployment shell/PowerShell validation, production Docker image and EF migration-bundle build, clean-database migration application/repeatability, and a previous-release schema upgrade with representative data, data/index preservation and repeatability.
 
-The backend post-merge workflow on `main` is [run #51665631022](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51665631022). Verify its final conclusion before declaring post-merge CI green.
+Both current `main` post-merge workflows are green: frontend [run #51993065075](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51993065075) and backend [run #51980995836](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51980995836).
 
 CI validated an isolated previous-release schema upgrade, not a customer's deployed database. Neither repository CI deploys the customer/provisioner pair, validates live payment/bank accounts, or tests physical restaurant hardware.
 
 ## Product boundaries
 
-The frontend has eight independent build targets: Management, POS, Waiter, Kitchen, Token Display, Online Ordering, Operations and HRMS. The backend is a .NET 10 modular monolith with separate customer and provisioner deployment roles, PostgreSQL persistence and separate authorization boundaries for customer staff and platform administrators.
+The frontend has eight independent build targets: Management, POS, Waiter, Kitchen, Token Display, Online Ordering, Operations and HRMS. Frontend PR #57 is merged and wires every configured staff-app module route to an implemented feature page; an exhaustive route-registry test protects the mapping. Kitchen queue/history/station entries intentionally share the unified Kitchen board, and the POS payment entry uses the active-orders workspace in payment view. The backend is a .NET 10 modular monolith with separate customer and provisioner deployment roles, PostgreSQL persistence and separate authorization boundaries for customer staff and platform administrators.
 
 Canonical repositories:
 
@@ -60,18 +60,18 @@ The shared shell reads readiness from the backend's anonymous `/health/ready` en
 
 The backend includes customer staff authentication with database-authoritative membership and branch access, a separate Entra-protected provisioner, application/client binding, signed license activation and synchronization, role and feature entitlements, API health endpoints, a customer Docker image and an EF migration bundle.
 
-The merged recurring subscription implementation is split across backend PR #91 (Razorpay Plans, recurring contracts, provider webhook inbox and append-only charge ledger) and PR #92 (verified charge projection to application/branch entitlements, renewal and cancellation semantics, signed snapshot support and operator-driven customer synchronization). Only verified recurring charges advance paid-through time. Mandate authentication, activation, failed charges, pause and pending events do not grant a new paid period. Scheduled cycle-end cancellation preserves an already-paid period; immediate provider-confirmed cancellation can revoke access.
+The recurring subscription source implementation now includes provisioner plan/contract/provider-event/charge records and verified charge projection, plus customer-side signed purchase authorization, purchase context/bundle/contract/cancel/checkout-verification routes and the Management recurring checkout/history UI. Branch-roster delivery from customer to provisioner uses a separate transactional outbox and acknowledgement. **Signed commercial subscription snapshot delivery from provisioner to customer is still operator-invoked**; an outbox-backed acknowledgement/retry/dead-letter delivery service remains open. Only verified recurring charges advance paid-through time. Mandate authentication, activation, failed charges, pause and pending events do not grant a new paid period. Scheduled cycle-end cancellation preserves an already-paid period; immediate provider-confirmed cancellation can revoke access.
 
-The branch CI for PR #92 passed 250 unit tests, PostgreSQL integration tests, Docker/EF bundle build, clean-database migration application/repeatability and a representative previous-release schema upgrade with data/index preservation and repeatability. Backend post-merge CI run [#51665631022](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51665631022) must reach a final success conclusion before post-merge acceptance is recorded. Frontend post-merge CI run #51663516581 passed all eight application jobs.
+Backend main post-merge CI [run #51980995836](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51980995836) passed the API build/test job, PostgreSQL integration suite, Docker/EF migration bundle, clean-schema migration application/repeatability and previous-release schema upgrade/data/index/repeatability checks. This does not establish the customer/provisioner runtime deployment or real Razorpay acceptance.
 
 The following runtime and operational checks remain open:
 
 1. Deploy the exact frontend and backend `main` commits together to an isolated staging environment and run the guarded validation suite against that deployment.
 2. Exercise customer staff authentication, app-client binding, role/branch grants, application subscription features and tenant isolation through real HTTP requests.
-3. Complete the customer-to-provisioner purchase handoff with short-lived, single-use authorization; the recurring-contract create route is currently provisioner-only.
-4. Add the Management recurring checkout and contract lifecycle UI, including paid-through/next-charge state, pending/halted status, cancellation-at-cycle-end and effective-access polling.
-5. Add outbox-backed signed subscription snapshot delivery with customer acknowledgement, bounded retries and dead-letter visibility. Current synchronization is operator-invoked.
-6. Provision matching customer branch identities before applying signed application-subscription snapshots. First-time `activate` imports organization/license only; the later `sync` operation applies app/branch entitlements and does not create branch records.
+3. Validate the implemented customer-to-provisioner purchase handoff in separately deployed staging: enrolled customer signing key, short-lived single-use authorization, bundle/branch/roster binding and replay rejection.
+4. Run browser acceptance for the existing Management recurring checkout, server-side callback verification, contract history, paid-through status and end-of-cycle cancellation UI.
+5. Implement outbox-backed signed commercial subscription snapshot delivery with customer acknowledgement, bounded retries, delivery checkpointing and dead-letter visibility. This remains operator-invoked; it is separate from the customer-to-provisioner branch-roster outbox.
+6. Validate customer branch-roster synchronization and signed entitlement snapshot application using separate customer/provisioner PostgreSQL databases, including initial bootstrap, branch create/update/deactivate, quota enforcement and recovery.
 7. Test Razorpay test-mode mandates, recurring charges, signature validation, retries, halt/recovery, pause/resume and immediate/end-of-cycle cancellation. Validate production merchant eligibility, webhook setup and provider invoice evidence.
 8. Review the production image, SBOM and dependency vulnerabilities.
 9. Verify customer and provisioner tenant/client registration, CORS, HTTPS, secret storage and credential rotation.
