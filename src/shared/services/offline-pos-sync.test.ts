@@ -60,12 +60,18 @@ describe('offline POS synchronization', () => {
     expect(second.calls.find(call=>call.startsWith('create:'))).toBe('create:order-key-stable');
   });
 
-  it('requires operator review if an offline cash amount exceeds the server due', async () => {
+  it('requires operator review when the server rejects offline cash above the outstanding balance', async () => {
     const saved = writer();
-    const adapter = api({ async getOrder(id) { return {id,status:'Confirmed',grandTotal:75,payments:[]}; } });
+    const adapter = api({
+      async getOrder(id) { return {id,status:'Confirmed',grandTotal:75,payments:[]}; },
+      async recordCash(_id, request) {
+        adapter.calls.push('cash-rejected:'+request.idempotencyKey);
+        throw Object.assign(new Error('The requested payment exceeds the selected outstanding balance.'), { status: 409 });
+      },
+    });
     const result = await synchronizeOfflinePosOrder(scope, record(), saved, adapter, 'tab-owner');
     expect(result.status).toBe('needs-attention');
-    expect(adapter.calls.some(call=>call.startsWith('cash:'))).toBe(false);
+    expect(adapter.calls).toContain('cash-rejected:payment-key-stable');
   });
 
   it('replays the same cash key after the first response is lost even if the balance is now lower', async () => {
