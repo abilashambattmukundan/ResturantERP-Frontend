@@ -1,5 +1,4 @@
 import type {
-  EncryptedOfflinePosOutbox,
   OfflinePosPayload,
   OfflinePosRecord,
   OfflinePosScope,
