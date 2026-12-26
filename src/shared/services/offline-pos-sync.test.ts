@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import { synchronizeOfflinePosOrder, type OfflinePosOutboxWriter, type OfflinePosSyncApi } from './offline-pos-sync';
+import type { OfflinePosRecord, OfflinePosScope } from './offline-pos-outbox';
+
+const scope: OfflinePosScope = { organizationId: 'org-1', userId: 'user-1', branchId: 'branch-1', applicationCode: 'pos' };
+function record(): OfflinePosRecord {
+  return {
+    id: 'local-1', scopeKey: 'org-1:user-1:branch-1:pos', status: 'syncing',
+    createdAtUtc: new Date(0).toISOString(), updatedAtUtc: new Date(0).toISOString(),
+    payload: {
+      orderRequest: {
+        idempotencyKey: 'order-key-stable', channel: 'Takeaway', customerName: null, customerPhone: null,
+        tableLabel: null, diningTableId: null, items: [{ productId: 'product-1', variantId: null, quantity: 1, modifierOptionIds: [] }],
+      },
+      cashAmountReceived: 100, registerId: 'register-1', paymentIdempotencyKey: 'payment-key-stable',
+      stage: 'queued', orderId: null, orderNumber: null, lastError: null,
+    },
+  };
+}
+function writer(): OfflinePosOutboxWriter & { saves: Array<{status:string;orderId:string|null}> } {
+  const saves:Array<{status:string;orderId:string|null}> = [];
+  return { saves, async save(_scope, saved, status) { saves.push({status,orderId:saved.payload.orderId}); } };
+}
+function api(overrides:Partial<OfflinePosSyncApi> = {}): OfflinePosSyncApi & { calls: string[] } {
+  const calls:string[] = [];
+  return {
+    calls,
+    async createOrder(_branchId, request) { calls.push('create:'+request.idempotencyKey); return {id:'server-order-1',orderNumber:'ORD-1',status:'Placed',grandTotal:100,payments:[]}; },
+    async getOrder(id) { calls.push('get:'+id); return {id,orderNumber:'ORD-1',status:'Confirmed',grandTotal:100,payments:[]}; },
+    async confirmOrder(id) { calls.push('confirm:'+id); return {id,orderNumber:'ORD-1',status:'Confirmed',grandTotal:100,payments:[]}; },
+    async recordCash(id, request) { calls.push('cash:'+request.idempotencyKey+':'+request.registerId); return {id:'payment-1',status:'Captured',amount:request.amount}; },
+    ...overrides,
+  };
+}
+
+describe('offline POS synchronization', () => {
+  it('reuses stable order and payment idempotency keys and confirms cash only once', async () => {
+    const saved = writer();
+    const adapter = api();
+    const result = await synchronizeOfflinePosOrder(scope, record(), saved, adapter, 'tab-owner');
+    expect(result.status).toBe('completed');
+    expect(adapter.calls).toContain('create:order-key-stable');
+    expect(adapter.calls).toContain('cash:payment-key-stable:register-1');
+    expect(saved.saves.map(item=>item.status)).toEqual(['syncing','syncing','completed']);
+  });
+
+  it('does not create a second order if the create response was lost and retry is required', async () => {
+    const saved = writer();
+    const first = api({ async createOrder(_branchId, request) {
+      expect(request.idempotencyKey).toBe('order-key-stable');
+      throw new Error('network timeout after server commit');
+    }});
+    const pending = await synchronizeOfflinePosOrder(scope, record(), saved, first, 'tab-owner');
+    expect(pending.status).toBe('queued');
+    const retryRecord = { ...record(), payload: { ...record().payload, lastError: pending.message } };
+    const second = api();
+    const result = await synchronizeOfflinePosOrder(scope, retryRecord, saved, second, 'tab-owner');
+    expect(result.status).toBe('completed');
+    expect(second.calls.filter(call=>call.startsWith('create:'))).toHaveLength(1);
+    expect(second.calls.find(call=>call.startsWith('create:'))).toBe('create:order-key-stable');
+  });
+
+  it('requires operator review if an offline cash amount exceeds the server due', async () => {
+    const saved = writer();
+    const adapter = api({ async getOrder(id) { return {id,status:'Confirmed',grandTotal:75,payments:[]}; } });
+    const result = await synchronizeOfflinePosOrder(scope, record(), saved, adapter, 'tab-owner');
+    expect(result.status).toBe('needs-attention');
+    expect(adapter.calls.some(call=>call.startsWith('cash:'))).toBe(false);
+  });
+
+  it('retains the original register and payment key for an idempotent retry', async () => {
+    const saved = writer();
+    const adapter = api({ async recordCash(_id, request) {
+      expect(request.registerId).toBe('register-1');
+      expect(request.idempotencyKey).toBe('payment-key-stable');
+      return {id:'payment-1',status:'Captured',amount:request.amount};
+    }});
+    const result = await synchronizeOfflinePosOrder(scope, record(), saved, adapter, 'tab-owner');
+    expect(result.status).toBe('completed');
+  });
+});
