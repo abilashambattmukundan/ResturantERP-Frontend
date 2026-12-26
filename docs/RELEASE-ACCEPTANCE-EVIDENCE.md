@@ -14,7 +14,7 @@ The frontend CI includes a Chromium suite that exercises the production IndexedD
 - persistence after the Chromium process is closed and reopened with the same user profile;
 - retry after the server committed an order but the response was lost;
 - retry after the server captured cash but the response was lost;
-- a single claim across two simultaneously open POS tabs;
+- a single claim across two simultaneously open POS tabs; two isolated browser profiles concurrently submitting identical order/payment idempotency keys;
 - recovery after a tab closes and its lease expires;
 - encryption at rest and organization/user/branch isolation.
 

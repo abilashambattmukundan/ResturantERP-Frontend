@@ -321,6 +321,51 @@ test('two simultaneous POS tabs cannot claim the same offline order', async ({ c
   expect(claimed?.id).toBe(localRecord.id);
 });
 
+test('two isolated POS browser profiles converge on one order and one payment for the same idempotency keys', async ({ browser }) => {
+  const firstDevice = await browser.newContext();
+  const secondDevice = await browser.newContext();
+  const server = fakeApiState();
+  try {
+    await routeAcceptanceApi(firstDevice, server);
+    await routeAcceptanceApi(secondDevice, server);
+    const firstPage = await firstDevice.newPage();
+    const secondPage = await secondDevice.newPage();
+    await Promise.all([openHarness(firstPage), openHarness(secondPage)]);
+
+    await Promise.all([firstDevice.setOffline(true), secondDevice.setOffline(true)]);
+    const selectedScope = scope();
+    const sharedIntent = payload(100);
+    const [firstDraft, secondDraft] = await Promise.all([
+      enqueue(firstPage, selectedScope, sharedIntent),
+      enqueue(secondPage, selectedScope, sharedIntent),
+    ]);
+    expect(firstDraft.id).not.toBe(secondDraft.id);
+    expect(server.createRequests).toHaveLength(0);
+    expect(server.cashRequests).toHaveLength(0);
+
+    await Promise.all([firstDevice.setOffline(false), secondDevice.setOffline(false)]);
+    const [firstResult, secondResult] = await Promise.all([
+      claimAndSynchronize(firstPage, selectedScope, 'physical-pos-profile-a'),
+      claimAndSynchronize(secondPage, selectedScope, 'physical-pos-profile-b'),
+    ]);
+
+    expect(firstResult.status).toBe('completed');
+    expect(secondResult.status).toBe('completed');
+    expect(server.createRequests).toEqual([
+      sharedIntent.orderRequest.idempotencyKey,
+      sharedIntent.orderRequest.idempotencyKey,
+    ]);
+    expect(server.ordersByKey.size).toBe(1);
+    expect(server.cashRequests).toEqual([
+      sharedIntent.paymentIdempotencyKey,
+      sharedIntent.paymentIdempotencyKey,
+    ]);
+    expect(server.paymentsByKey.size).toBe(1);
+  } finally {
+    await Promise.all([firstDevice.close(), secondDevice.close()]);
+  }
+});
+
 test('expired lease can be recovered by a new tab after the original tab closes', async ({ context, page }) => {
   await openHarness(page);
   const selectedScope = scope();
