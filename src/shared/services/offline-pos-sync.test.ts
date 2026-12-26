@@ -68,6 +68,32 @@ describe('offline POS synchronization', () => {
     expect(adapter.calls.some(call=>call.startsWith('cash:'))).toBe(false);
   });
 
+  it('replays the same cash key after the first response is lost even if the balance is now lower', async () => {
+    const saved = writer();
+    let attempts = 0;
+    const adapter = api({
+      async getOrder(id) {
+        return {
+          id, status:'Confirmed', grandTotal:100,
+          payments: attempts > 0 ? [{id:'payment-1',amount:100,status:'Captured'}] : [],
+        };
+      },
+      async recordCash(_id, request) {
+        attempts += 1;
+        expect(request.idempotencyKey).toBe('payment-key-stable');
+        if (attempts === 1) throw new Error('network timeout after server commit');
+        return {id:'payment-1',status:'Captured',amount:request.amount};
+      },
+    });
+    const first = await synchronizeOfflinePosOrder(scope, record(), saved, adapter, 'tab-owner');
+    expect(first.status).toBe('queued');
+    const retry = await synchronizeOfflinePosOrder(
+      scope, first.record, saved, adapter, 'tab-owner',
+    );
+    expect(retry.status).toBe('completed');
+    expect(attempts).toBe(2);
+  });
+
   it('retains the original register and payment key for an idempotent retry', async () => {
     const saved = writer();
     const adapter = api({ async recordCash(_id, request) {

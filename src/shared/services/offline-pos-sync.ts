@@ -49,12 +49,6 @@ function needsOperatorAttention(error: unknown): boolean {
   return false;
 }
 
-function capturedAmount(order: OfflinePosOrder): number {
-  return (order.payments ?? [])
-    .filter(payment => payment.status.toLowerCase() === 'captured')
-    .reduce((total, payment) => total + payment.amount, 0);
-}
-
 export async function synchronizeOfflinePosOrder(
   scope: OfflinePosScope,
   record: OfflinePosRecord,
@@ -98,14 +92,17 @@ export async function synchronizeOfflinePosOrder(
         throw error;
       }
       const current = await api.getOrder(payload.orderId);
-      const total = Number(current.grandTotal ?? current.totalAmount);
-      if (!Number.isFinite(total) || total < 0) throw new Error('The server order total could not be verified before recording offline cash.');
-      const due = Math.max(0, total - capturedAmount(current));
-      if (payload.cashAmountReceived - due > 0.009) {
-        const error = new Error('Offline cash received exceeds the verified server balance. Review the order and record the cash manually.') as Error & { status: number };
+      if (['cancelled', 'voided', 'rejected'].includes(current.status.toLowerCase())) {
+        const error = new Error('The order was cancelled or rejected before offline cash synchronization completed.') as Error & { status: number };
         error.status = 409;
         throw error;
       }
+      const total = Number(current.grandTotal ?? current.totalAmount);
+      if (!Number.isFinite(total) || total < 0) throw new Error('The server order total could not be verified before recording offline cash.');
+      // Submit the original stable key even when the balance now looks lower. If a previous
+      // request committed but its response was lost, the server returns that idempotent
+      // payment before checking the new outstanding balance. New payments still undergo
+      // authoritative due/register checks inside StartPaymentCoreAsync.
       const payment = await api.recordCash(payload.orderId, {
         method: 'Cash',
         idempotencyKey: payload.paymentIdempotencyKey,
