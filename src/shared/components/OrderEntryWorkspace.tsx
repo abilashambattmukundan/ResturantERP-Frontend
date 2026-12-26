@@ -78,11 +78,7 @@ export function OrderEntryWorkspace({mode, resolveTableQr = diningService.resolv
    tableLabel:table?.tableCode??null,diningTableId:table?.tableId??null,
    items:cart.map(line=>({productId:line.productId,variantId:line.variantId,quantity:line.quantity,modifierOptionIds:line.modifierOptionIds})),
  });
- const create=useMutation({mutationFn:()=>orderService.create(branchId,buildOrderRequest()),
-   idempotencyKey:orderIdempotencyKey,channel,customerName:customerName||null,customerPhone:customerPhone||null,
-   tableLabel:table?.tableCode??null,diningTableId:table?.tableId??null,
-   items:cart.map(line=>({productId:line.productId,variantId:line.variantId,quantity:line.quantity,modifierOptionIds:line.modifierOptionIds})),
- }),onSuccess:(value)=>{setOrder(value as OrderResult);onOrderCreated?.(value as OrderEntryResult);setCart([]);setOrderIdempotencyKey(crypto.randomUUID());setMessage('Order created. Confirm it to enqueue kitchen tickets.');},onError:e=>setMessage(apiErrorMessage(e))});
+ const create=useMutation({mutationFn:()=>orderService.create(branchId,buildOrderRequest()),onSuccess:(value)=>{setOrder(value as OrderResult);onOrderCreated?.(value as OrderEntryResult);setCart([]);setOrderIdempotencyKey(crypto.randomUUID());setMessage('Order created. Confirm it to enqueue kitchen tickets.');},onError:e=>setMessage(apiErrorMessage(e))});
  const confirm=useMutation({mutationFn:()=>orderService.confirm(order!.id),onSuccess:async(value)=>{setOrder(value as OrderResult);setMessage('Order confirmed and sent to kitchen.');await qc.invalidateQueries({queryKey:['kitchen','tickets',branchId]});},onError:e=>setMessage(apiErrorMessage(e))});
  const refreshOrder=useMutation({mutationFn:()=>orderService.get(order!.id),onSuccess:value=>setOrder(value as unknown as OrderResult),onError:e=>setMessage(apiErrorMessage(e))});
  const receiptPrint=useMutation({mutationFn:()=>orderService.printReceipt(order!.id),onSuccess:async()=>{setMessage('Receipt print recorded. Reprints are audit logged.');await qc.invalidateQueries({queryKey:['orders',order?.id,'receipt-print-history']});window.print();},onError:e=>setMessage(apiErrorMessage(e))});
