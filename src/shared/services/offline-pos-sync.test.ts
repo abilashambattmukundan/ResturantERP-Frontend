@@ -44,6 +44,24 @@ describe('offline POS synchronization', () => {
     expect(saved.saves.map(item=>item.status)).toEqual(['syncing','syncing','completed']);
   });
 
+  it('stops for operator review when the server returns an unknown order state', async () => {
+    const saved = writer();
+    const initial = record();
+    const createdRecord = {
+      ...initial,
+      payload: { ...initial.payload, stage: 'created' as const, orderId: 'server-order-1' },
+    };
+    const adapter = api({
+      async getOrder(id) { return { id, status: 'Draft', grandTotal: 100, payments: [] }; },
+    });
+    const result = await synchronizeOfflinePosOrder(scope, createdRecord, saved, adapter, 'tab-owner');
+    expect(result.status).toBe('needs-attention');
+    expect(result.message).toContain('not in a state');
+    expect(adapter.calls).toContain('get:server-order-1');
+    expect(adapter.calls.some(call => call.startsWith('confirm:'))).toBe(false);
+    expect(adapter.calls.some(call => call.startsWith('cash:'))).toBe(false);
+  });
+
   it('does not create a second order if the create response was lost and retry is required', async () => {
     const saved = writer();
     const first = api({ async createOrder(_branchId, request) {
