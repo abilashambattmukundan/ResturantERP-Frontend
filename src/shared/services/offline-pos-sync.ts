@@ -16,8 +16,10 @@ export type OfflinePosOrder = {
   id: string;
   orderNumber?: string;
   status: string;
+  subtotal?: number;
   grandTotal?: number;
   totalAmount?: number;
+  currencyCode?: string;
   payments?: OfflinePosPayment[];
 };
 
@@ -73,16 +75,53 @@ export async function synchronizeOfflinePosOrder(
       if (!payload.orderId) throw new Error('Offline order has no server order ID after creation.');
       let current = await api.getOrder(payload.orderId);
       const status = current.status.toLowerCase();
-      if (status === 'placed') {
-        current = await api.confirmOrder(payload.orderId);
-      } else if (['cancelled', 'voided', 'rejected'].includes(status)) {
+      if (['cancelled', 'voided', 'rejected'].includes(status)) {
         const error = new Error('The order was cancelled or rejected before offline synchronization completed.') as Error & { status: number };
         error.status = 409;
         throw error;
-      } else if (!['confirmed', 'inpreparation', 'ready', 'completed'].includes(status)) {
+      }
+      if (!['placed', 'confirmed', 'inpreparation', 'ready', 'completed'].includes(status)) {
         const error = new Error('The server order is not in a state that can be safely treated as confirmed. Review it in POS before retrying.') as Error & { status: number };
         error.status = 409;
         throw error;
+      }
+
+      // A draft can wait offline while catalogue pricing changes. Never confirm it
+      // at a different server subtotal until a staff member explicitly accepts the
+      // exact current subtotal/currency; a later change triggers another review.
+      const acceptedSubtotal = payload.acceptedServerSubtotal ?? payload.estimatedSubtotal;
+      const acceptedCurrency = payload.acceptedServerCurrencyCode ?? payload.estimatedCurrencyCode;
+      const serverSubtotal = typeof current.subtotal === 'number' ? current.subtotal : null;
+      const serverCurrency = current.currencyCode ?? null;
+      const subtotalChanged = acceptedSubtotal !== null && acceptedSubtotal !== undefined &&
+        serverSubtotal !== null && Math.abs(serverSubtotal - acceptedSubtotal) >= 0.01;
+      const currencyChanged = Boolean(acceptedCurrency && serverCurrency &&
+        acceptedCurrency.toUpperCase() !== serverCurrency.toUpperCase());
+      if (subtotalChanged || currencyChanged) {
+        payload = { ...payload, serverSubtotal, serverCurrencyCode: serverCurrency };
+        const estimateLabel = acceptedCurrency
+          ? acceptedCurrency + ' ' + Number(acceptedSubtotal).toFixed(2)
+          : Number(acceptedSubtotal).toFixed(2);
+        const serverLabel = serverCurrency
+          ? serverCurrency + ' ' + Number(serverSubtotal ?? 0).toFixed(2)
+          : Number(serverSubtotal ?? 0).toFixed(2);
+        const error = new Error(
+          'The offline order subtotal changed. Local/previously accepted subtotal: ' +
+          estimateLabel + '; current server subtotal: ' + serverLabel +
+          '. Review the server amount and explicitly accept it before Kitchen confirmation or cash synchronization.',
+        ) as Error & { status: number };
+        error.status = 409;
+        throw error;
+      }
+
+      if (status === 'placed') {
+        current = await api.confirmOrder(payload.orderId);
+        const confirmedStatus = current.status.toLowerCase();
+        if (!['confirmed', 'inpreparation', 'ready', 'completed'].includes(confirmedStatus)) {
+          const error = new Error('The server did not confirm the offline order. Review the order before retrying.') as Error & { status: number };
+          error.status = 409;
+          throw error;
+        }
       }
       payload = { ...payload, stage: 'confirmed', orderNumber: current.orderNumber ?? payload.orderNumber };
       await persist('syncing');
