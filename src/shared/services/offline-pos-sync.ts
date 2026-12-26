@@ -79,6 +79,10 @@ export async function synchronizeOfflinePosOrder(
         const error = new Error('The order was cancelled or rejected before offline synchronization completed.') as Error & { status: number };
         error.status = 409;
         throw error;
+      } else if (!['confirmed', 'inpreparation', 'ready', 'completed'].includes(status)) {
+        const error = new Error('The server order is not in a state that can be safely treated as confirmed. Review it in POS before retrying.') as Error & { status: number };
+        error.status = 409;
+        throw error;
       }
       payload = { ...payload, stage: 'confirmed', orderNumber: current.orderNumber ?? payload.orderNumber };
       await persist('syncing');
