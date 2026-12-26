@@ -89,7 +89,7 @@ export function VoiceOrderAssistant({
       }
       const nextTranscript = parts.join(' ').trim();
       setTranscript(nextTranscript);
-      setSelections(parseVoiceOrder(nextTranscript, products));
+      setSelections(parseVoiceOrder(nextTranscript, products, language));
     };
     recognition.onerror = event => {
       const messages: Record<string, string> = {

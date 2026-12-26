@@ -130,6 +130,23 @@ describe('voice order parser', () => {
     ]);
   });
 
+  it('matches an organization-managed menu alias for a custom product and selected language', () => {
+    const custom = [{
+      ...products[0], id: 'custom-1', sku: 'MASALA-DOSA', name: 'Masala Dosa',
+      voiceAliases: [{ languageCode: 'ml-IN', phrase: 'മസാല ദോശ' }],
+    }] as unknown as OperationalMenu['products'];
+    const result = parseVoiceOrder('രണ്ട് മസാല ദോശ', custom, 'ml-IN');
+    expect(result.map(item => [item.product.id, item.quantity])).toEqual([['custom-1', 2]]);
+  });
+
+  it('does not use a menu alias belonging to another selected language', () => {
+    const custom = [{
+      ...products[0], id: 'custom-1', sku: 'MASALA-DOSA', name: 'Masala Dosa',
+      voiceAliases: [{ languageCode: 'ml-IN', phrase: 'മസാല ദോശ' }],
+    }] as unknown as OperationalMenu['products'];
+    expect(parseVoiceOrder('മസാല ദോശ', custom, 'de-DE')).toEqual([]);
+  });
+
   it('does not infer a table number as an item quantity', () => {
     const result = parseVoiceOrder('table 4 cappuccino', products);
     expect(result[0]?.quantity).toBe(1);

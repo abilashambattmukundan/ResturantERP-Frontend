@@ -169,6 +169,17 @@ describe('kitchen voice command parser', () => {
     expect(result.type).toBe('missing-action');
   });
 
+  it('matches a custom menu alias supplied with the live Kitchen ticket', () => {
+    const customTicket = { ...tickets[0], productName: 'Masala Dosa', voiceAliases: [
+      { languageCode: 'ml-IN', phrase: 'മസാല ദോശ' },
+    ] };
+    const result = parseKitchenVoiceCommand('തയ്യാറാക്കുക മസാല ദോശ ഓർഡർ 101', [customTicket], 'ml-IN');
+    expect(result.type).toBe('matched');
+    if (result.type !== 'matched') return;
+    expect(result.ticket.id).toBe('ticket-1');
+    expect(result.nextStatus).toBe('Preparing');
+  });
+
   it('maps delivery dispatch wording to the HandedOver stage', () => {
     const result = parseKitchenVoiceCommand('send burger to delivery for order 104', tickets);
     expect(result.type).toBe('matched');

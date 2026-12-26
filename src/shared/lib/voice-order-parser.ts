@@ -8,6 +8,12 @@ export type VoiceOrderSelection = {
 
 type AliasEntry = { alias: string; product: OperationalMenu['products'][number] };
 
+function languageMatches(aliasLanguage: string, selectedLanguage: string): boolean {
+  const alias = aliasLanguage.trim().toLowerCase();
+  const selected = selectedLanguage.trim().toLowerCase();
+  return alias === selected || alias === selected.split('-')[0];
+}
+
 const PRODUCT_ALIASES: Array<{ key: string; aliases: string[] }> = [
   { key: 'espresso', aliases: ['എസ്പ്രസ്സോ', 'எஸ்பிரெசோ', 'ఎస్ప్రెస్సో', 'ಎಸ್ಪ್ರೆಸೊ', 'एस्प्रेसो', 'اسبريسو', 'إسبريسو', 'Espresso'] },
   { key: 'cappuccino', aliases: [
@@ -85,12 +91,15 @@ function getTranslatedAliases(product: OperationalMenu['products'][number]): str
     .flatMap(entry => entry.aliases.map(normalizeVoiceText));
 }
 
-function getAliases(product: OperationalMenu['products'][number]): string[] {
+function getAliases(product: OperationalMenu['products'][number], languageCode: string): string[] {
   const normalizedName = normalizeVoiceText(product.name);
   const words = normalizedName.split(' ').filter(Boolean);
   const aliases = new Set<string>([normalizedName]);
   for (let index = 0; index < words.length; index += 1) aliases.add(words.slice(index).join(' '));
   for (const alias of getTranslatedAliases(product)) aliases.add(alias);
+  for (const alias of product.voiceAliases ?? []) {
+    if (languageMatches(alias.languageCode, languageCode)) aliases.add(normalizeVoiceText(alias.phrase));
+  }
 
   const identity = normalizeVoiceText(product.name + ' ' + product.sku);
   if (identity.includes('french fries') || identity.includes('fries')) {
@@ -110,10 +119,10 @@ function getAliases(product: OperationalMenu['products'][number]): string[] {
   return [...expanded].sort((left, right) => right.length - left.length);
 }
 
-function findAliases(text: string, products: OperationalMenu['products']): Array<AliasEntry & { start: number; end: number }> {
+function findAliases(text: string, products: OperationalMenu['products'], languageCode: string): Array<AliasEntry & { start: number; end: number }> {
   const candidates: Array<AliasEntry & { start: number; end: number }> = [];
   for (const product of products) {
-    for (const alias of getAliases(product)) {
+    for (const alias of getAliases(product, languageCode)) {
       let fromIndex = 0;
       while (fromIndex < text.length) {
         const start = text.indexOf(alias, fromIndex);
@@ -138,7 +147,7 @@ function findAliases(text: string, products: OperationalMenu['products']): Array
   }
 
   return selected.filter(candidate =>
-    !products.some(other => other.id !== candidate.product.id && getAliases(other).includes(candidate.alias)));
+    !products.some(other => other.id !== candidate.product.id && getAliases(other, languageCode).includes(candidate.alias)));
 }
 
 function quantityFromContext(context: string): number | null {
@@ -159,10 +168,11 @@ function quantityFromContext(context: string): number | null {
 export function parseVoiceOrder(
   transcript: string,
   products: OperationalMenu['products'],
+  languageCode = 'en-IN',
 ): VoiceOrderSelection[] {
   const normalized = normalizeVoiceText(transcript);
   if (!normalized || products.length === 0) return [];
-  const matches = findAliases(normalized, products);
+  const matches = findAliases(normalized, products, languageCode);
   if (matches.length === 0) return [];
 
   const selections = new Map<string, VoiceOrderSelection>();

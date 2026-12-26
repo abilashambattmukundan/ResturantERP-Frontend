@@ -11,6 +11,12 @@ export type KitchenVoiceCommandResult =
 
 type ActionIntent = { status: KitchenNextStatus; label: string };
 
+function languageMatches(aliasLanguage: string, selectedLanguage: string): boolean {
+  const alias = aliasLanguage.trim().toLowerCase();
+  const selected = selectedLanguage.trim().toLowerCase();
+  return alias === selected || alias === selected.split('-')[0];
+}
+
 const MULTILINGUAL_PRODUCT_ALIASES: Array<{ key: string; aliases: string[] }> = [
   { key: 'espresso', aliases: ['എസ്പ്രസ്സോ', 'எஸ்பிரெசோ', 'ఎస్ప్రెస్సో', 'ಎಸ್ಪ್ರೆಸೊ', 'एस्प्रेसो', 'اسبريسو', 'إسبريسو', 'Espresso'] },
   { key: 'cappuccino', aliases: [
@@ -91,12 +97,16 @@ function actionFromTranscript(text: string): ActionIntent | null {
   return null;
 }
 
-function productAliases(productName: string): string[] {
+function productAliases(productName: string, voiceAliases: KitchenTicket['voiceAliases'], languageCode: string): string[] {
   const name = normalizeKitchenVoiceText(productName);
   const aliases = new Set<string>([name]);
   const words = name.split(' ').filter(Boolean);
   for (const word of words) {
     if (word.length >= 3) aliases.add(word);
+  }
+
+  for (const alias of voiceAliases ?? []) {
+    if (languageMatches(alias.languageCode, languageCode)) aliases.add(normalizeKitchenVoiceText(alias.phrase));
   }
 
   for (const entry of MULTILINGUAL_PRODUCT_ALIASES) {
@@ -107,10 +117,10 @@ function productAliases(productName: string): string[] {
   return [...aliases].filter(Boolean).sort((left, right) => right.length - left.length);
 }
 
-function findTicketMatches(text: string, tickets: KitchenTicket[]): KitchenTicket[] {
+function findTicketMatches(text: string, tickets: KitchenTicket[], languageCode: string): KitchenTicket[] {
   return tickets.filter(ticket => {
     const productName = ticket.productName?.trim();
-    return Boolean(productName && productAliases(productName).some(alias => includesPhrase(text, alias)));
+    return Boolean(productName && productAliases(productName, ticket.voiceAliases, languageCode).some(alias => includesPhrase(text, alias)));
   });
 }
 
@@ -160,6 +170,7 @@ function statusMismatchMessage(ticket: KitchenTicket, action: ActionIntent): str
 export function parseKitchenVoiceCommand(
   transcript: string,
   tickets: KitchenTicket[],
+  languageCode = 'en-IN',
 ): KitchenVoiceCommandResult {
   const text = normalizeKitchenVoiceText(transcript);
   if (!text) return { type: 'not-found', message: 'No speech was recognized. Try again.' };
@@ -174,7 +185,7 @@ export function parseKitchenVoiceCommand(
 
   const activeTickets = tickets.filter(isActionableStatus);
   const spokenOrderDigits = transcriptOrderDigits(text);
-  let matches = findTicketMatches(text, activeTickets);
+  let matches = findTicketMatches(text, activeTickets, languageCode);
 
   if (spokenOrderDigits) {
     matches = matches.filter(ticket => trailingOrderDigits(ticket.orderNumber) === spokenOrderDigits);
