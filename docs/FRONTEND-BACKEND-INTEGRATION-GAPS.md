@@ -4,7 +4,7 @@
 **Frontend:** [ResturantERP-Frontend](https://github.com/kannanambatt0606/ResturantERP-Frontend)  
 **Backend:** [RestaurantERP-Backend](https://github.com/kannanambatt0606/RestaurantERP-Backend)
 
-This file replaces the earlier integration snapshot. The previous document referred to draft PRs that have since been merged, used superseded repository links, and described some authentication and integration flows that are no longer current. Use [Product readiness](PRODUCT-READINESS.md) and [API contract register](API-CONTRACT-REGISTER.md) for the current frontend view.
+This file replaces the earlier integration snapshot. The route gaps identified in the 2026-12-27 audit were addressed by frontend PR #57, now merged to main. Use [Product readiness](PRODUCT-READINESS.md) and [API contract register](API-CONTRACT-REGISTER.md) for the current frontend view.
 
 ## Verified source contracts
 
@@ -37,7 +37,7 @@ Remaining release gaps are environment, provider, hardware and operational accep
 - Kitchen and Token Display need unattended hardware/device acceptance, reconnect/recovery and health/rotation operations.
 - Online Ordering needs production Razorpay credentials, verified webhooks and complete refund/payment retry acceptance.
 - HRMS needs configured real email delivery, statutory payroll policy, employee payout acceptance and attendance-device rollout.
-- Subscription recurring mandate, automatic renewal, dunning and proration require separate commercial lifecycle implementation and provider acceptance.
+- Commercial recurring subscription source workflows are now present: customer-signed purchase handoff, Management recurring checkout/history/cancellation UI, provisioner recurring contracts/charge ledger/webhook handling and verified entitlement projection. Real Razorpay test-mode lifecycle acceptance remains open. Signed commercial subscription snapshot delivery from provisioner to customer is still operator-invoked (outbox/acknowledgement/retry/dead-letter automation remains open); proration is out of scope for the first release.
 - The migration bundle has passed clean-database CI application and repeatability. A representative existing-database upgrade, data/index verification and rollback/recovery procedure remain open.
 - All deployments still require real tenant/client IDs, HTTPS origins/CORS, secret-manager configuration, immutable signed image deployment, encrypted off-host backups, a tested restore drill, telemetry, load/recovery and independent security/accounting/payroll reviews.
 
