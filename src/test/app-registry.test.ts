@@ -38,8 +38,9 @@ describe('RestaurantERP application registry', () => {
   it('uses dedicated destinations for previously misrouted workflows', () => {
     expect(resolveModuleRouteTarget('waiter', 'floor')).toBe('waiter-floor');
     expect(resolveModuleRouteTarget('waiter', 'requests')).toBe('waiter-guest-requests');
-    expect(resolveModuleRouteTarget('kitchen', 'completed')).toBe('kitchen-completed');
-    expect(resolveModuleRouteTarget('kitchen', 'stations')).toBe('kitchen-stations');
+    expect(resolveModuleRouteTarget('kitchen', 'queue')).toBe('kitchen-board');
+    expect(resolveModuleRouteTarget('kitchen', 'completed')).toBe('kitchen-board');
+    expect(resolveModuleRouteTarget('kitchen', 'stations')).toBe('kitchen-board');
     expect(resolveModuleRouteTarget('token-display', 'settings')).toBe('token-display-settings');
     expect(resolveModuleRouteTarget('operations', 'pulse')).toBe('operations-pulse');
     expect(resolveModuleRouteTarget('operations', 'bank-reconciliation')).toBe('operations-bank-reconciliation');
