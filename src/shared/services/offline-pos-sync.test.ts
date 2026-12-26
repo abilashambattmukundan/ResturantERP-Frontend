@@ -28,7 +28,7 @@ function api(overrides:Partial<OfflinePosSyncApi> = {}): OfflinePosSyncApi & { c
     async createOrder(_branchId, request) { calls.push('create:'+request.idempotencyKey); return {id:'server-order-1',orderNumber:'ORD-1',status:'Placed',grandTotal:100,payments:[]}; },
     async getOrder(_id) { calls.push('get:server-order-1'); return {id:'server-order-1',orderNumber:'ORD-1',status:'Confirmed',grandTotal:100,payments:[]}; },
     async confirmOrder(id) { calls.push('confirm:'+id); return {id,orderNumber:'ORD-1',status:'Confirmed',grandTotal:100,payments:[]}; },
-    async recordCash(id, request) { calls.push('cash:'+request.idempotencyKey+':'+request.registerId); return {id:'payment-1',status:'Captured',amount:request.amount}; },
+    async recordCash(_id, request) { calls.push('cash:'+request.idempotencyKey+':'+request.registerId); return {id:'payment-1',status:'Captured',amount:request.amount}; },
     ...overrides,
   };
 }
