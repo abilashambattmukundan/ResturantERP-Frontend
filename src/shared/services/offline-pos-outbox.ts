@@ -231,8 +231,8 @@ export class EncryptedOfflinePosOutbox {
       updatedAtUtc: new Date().toISOString(),
       iv: encrypted.iv,
       ciphertext: encrypted.ciphertext,
-      leaseOwner: null,
-      leaseUntilUtc: null,
+      leaseOwner: status === 'syncing' && owner === existing.leaseOwner ? owner : null,
+      leaseUntilUtc: status === 'syncing' && owner === existing.leaseOwner ? Date.now() + 120_000 : null,
     } satisfies StoredRecord);
     await transactionDone(transaction);
   }
