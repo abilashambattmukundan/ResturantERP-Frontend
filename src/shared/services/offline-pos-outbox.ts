@@ -25,6 +25,15 @@ export type OfflinePosPayload = {
   cashAmountReceived: number;
   registerId: string | null;
   paymentIdempotencyKey: string;
+  /** Local menu subtotal shown when the order was captured offline. */
+  estimatedSubtotal?: number | null;
+  estimatedCurrencyCode?: string | null;
+  /** Latest server subtotal/currency retained when a price review is required. */
+  serverSubtotal?: number | null;
+  serverCurrencyCode?: string | null;
+  /** Values explicitly accepted by the operator before synchronization continues. */
+  acceptedServerSubtotal?: number | null;
+  acceptedServerCurrencyCode?: string | null;
   stage: 'queued' | 'created' | 'confirmed' | 'completed';
   orderId: string | null;
   orderNumber: string | null;
