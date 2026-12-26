@@ -162,8 +162,15 @@ From each real HTTPS origin:
 - Confirm a POS user cannot reach Waiter, Operations or HRMS APIs by changing browser state or calling routes directly.
 - Verify anonymous Online Ordering does not send staff credentials and requires a guest order token for order status.
 - Verify Token Display device credentials are never present in URLs, local storage, analytics or logs.
-- Install and update the PWA; verify that offline mode clearly prevents transaction submission.
+- Install and update the PWA; verify the POS-only encrypted offline order queue, cash-only receipt capture, idempotent reconnect synchronization and operator-review conflicts. Other transactional modules remain online-only.
 - Test keyboard-only navigation and screen-reader labels on every deployed application.
 - Exercise the actual printer, cash drawer, kitchen display, unattended token kiosk and attendance devices required by the customer.
 
 A successful static build is not production acceptance. Do not declare a customer deployment live until runtime, security, database, payment, accessibility and hardware acceptance evidence is recorded.
+
+
+## Offline POS, voice and hourly analytics
+
+See OFFLINE-POS-OPERATIONS.md for the encrypted local queue, cash-only limitation, retry/conflict behavior and staging checks. Offline order capture is not offline card/UPI settlement, stock mutation, attendance or payroll.
+
+Product spoken aliases are maintained in Management and consumed by Waiter and Kitchen. Speech recognition depends on browser/device locale support; review and Kitchen confirmation remain mandatory. Management sales reports expose branch-local hourly activity and busiest/quietest hour flags per currency. See the backend voice-menu-aliases-and-hourly-sales.md runbook for data rules.

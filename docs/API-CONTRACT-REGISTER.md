@@ -62,6 +62,7 @@ Sales reporting:
 - `dailySales` groups realized sales by UTC calendar date and currency.
 - `topProducts` returns up to ten products per currency, ordered by net pre-tax line subtotal. Quantities retain the product's base unit; the line subtotal reflects discount allocations.
 - `capturedPaymentsByMethod` groups gross captured payments by payment method and currency, including transactions subsequently refunded.
+- `hourlySales` groups eligible orders into the branch's local clock hours (0–23) using its configured time zone. Results are separated by branch and currency, include zero-order hours for represented branch/currency pairs, and label the three busiest and three quietest hours in the selected UTC report window.
 - `cancelledOrdersByCurrency` groups cancelled orders by the cancellation event timestamp, not the original order-creation timestamp.
 - Realized sales exclude cancelled orders and pending/rejected discount requests. Captured-payment and refunded-payment totals use their respective payment event timestamps. These are separate accounting views, not a single net-cash figure.
 
@@ -76,6 +77,8 @@ Sales reporting:
 - Receipt print and audited print history: `POST /api/v1/orders/{orderId}/receipt/print` and `GET /api/v1/orders/{orderId}/receipt/print-history`.
 
 Register creation/deactivation is BranchManager-only. Cashier operations require the appropriate branch role and an open session on the selected register. The Main Register remains the protected default for legacy requests that omit a register ID.
+
+The POS client also supports encrypted, branch/user-scoped offline order drafts in IndexedDB. Offline cash capture is optional and card/UPI remain online-only. Reconnect creates and confirms the order through the normal order API and then records any cash against the original register using stable order/payment idempotency keys. This does not introduce a separate offline API; Kitchen only receives the order after server confirmation. See OFFLINE-POS-OPERATIONS.md for conflict and staging contract.
 
 ### Waiter
 
@@ -92,7 +95,7 @@ The UI displays a verified staff name when the backend can resolve one. Otherwis
 - Ingredient catalog, versioned recipe editing/approval/activation, recipe cost and yield variance use the same Kitchen application scope.
 - Waste recording is branch-scoped and posts through inventory controls.
 
-See backend `docs/kitchen-production-read-models.md` for detailed lifecycle and DTO contracts.
+See backend `docs/kitchen-production-read-models.md` for detailed lifecycle and DTO contracts. Kitchen ticket projections include current catalog product voice aliases. The selected speech language is used to match custom menu aliases; ambiguous matches are not applied until staff confirm the target transition.
 
 ### Online Ordering
 
