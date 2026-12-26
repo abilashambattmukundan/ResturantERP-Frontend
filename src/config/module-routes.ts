@@ -18,9 +18,7 @@ export type ModuleRouteTarget =
   | 'waiter-floor'
   | 'waiter-order'
   | 'waiter-guest-requests'
-  | 'kitchen-queue'
-  | 'kitchen-completed'
-  | 'kitchen-stations'
+  | 'kitchen-board'
   | 'token-display'
   | 'token-display-settings'
   | 'operations-pulse'
@@ -70,9 +68,9 @@ const routes: Record<string, Record<string, ModuleRouteTarget>> = {
     requests: 'waiter-guest-requests',
   },
   kitchen: {
-    queue: 'kitchen-queue',
-    completed: 'kitchen-completed',
-    stations: 'kitchen-stations',
+    queue: 'kitchen-board',
+    completed: 'kitchen-board',
+    stations: 'kitchen-board',
   },
   'token-display': {
     preparing: 'token-display',
