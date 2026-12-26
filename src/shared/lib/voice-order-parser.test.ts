@@ -122,7 +122,7 @@ describe('voice order parser', () => {
 
   it('does not translate an item from a built-in product dictionary', () => {
     const withoutAlias = [{ ...products[0], voiceAliases: [] }] as unknown as OperationalMenu['products'];
-    expect(parseVoiceOrder('कप्पुचीनो', withoutAlias, 'hi-IN')).toEqual([]);
+    expect(parseVoiceOrder('कैपुचीनो', withoutAlias, 'hi-IN')).toEqual([]);
   });
 
   it('does not infer a table number as an item quantity', () => {
