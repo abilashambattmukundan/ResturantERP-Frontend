@@ -161,11 +161,6 @@ export function parseKitchenVoiceCommand(
 
   if (spokenOrderDigits) {
     matches = matches.filter(ticket => trailingOrderDigits(ticket.orderNumber) === spokenOrderDigits);
-    if (matches.length === 0) {
-      const orderMatches = activeTickets.filter(ticket =>
-        trailingOrderDigits(ticket.orderNumber) === spokenOrderDigits);
-      if (orderMatches.length > 0) matches = orderMatches;
-    }
   }
 
   if (matches.length === 0) {

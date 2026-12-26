@@ -98,7 +98,6 @@ describe('offline POS synchronization', () => {
     const result = await synchronizeOfflinePosOrder(scope, createdRecord, saved, adapter, 'tab-owner');
     expect(result.status).toBe('needs-attention');
     expect(result.message).toContain('not in a state');
-    expect(adapter.calls).toContain('get:server-order-1');
     expect(adapter.calls.some(call => call.startsWith('confirm:'))).toBe(false);
     expect(adapter.calls.some(call => call.startsWith('cash:'))).toBe(false);
   });

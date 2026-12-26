@@ -9,7 +9,7 @@ const products = [
       { languageCode: 'ml-IN', phrase: 'കാപ്പുച്ചിനോ' },
       { languageCode: 'ta-IN', phrase: 'கப்புச்சினோ' },
       { languageCode: 'te-IN', phrase: 'కాపుచినో' },
-      { languageCode: 'kn-IN', phrase: 'ಕ್ಯಾಪುಚினో' },
+      { languageCode: 'kn-IN', phrase: 'ಕ್ಯಾಪುಚಿನೋ' },
       { languageCode: 'hi-IN', phrase: 'कैपुचीनो' },
       { languageCode: 'de-DE', phrase: 'Milchkaffee' },
       { languageCode: 'fr-FR', phrase: 'café cappuccino' },
