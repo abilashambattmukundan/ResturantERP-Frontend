@@ -8,7 +8,7 @@ import type { KitchenTicket } from '../src/features/kitchen/services/kitchen-api
 type FakeSpeechResult = ArrayLike<{ transcript: string }>;
 type FakeSpeechEvent = { resultIndex: number; results: ArrayLike<FakeSpeechResult> };
 type FakeSpeechErrorEvent = { error: string };
-type FakeSpeechRecognition = {
+type SpeechRecognitionAdapter = {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
@@ -22,14 +22,14 @@ type FakeSpeechRecognition = {
   emit(transcript: string): void;
 };
 type SpeechWindow = Window & {
-  SpeechRecognition?: new () => FakeSpeechRecognition;
-  __lastSpeechRecognition?: FakeSpeechRecognition;
+  SpeechRecognition?: new () => SpeechRecognitionAdapter;
+  __lastSpeechRecognition?: SpeechRecognitionAdapter;
   __lastSpeechLanguage?: string;
   __emitLastSpeech?: (transcript: string) => void;
   __kitchenApplied?: number;
 };
 
-class FakeSpeechRecognition implements FakeSpeechRecognition {
+class FakeSpeechRecognition implements SpeechRecognitionAdapter {
   lang = 'en-IN';
   continuous = false;
   interimResults = false;

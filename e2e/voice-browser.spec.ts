@@ -41,7 +41,7 @@ test('Waiter and Kitchen components pass all ten selected locales to the browser
     await page.getByRole('button', { name: 'Start speaking' }).nth(1).click();
     expect(await page.evaluate(() => window.__lastSpeechLanguage)).toBe(locale.code);
     await page.evaluate(transcript => window.__emitLastSpeech?.(transcript), locale.kitchen);
-    await expect(page.getByRole('heading', { name: 'Confirm ticket update' })).toBeVisible();
+    await expect(page.getByText('Confirm ticket update', { exact: true })).toBeVisible();
     expect(await page.evaluate(() => window.__kitchenApplied)).toBe(expectedKitchenMutations);
     await page.getByRole('button', { name: /Confirm · Mark ready/ }).click();
     expectedKitchenMutations += 1;
