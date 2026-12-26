@@ -64,7 +64,7 @@ type StoredRecord = {
   leaseUntilUtc: number | null;
 };
 
-const DATABASE_NAME = 'restauranterp-offline-pos-v1';
+export const OFFLINE_POS_DATABASE_NAME = 'restauranterp-offline-pos-v1';
 const DATABASE_VERSION = 1;
 const KEY_STORE = 'encryption-keys';
 const RECORD_STORE = 'encrypted-records';
@@ -80,7 +80,7 @@ function openDatabase(): Promise<IDBDatabase> {
   }
   if (databasePromise) return databasePromise;
   const opening = new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
+    const request = indexedDB.open(OFFLINE_POS_DATABASE_NAME, DATABASE_VERSION);
     request.onupgradeneeded = () => {
       const database = request.result;
       if (!database.objectStoreNames.contains(KEY_STORE)) database.createObjectStore(KEY_STORE, { keyPath: 'scopeKey' });
