@@ -70,7 +70,7 @@ function openDatabase(): Promise<IDBDatabase> {
     return Promise.reject(new Error('This browser cannot securely store offline POS orders. Use an up-to-date browser with IndexedDB and Web Crypto.'));
   }
   if (databasePromise) return databasePromise;
-  databasePromise = new Promise((resolve, reject) => {
+  const opening = new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
     request.onupgradeneeded = () => {
       const database = request.result;
@@ -83,11 +83,13 @@ function openDatabase(): Promise<IDBDatabase> {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error ?? new Error('Could not open the offline POS database.'));
     request.onblocked = () => reject(new Error('Offline POS storage is open in another tab. Close the older tab and retry.'));
-  }).catch(error => {
+  });
+  const result = opening.catch(error => {
     databasePromise = null;
     throw error;
   });
-  return databasePromise;
+  databasePromise = result;
+  return result;
 }
 
 function requestResult<T>(request: IDBRequest<T>): Promise<T> {
@@ -123,11 +125,12 @@ async function getOrCreateKey(scopeKey: string): Promise<CryptoKey> {
     get.onsuccess = () => {
       if (get.result?.key) {
         selected = get.result.key;
+        resolve();
         return;
       }
       const add = store.add({ scopeKey, key: candidate } satisfies StoredKey);
       add.onerror = () => reject(add.error ?? new Error('Could not save the offline POS encryption key.'));
-      add.onsuccess = () => { selected = candidate; };
+      add.onsuccess = () => { selected = candidate; resolve(); };
     };
     get.onerror = () => reject(get.error ?? new Error('Could not load the offline POS encryption key.'));
   });
