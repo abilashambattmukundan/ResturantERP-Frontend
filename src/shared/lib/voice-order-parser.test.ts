@@ -5,6 +5,17 @@ import { normalizeVoiceText, parseVoiceOrder } from './voice-order-parser';
 const products = [
   {
     id: 'coffee-1', sku: 'CAPPUCCINO', name: 'Cappuccino', description: '',
+    voiceAliases: [
+      { languageCode: 'ml-IN', phrase: 'കാപ്പുച്ചിനോ' },
+      { languageCode: 'ta-IN', phrase: 'கப்புச்சினோ' },
+      { languageCode: 'te-IN', phrase: 'కాపుచినో' },
+      { languageCode: 'kn-IN', phrase: 'ಕ್ಯಾಪುಚினో' },
+      { languageCode: 'hi-IN', phrase: 'कैपुचीनो' },
+      { languageCode: 'de-DE', phrase: 'Milchkaffee' },
+      { languageCode: 'fr-FR', phrase: 'café cappuccino' },
+      { languageCode: 'es-ES', phrase: 'capuchino' },
+      { languageCode: 'ar-SA', phrase: 'كابتشينو' },
+    ],
     fulfilmentType: 'ReadyToServe', kind: 'Standard',
     category: { id: 'beverages', code: 'BEV', name: 'Beverages' },
     variants: [], modifierGroups: [],
@@ -12,6 +23,17 @@ const products = [
   },
   {
     id: 'fries-1', sku: 'FRENCH-FRIES', name: 'Classic French Fries', description: '',
+    voiceAliases: [
+      { languageCode: 'ml-IN', phrase: 'ഫ്രഞ്ച് ഫ്രൈസ്' },
+      { languageCode: 'ta-IN', phrase: 'பிரெஞ்ச் ஃபிரைஸ்' },
+      { languageCode: 'te-IN', phrase: 'ఫ్రెంచ్ ఫ్రైస్' },
+      { languageCode: 'kn-IN', phrase: 'ಫ್ರೆಂಚ್ ಫ್ರೈಸ್' },
+      { languageCode: 'hi-IN', phrase: 'फ्रेंच फ्राइज' },
+      { languageCode: 'de-DE', phrase: 'Pommes' },
+      { languageCode: 'fr-FR', phrase: 'frites' },
+      { languageCode: 'es-ES', phrase: 'patatas fritas' },
+      { languageCode: 'ar-SA', phrase: 'بطاطس مقلية' },
+    ],
     fulfilmentType: 'ReadyToServe', kind: 'Standard',
     category: { id: 'sides', code: 'SIDE', name: 'Sides' },
     variants: [], modifierGroups: [],
@@ -39,98 +61,49 @@ describe('voice order parser', () => {
     expect(normalizeVoiceText('രണ്ട് കാപ്പുച്ചിനോ')).toBe('രണ്ട് കാപ്പുച്ചിനോ');
   });
 
-  it('matches English item names and quantities', () => {
-    const result = parseVoiceOrder('Add two cappuccinos and one french fries', products);
+  it('matches canonical English menu names and quantities', () => {
+    const result = parseVoiceOrder('Add two cappuccinos and one french fries', products, 'en-IN');
     expect(result.map(item => [item.product.id, item.quantity])).toEqual([
-      ['coffee-1', 2],
-      ['fries-1', 1],
-    ]);
-  });
-
-  it('matches curated Malayalam item aliases and number words', () => {
-    const result = parseVoiceOrder('രണ്ട് കാപ്പുച്ചിനോ, ഒരു ഫ്രഞ്ച് ഫ്രൈസ്', products);
-    expect(result.map(item => [item.product.id, item.quantity])).toEqual([
-      ['coffee-1', 2],
-      ['fries-1', 1],
+      ['coffee-1', 2], ['fries-1', 1],
     ]);
   });
 
   it('uses one as the default quantity when no quantity is spoken', () => {
-    const result = parseVoiceOrder('one veg burger and cold coffee', products);
+    const result = parseVoiceOrder('one veg burger and cold coffee', products, 'en-IN');
     expect(result.map(item => [item.product.id, item.quantity])).toEqual([
-      ['burger-1', 1],
-      ['cold-1', 1],
+      ['burger-1', 1], ['cold-1', 1],
     ]);
   });
 
   it('combines repeated mentions of the same item', () => {
-    const result = parseVoiceOrder('two cappuccino and one cappuccino', products);
+    const result = parseVoiceOrder('two cappuccino and one cappuccino', products, 'en-IN');
     expect(result).toHaveLength(1);
     expect(result[0].quantity).toBe(3);
   });
 
   it('does not select products that are not in the active menu', () => {
-    expect(parseVoiceOrder('two pizzas', products)).toEqual([]);
-    expect(parseVoiceOrder('', products)).toEqual([]);
+    expect(parseVoiceOrder('two pizzas', products, 'en-IN')).toEqual([]);
+    expect(parseVoiceOrder('', products, 'en-IN')).toEqual([]);
   });
 
-  it('matches Tamil menu aliases and quantity words', () => {
-    const result = parseVoiceOrder('இரண்டு கப்புச்சினோ மற்றும் ஒரு பிரெஞ்ச் ஃபிரைஸ்', products);
+  it.each([
+    ['Malayalam', 'ml-IN', 'രണ്ട് കാപ്പുച്ചിനോ, ഒരു ഫ്രഞ്ച് ഫ്രൈസ്'],
+    ['Tamil', 'ta-IN', 'இரண்டு கப்புச்சினோ மற்றும் ஒரு பிரெஞ்ச் ஃபிரைஸ்'],
+    ['Telugu', 'te-IN', 'రెండు కాపుచినో మరియు ఒక ఫ్రెంచ్ ఫ్రైస్'],
+    ['Kannada', 'kn-IN', 'ಎರಡು ಕ್ಯಾಪುಚಿನೋ ಮತ್ತು ಒಂದು ಫ್ರೆಂಚ್ ಫ್ರೈಸ್'],
+    ['Hindi', 'hi-IN', 'दो कैपुचीनो और एक फ्रेंच फ्राइज'],
+    ['German', 'de-DE', 'zwei Milchkaffee und eine Pommes'],
+    ['French', 'fr-FR', 'deux café cappuccino et une frites'],
+    ['Spanish', 'es-ES', 'dos capuchino y una patatas fritas'],
+    ['Arabic', 'ar-SA', 'اثنان كابتشينو و واحدة بطاطس مقلية'],
+  ])('uses menu-maintained product aliases for %s', (_label, languageCode, transcript) => {
+    const result = parseVoiceOrder(transcript, products, languageCode);
     expect(result.map(item => [item.product.id, item.quantity])).toEqual([
       ['coffee-1', 2], ['fries-1', 1],
     ]);
   });
 
-  it('matches Telugu menu aliases and quantity words', () => {
-    const result = parseVoiceOrder('రెండు కాపుచినో మరియు ఒక ఫ్రెంచ్ ఫ్రైస్', products);
-    expect(result.map(item => [item.product.id, item.quantity])).toEqual([
-      ['coffee-1', 2], ['fries-1', 1],
-    ]);
-  });
-
-  it('matches Kannada menu aliases and quantity words', () => {
-    const result = parseVoiceOrder('ಎರಡು ಕ್ಯಾಪುಚಿನೋ ಮತ್ತು ಒಂದು ಫ್ರೆಂಚ್ ಫ್ರೈಸ್', products);
-    expect(result.map(item => [item.product.id, item.quantity])).toEqual([
-      ['coffee-1', 2], ['fries-1', 1],
-    ]);
-  });
-
-  it('matches Hindi menu aliases and quantity words', () => {
-    const result = parseVoiceOrder('दो कैपुचीनो और एक फ्रेंच फ्राइज', products);
-    expect(result.map(item => [item.product.id, item.quantity])).toEqual([
-      ['coffee-1', 2], ['fries-1', 1],
-    ]);
-  });
-
-  it('matches German menu aliases and quantity words', () => {
-    const result = parseVoiceOrder('zwei Cappuccino und eine Pommes', products);
-    expect(result.map(item => [item.product.id, item.quantity])).toEqual([
-      ['coffee-1', 2], ['fries-1', 1],
-    ]);
-  });
-
-  it('matches French menu names and quantities', () => {
-    const result = parseVoiceOrder('deux cappuccino et une frites', products);
-    expect(result.map(item => [item.product.id, item.quantity])).toEqual([
-      ['coffee-1', 2], ['fries-1', 1],
-    ]);
-  });
-
-  it('matches Spanish menu names and quantities', () => {
-    const result = parseVoiceOrder('dos capuchino y una patatas fritas', products);
-    expect(result.map(item => [item.product.id, item.quantity])).toEqual([
-      ['coffee-1', 2], ['fries-1', 1],
-    ]);
-  });
-
-  it('matches Arabic menu names and quantities', () => {
-    const result = parseVoiceOrder('اثنان كابتشينو و واحدة بطاطس مقلية', products);
-    expect(result.map(item => [item.product.id, item.quantity])).toEqual([
-      ['coffee-1', 2], ['fries-1', 1],
-    ]);
-  });
-
-  it('matches an organization-managed menu alias for a custom product and selected language', () => {
+  it('matches an organization-managed alias for a custom product and selected language', () => {
     const custom = [{
       ...products[0], id: 'custom-1', sku: 'MASALA-DOSA', name: 'Masala Dosa',
       voiceAliases: [{ languageCode: 'ml-IN', phrase: 'മസാല ദോശ' }],
@@ -139,7 +112,7 @@ describe('voice order parser', () => {
     expect(result.map(item => [item.product.id, item.quantity])).toEqual([['custom-1', 2]]);
   });
 
-  it('does not use a menu alias belonging to another selected language', () => {
+  it('does not use an alias maintained for a different language', () => {
     const custom = [{
       ...products[0], id: 'custom-1', sku: 'MASALA-DOSA', name: 'Masala Dosa',
       voiceAliases: [{ languageCode: 'ml-IN', phrase: 'മസാല ദോശ' }],
@@ -147,8 +120,13 @@ describe('voice order parser', () => {
     expect(parseVoiceOrder('മസാല ദോശ', custom, 'de-DE')).toEqual([]);
   });
 
+  it('does not translate an item from a built-in product dictionary', () => {
+    const withoutAlias = [{ ...products[0], voiceAliases: [] }] as unknown as OperationalMenu['products'];
+    expect(parseVoiceOrder('कप्पुचीनो', withoutAlias, 'hi-IN')).toEqual([]);
+  });
+
   it('does not infer a table number as an item quantity', () => {
-    const result = parseVoiceOrder('table 4 cappuccino', products);
+    const result = parseVoiceOrder('table 4 cappuccino', products, 'en-IN');
     expect(result[0]?.quantity).toBe(1);
   });
 });
