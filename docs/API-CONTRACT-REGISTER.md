@@ -2,10 +2,10 @@
 
 ## Current integration targets
 
-- Frontend `main`: `1da931e9902faaee11495fdbd617535ec5757283`. [Post-merge CI run 51644474524](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51644474524) passed all eight application jobs.
-- Backend `main`: `08a5333fe66f7d05c033a4eb64195fda97a1a70a`. [Post-merge CI run 51643051065](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51643051065) passed all 20 workflow steps, including 221/221 unit tests, 117/117 PostgreSQL integration tests, .NET 10 Release build, script validation, production Docker/EF bundle build, and clean-database migration application/repeatability (62 migrations applied with a successful no-op repeat).
+- Frontend `main`: `56f9a3b514287df7677602a993161053933cf6f3`. [Post-merge CI run 51993065075](https://github.com/kannanambatt0606/ResturantERP-Frontend/actions/runs/51993065075) passed all eight application jobs and offline POS Chromium acceptance.
+- Backend `main`: `844157260b28557816d75a95387b7f27eba5471c`. [Post-merge CI run 51980995836](https://github.com/kannanambatt0606/RestaurantERP-Backend/actions/runs/51980995836) passed .NET build/tests, PostgreSQL integration tests, production Docker/EF migration bundle, clean-database migration application/repeatability and previous-release schema upgrade/data/index/repeatability checks.
 
-Management advanced sales reporting shipped in backend PR #85 and frontend PR #40. The paired frontend and backend implementations are merged, and both exact `main` commits have successful post-merge CI.
+Management advanced sales reporting shipped in backend PR #85 and frontend PR #40. Frontend route wiring PR #57 is also merged; its route registry covers every configured module across the seven staff workspaces and is protected by exhaustive registry tests. The current exact `main` heads and post-merge CI evidence are shown above.
 
 A green CI result proves the checked source and tests. It does not prove a customer deployment, a representative existing-database upgrade, a real payment provider, an external bank integration or physical device acceptance. Complete the paired runtime acceptance gates below before production approval.
 
@@ -139,9 +139,9 @@ See backend `docs/hrms-api.md` for the detailed contract.
 
 ## Automated validation
 
-The frontend `main` run 51643320246 passed all eight application jobs. Each job ran TypeScript validation, component-size, feature-boundary and application-isolation guards, Vitest and the application production build.
+Frontend PR #57 CI run 51992887505 and post-merge `main` run 51993065075 both passed all nine jobs: eight application typecheck/component-size/feature-boundary/application-isolation/unit-test/build jobs plus offline POS Chromium browser acceptance. The route registry test confirms every configured module ID in the seven staff applications has an explicit route target and every target resolves to a ModulePage case.
 
-Backend post-merge `main` run 51643051065 passed the API Release build, 221/221 unit tests, 117/117 PostgreSQL integration tests, deployment-script and PowerShell validation, production Docker image/EF migration-bundle build, and clean-database migration application/repeatability (62 migrations applied and a successful no-op repeat).
+Backend post-merge `main` run 51980995836 passed API build/tests, PostgreSQL integration tests, deployment script validation, production Docker image/EF migration-bundle build, clean-database migration application/repeatability and previous-release schema upgrade with existing data/index preservation and repeatability.
 
 CI validates source and test behavior. It does not validate provider accounts, a customer deployment, physical hardware, an existing-customer database upgrade or a migration performed in a deployed environment.
 
