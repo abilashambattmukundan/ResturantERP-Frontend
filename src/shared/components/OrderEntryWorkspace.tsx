@@ -124,6 +124,8 @@ export function OrderEntryWorkspace({mode, resolveTableQr = diningService.resolv
        cashAmountReceived:cashAmount,
        registerId:cashAmount>0?offlineRegisterId??null:null,
        paymentIdempotencyKey:crypto.randomUUID(),
+       estimatedSubtotal:cartTotal,
+       estimatedCurrencyCode:data?.branch.defaultCurrencyCode??null,
        stage:'queued',orderId:null,orderNumber:null,lastError:null,
      };
      await outbox.enqueue(offlineScope,payload);
@@ -136,6 +138,25 @@ export function OrderEntryWorkspace({mode, resolveTableQr = diningService.resolv
    if(!offlineScope)return;
    try{await outbox.requeue(offlineScope,recordId);await refreshOfflineRecords();if(isOnline)await syncOfflineQueue();}
    catch(error){setOfflineStorageError(error instanceof Error?error.message:'Could not retry the offline order.');}
+ };
+ const handleAcceptServerSubtotal=async(recordId:string)=>{
+   if(!offlineScope)return;
+   const record=offlineRecords.find(item=>item.id===recordId);
+   if(!record||record.payload.serverSubtotal===null||record.payload.serverSubtotal===undefined){
+     setOfflineStorageError('The latest server subtotal is unavailable. Refresh the queue before accepting a price.');
+     return;
+   }
+   try{
+     const reviewed={...record,payload:{
+       ...record.payload,
+       acceptedServerSubtotal:record.payload.serverSubtotal,
+       acceptedServerCurrencyCode:record.payload.serverCurrencyCode??null,
+     }};
+     await outbox.save(offlineScope,reviewed,'queued');
+     setMessage('Server subtotal accepted. Synchronization will continue only if that same subtotal is still current.');
+     await refreshOfflineRecords();
+     if(isOnline)await syncOfflineQueue();
+   }catch(error){setOfflineStorageError(error instanceof Error?error.message:'Could not accept the server subtotal.');}
  };
  const handleRemoveOffline=async(recordId:string)=>{
    if(!offlineScope)return;
@@ -166,7 +187,17 @@ export function OrderEntryWorkspace({mode, resolveTableQr = diningService.resolv
  <div className="cart-total"><span>Estimated subtotal</span><b>{data?.branch.defaultCurrencyCode??'INR'} {cartTotal.toFixed(2)}</b><small>Final tax and totals are calculated by the backend.</small></div>
  <button className="primary-action cart-submit" disabled={!isOnline||create.isPending||cart.length===0||((channel==='DineIn'||mode==='waiter')&&!table)} onClick={()=>create.mutate()}>{!isOnline?'Reconnect to create on server':create.isPending?'Creating order…':'Create order'}</button>
  {mode==='pos'&&!isOnline&&<section className="feature-panel offline-pos-capture"><h3>Save order securely offline</h3><p>This stores an encrypted order on this device. Kitchen will not receive it until it is synchronized.</p><label>Cash received now (optional)<input type="number" min="0" step="0.01" value={offlineCashReceived} onChange={event=>setOfflineCashReceived(event.target.value)} placeholder="0.00"/></label><small>Card and UPI payments are unavailable offline. Cash synchronization requires the original register to remain active with an open cashier session.</small><button className="primary-action" type="button" disabled={!offlineScope||cart.length===0} onClick={()=>void queueOfflineOrder()}>Save encrypted offline order</button>{!offlineScope&&<small>Offline access is available only after POS identity and branch access were loaded during this sign-in session.</small>}</section>}
- {mode==='pos'&&offlineRecords.length>0&&<section className="feature-panel offline-pos-queue"><div className="feature-panel-heading"><div><h3>Secure offline queue</h3><p>{offlineRecords.length} saved order(s) for this user and branch.</p></div><button className="subtle-action" type="button" disabled={!isOnline||offlineSyncing} onClick={()=>void syncOfflineQueue()}>{offlineSyncing?'Synchronizing…':'Sync now'}</button></div><div className="table-wrap"><table className="data-table"><thead><tr><th>Order</th><th>Cash noted</th><th>Status</th><th>Action</th></tr></thead><tbody>{offlineRecords.map(record=><tr key={record.id}><td>{record.payload.orderNumber??'Local draft'}<small>{record.payload.orderRequest.items.length} line(s) · {new Date(record.createdAtUtc).toLocaleString()}</small></td><td>{record.payload.cashAmountReceived.toFixed(2)}</td><td>{record.status==='needs-attention'?'Needs review':record.status==='completed'?'Synced':record.status==='syncing'?'Syncing':'Waiting for connection'}{record.payload.lastError&&<small>{record.payload.lastError}</small>}</td><td>{record.status==='needs-attention'?<button className="table-action" type="button" onClick={()=>void handleRetryOffline(record.id)}>Review & retry</button>:record.status==='completed'?<button className="table-action" type="button" onClick={()=>void handleRemoveOffline(record.id)}>Remove</button>:<span>—</span>}</td></tr>)}</tbody></table></div></section>}
+ {mode==='pos'&&offlineRecords.length>0&&<section className="feature-panel offline-pos-queue"><div className="feature-panel-heading"><div><h3>Secure offline queue</h3><p>{offlineRecords.length} saved order(s) for this user and branch.</p></div><button className="subtle-action" type="button" disabled={!isOnline||offlineSyncing} onClick={()=>void syncOfflineQueue()}>{offlineSyncing?'Synchronizing…':'Sync now'}</button></div><div className="table-wrap"><table className="data-table"><thead><tr><th>Order</th><th>Cash noted</th><th>Status</th><th>Action</th></tr></thead><tbody>{offlineRecords.map(record=>{
+    const priceNeedsAcceptance=record.status==='needs-attention'&&record.payload.serverSubtotal!==null&&record.payload.serverSubtotal!==undefined&&(
+      record.payload.acceptedServerSubtotal===null||record.payload.acceptedServerSubtotal===undefined||
+      Math.abs(record.payload.serverSubtotal-record.payload.acceptedServerSubtotal)>=0.01||
+      (record.payload.serverCurrencyCode??'')!==(record.payload.acceptedServerCurrencyCode??'')
+    );
+    return <tr key={record.id}><td>{record.payload.orderNumber??'Local draft'}<small>{record.payload.orderRequest.items.length} line(s) · {new Date(record.createdAtUtc).toLocaleString()}</small>
+      {record.payload.estimatedSubtotal!==null&&record.payload.estimatedSubtotal!==undefined&&<small>Captured estimate: {record.payload.estimatedCurrencyCode??'—'} {record.payload.estimatedSubtotal.toFixed(2)}</small>}
+      {record.payload.serverSubtotal!==null&&record.payload.serverSubtotal!==undefined&&<small>Current server subtotal: {record.payload.serverCurrencyCode??'—'} {record.payload.serverSubtotal.toFixed(2)}</small>}
+    </td><td>{record.payload.cashAmountReceived.toFixed(2)}</td><td>{record.status==='needs-attention'?'Needs review':record.status==='completed'?'Synced':record.status==='syncing'?'Syncing':'Waiting for connection'}{record.payload.lastError&&<small>{record.payload.lastError}</small>}</td><td>{priceNeedsAcceptance?<button className="table-action" type="button" onClick={()=>void handleAcceptServerSubtotal(record.id)}>Accept server subtotal</button>:record.status==='needs-attention'?<button className="table-action" type="button" onClick={()=>void handleRetryOffline(record.id)}>Review & retry</button>:record.status==='completed'?<button className="table-action" type="button" onClick={()=>void handleRemoveOffline(record.id)}>Remove</button>:<span>—</span>}</td></tr>;
+  })}</tbody></table></div></section>}
  {offlineStorageError&&mode==='pos'&&<p className="error-text" role="alert">{offlineStorageError}</p>}
  {order&&<div className="created-order"><b>Order {order.orderNumber}</b><small>Order ID: {order.id}</small>
  {mode==='pos'&&<button type="button" className="subtle-action" disabled={receiptPrint.isPending||paidAmount<=0} onClick={()=>receiptPrint.mutate()}>{receiptPrint.isPending?'Preparing receipt…':'Print / reprint receipt'}</button>}
