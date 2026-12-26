@@ -45,10 +45,10 @@ function dateToEndUtc(value: string): string | undefined {
   return value ? new Date(value + 'T23:59:59.999').toISOString() : undefined;
 }
 
-export function PosActiveOrdersPage() {
+export function PosActiveOrdersPage({ view = 'orders' }: { view?: 'orders' | 'payments' }) {
   const branchId = useCurrentBranchId();
   const queryClient = useQueryClient();
-  const [scope, setScope] = useState<'active' | 'all'>('active');
+  const [scope, setScope] = useState<'active' | 'all'>(view === 'payments' ? 'all' : 'active');
   const [status, setStatus] = useState('');
   const [channel, setChannel] = useState('');
   const [search, setSearch] = useState('');
@@ -187,8 +187,8 @@ export function PosActiveOrdersPage() {
       <section className="feature-panel pos-active-orders-intro">
         <div className="feature-panel-heading">
           <div>
-            <h2>Active orders</h2>
-            <p>Monitor branch orders, confirm kitchen tickets and collect outstanding payments.</p>
+            <h2>{view === 'payments' ? 'Payments & settlement' : 'Active orders'}</h2>
+            <p>{view === 'payments' ? 'Review captured and pending payment attempts, collect outstanding balances and follow secure gateway settlement.' : 'Monitor branch orders, confirm kitchen tickets and collect outstanding payments.'}</p>
           </div>
           <span className="pos-order-refresh">Refreshes every 15 seconds</span>
         </div>
