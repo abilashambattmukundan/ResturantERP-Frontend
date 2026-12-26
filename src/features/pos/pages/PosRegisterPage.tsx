@@ -23,8 +23,10 @@ export function PosRegisterPage() {
  const deactivateRegister=useMutation({mutationFn:(id:string)=>posOrderService.deactivateRegister(branchId!,id),onSuccess:async register=>{if(requestedRegisterId===register.id)setRequestedRegisterId('');setRegisterError('');await refreshRegisters();},onError:error=>setRegisterError(apiErrorMessage(error))});
  const startPayment=(orderId:string,request:PaymentRequest)=>{
   if(!branchId)throw new Error('Select an authorized branch before accepting payment.');
-  if(!selectedRegister)throw new Error('Select an active POS register with an open cashier session.');
-  return posOrderService.startPosPayment(branchId,orderId,{...request,registerId:selectedRegister.id});
+  const registerId=request.registerId??selectedRegister?.id;
+  const register=activeRegisters.find(item=>item.id===registerId);
+  if(!register||!register.isActive||!register.hasOpenSession)throw new Error('The original POS register is no longer active with an open cashier session. The payment was not posted.');
+  return posOrderService.startPosPayment(branchId,orderId,{...request,registerId:register.id});
  };
  return <>
   <section className="feature-panel pos-register-selector">
@@ -44,7 +46,7 @@ export function PosRegisterPage() {
    {registerError&&<p className="error-text" role="alert">{registerError}</p>}
   </section>
   <CashierSessionPanel registerId={selectedRegister?.id??''}/>
-  <OrderEntryWorkspace mode="pos" startPayment={startPayment} paymentActions={order=><PosRefundPanel branchId={branchId} registerId={selectedRegister?.id??null} payments={order.payments??[]}/>}/>
+  <OrderEntryWorkspace mode="pos" startPayment={startPayment} offlineRegisterId={selectedRegister?.id} offlineRegisterHasOpenSession={Boolean(selectedRegister?.hasOpenSession)} paymentActions={order=><PosRefundPanel branchId={branchId} registerId={selectedRegister?.id??null} payments={order.payments??[]}/>}/>
   <PosDiscountPolicyPanel />
   <PosOrderDiscountPanel />
  </>;
