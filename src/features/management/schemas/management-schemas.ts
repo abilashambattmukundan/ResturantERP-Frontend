@@ -21,6 +21,10 @@ export const productSchema = z.object({
   trackExpiry: z.boolean(),
   preparationInstructions: z.string().max(2000).nullable(),
   estimatedPreparationMinutes: z.number().int().min(1).max(1440).nullable(),
+  voiceAliases: z.array(z.object({
+    languageCode: z.string().trim().regex(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/),
+    phrase: z.string().trim().min(1).max(120),
+  })).max(100).optional().default([]),
 });
 
 export const branchSchema = z.object({

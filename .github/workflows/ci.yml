@@ -35,3 +35,19 @@ jobs:
         run: npm test
       - name: Build application
         run: npm run build:${{ matrix.app }}
+
+  offline-pos-browser-acceptance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install application dependencies
+        run: npm install --legacy-peer-deps --no-audit --no-fund
+      - name: Install pinned browser test runner
+        run: npm install --no-save --package-lock=false --legacy-peer-deps --no-audit --no-fund @playwright/test@1.66.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run real-browser offline POS acceptance
+        run: npx playwright test

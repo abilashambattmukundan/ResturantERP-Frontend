@@ -95,7 +95,7 @@ export function KitchenVoiceCommandAssistant({
       }
       const nextTranscript = parts.join(' ').trim();
       setTranscript(nextTranscript);
-      setPreview(parseKitchenVoiceCommand(nextTranscript, tickets));
+      setPreview(parseKitchenVoiceCommand(nextTranscript, tickets, language));
     };
     recognition.onerror = event => {
       const messages: Record<string, string> = {
@@ -130,7 +130,7 @@ export function KitchenVoiceCommandAssistant({
 
   const confirmAction = async () => {
     // Re-resolve against the newest queue before mutation to avoid stale tickets.
-    const latest = parseKitchenVoiceCommand(transcript, tickets);
+    const latest = parseKitchenVoiceCommand(transcript, tickets, language);
     setPreview(latest);
     if (latest.type !== 'matched') {
       setMessage('');

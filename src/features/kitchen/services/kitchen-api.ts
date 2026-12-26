@@ -5,6 +5,7 @@ export type KitchenTicket = {
   id: string; orderId: string; orderNumber: string; productName?: string; quantity?: number; status: string;
   queuedAtUtc?: string; notes?: string; stationId?: string | null; stationName?: string | null;
   preparationInstructions?: string | null; estimatedPreparationMinutes?: number | null;
+  voiceAliases?: Array<{ languageCode: string; phrase: string }>;
 };
 export type KitchenStation = { id: string; branchId: string; code: string; name: string; displayOrder: number; isActive: boolean; maxConcurrentTickets: number };
 export type KitchenProductRoute = { productId: string; sku: string; productName: string; stationId?: string | null; stationCode?: string | null; stationName?: string | null };

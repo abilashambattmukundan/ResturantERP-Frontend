@@ -8,34 +8,11 @@ export type VoiceOrderSelection = {
 
 type AliasEntry = { alias: string; product: OperationalMenu['products'][number] };
 
-const PRODUCT_ALIASES: Array<{ key: string; aliases: string[] }> = [
-  { key: 'espresso', aliases: ['എസ്പ്രസ്സോ', 'எஸ்பிரெசோ', 'ఎస్ప్రెస్సో', 'ಎಸ್ಪ್ರೆಸೊ', 'एस्प्रेसो', 'اسبريسو', 'إسبريسو', 'Espresso'] },
-  { key: 'cappuccino', aliases: [
-    'കാപ്പുച്ചിനോ', 'கப்புச்சினோ', 'காப்புச்சினோ', 'కాపుచినో', 'కప్పుచినో',
-    'ಕ್ಯಾಪುಚಿನೋ', 'ಕಪ್ಪುಚಿನೋ', 'कैप्पुचीनो', 'कैपुचीनो', 'كابتشينو', 'capuchino', 'Cappuccino',
-  ] },
-  { key: 'cold coffee', aliases: [
-    'കോൾഡ് കോഫി', 'குளிர் காபி', 'கோல்ட் காபி',
-    'కోల్డ్ కాఫీ', 'చల్లని కాఫీ', 'ಕೋಲ್ಡ್ ಕಾಫಿ', 'ತಣ್ಣನೆಯ ಕಾಫಿ',
-    'कोल्ड कॉफी', 'ठंडी कॉफी', 'قهوة باردة', 'café froid', 'café glacé', 'café frío', 'Eiskaffee', 'kalter Kaffee',
-  ] },
-  { key: 'burger', aliases: [
-    'வெஜ் பர்கர்', 'బర్గర్', 'వెజ్ బర్గర్',
-    'ವೆಜ್ ಬರ್ಗರ್', 'ಬರ್ಗರ್', 'वेज बर्गर', 'बर्गर', 'برغر نباتي', 'برغر', 'burger végétarien', 'hamburguesa vegetariana', 'Veggie Burger',
-  ] },
-  { key: 'pasta', aliases: ['പാസ്ത', 'பாஸ்தா', 'పాస్తా', 'ಪಾಸ್ತಾ', 'पास्ता', 'معكرونة', 'pâtes', 'Nudeln', 'Pasta'] },
-  { key: 'fries', aliases: [
-    'ഫ്രഞ്ച് ഫ്രൈസ്', 'ഫ്രൈസ്', 'பிரெஞ்ச் ஃபிரைஸ்', 'ஃபிரைஸ்',
-    'ఫ్రెంచ్ ఫ్రైస్', 'ఫ్రైస్', 'ಫ್ರೆಂಚ್ ಫ್ರೈಸ್', 'ಫ್ರೈಸ್',
-    'फ्रेंच फ्राइज', 'फ्राइज', 'بطاطس مقلية', 'بطاطا مقلية', 'frites', 'patatas fritas', 'Pommes', 'Pommes frites',
-  ] },
-  { key: 'brownie', aliases: ['ബ്രൗണി', 'சாக்லேட் பிரவுனி', 'பிரவுனி', 'బ్రౌనీ', 'ಬ್ರೌನಿ', 'ब्राउनी', 'براوني', 'brownie', 'Brownie'] },
-  { key: 'lime soda', aliases: [
-    'ലൈം സോഡ', 'നാരങ്ങ സോഡ', 'லைம் சோடா', 'எலுமிச்சை சோடா',
-    'లైమ్ సోడా', 'నిమ్మ సోడా', 'ಲೈಮ್ ಸೋಡಾ', 'ನಿಂಬೆ ಸೋಡಾ',
-    'लाइम सोडा', 'नींबू सोडा', 'صودا الليمون', 'limonade au citron', 'limonada', 'Zitronenlimonade',
-  ] },
-];
+function languageMatches(aliasLanguage: string, selectedLanguage: string): boolean {
+  const alias = aliasLanguage.trim().toLowerCase();
+  const selected = selectedLanguage.trim().toLowerCase();
+  return alias === selected || alias === selected.split('-')[0];
+}
 
 const QUANTITY_WORDS: Record<string, number> = {
   a: 1, an: 1, one: 1, single: 1,
@@ -79,27 +56,21 @@ function isWordCharacter(value: string | undefined): boolean {
   return Boolean(value && /[\p{L}\p{M}\p{N}]/u.test(value));
 }
 
-function getTranslatedAliases(product: OperationalMenu['products'][number]): string[] {
-  const identity = normalizeVoiceText(product.name + ' ' + product.sku);
-  return PRODUCT_ALIASES.filter(entry => identity.includes(entry.key))
-    .flatMap(entry => entry.aliases.map(normalizeVoiceText));
-}
-
-function getAliases(product: OperationalMenu['products'][number]): string[] {
+function getAliases(product: OperationalMenu['products'][number], languageCode: string): string[] {
   const normalizedName = normalizeVoiceText(product.name);
   const words = normalizedName.split(' ').filter(Boolean);
   const aliases = new Set<string>([normalizedName]);
-  for (let index = 0; index < words.length; index += 1) aliases.add(words.slice(index).join(' '));
-  for (const alias of getTranslatedAliases(product)) aliases.add(alias);
 
-  const identity = normalizeVoiceText(product.name + ' ' + product.sku);
-  if (identity.includes('french fries') || identity.includes('fries')) {
-    aliases.add('french fries'); aliases.add('fries');
+  // Product translations and pronunciation variants are catalogue data. Keep only
+  // aliases explicitly maintained for the currently selected speech locale.
+  for (let index = 0; index < words.length; index += 1) {
+    aliases.add(words.slice(index).join(' '));
   }
-  if (identity.includes('cappuccino')) aliases.add('cappuccino');
-  if (identity.includes('cold coffee')) aliases.add('cold coffee');
-  if (identity.includes('veg burger') || identity.includes('burger')) aliases.add('burger');
-  if (identity.includes('lime soda')) aliases.add('lime soda');
+  for (const alias of product.voiceAliases ?? []) {
+    if (languageMatches(alias.languageCode, languageCode)) {
+      aliases.add(normalizeVoiceText(alias.phrase));
+    }
+  }
 
   const expanded = new Set<string>();
   for (const alias of aliases) {
@@ -110,10 +81,10 @@ function getAliases(product: OperationalMenu['products'][number]): string[] {
   return [...expanded].sort((left, right) => right.length - left.length);
 }
 
-function findAliases(text: string, products: OperationalMenu['products']): Array<AliasEntry & { start: number; end: number }> {
+function findAliases(text: string, products: OperationalMenu['products'], languageCode: string): Array<AliasEntry & { start: number; end: number }> {
   const candidates: Array<AliasEntry & { start: number; end: number }> = [];
   for (const product of products) {
-    for (const alias of getAliases(product)) {
+    for (const alias of getAliases(product, languageCode)) {
       let fromIndex = 0;
       while (fromIndex < text.length) {
         const start = text.indexOf(alias, fromIndex);
@@ -138,7 +109,7 @@ function findAliases(text: string, products: OperationalMenu['products']): Array
   }
 
   return selected.filter(candidate =>
-    !products.some(other => other.id !== candidate.product.id && getAliases(other).includes(candidate.alias)));
+    !products.some(other => other.id !== candidate.product.id && getAliases(other, languageCode).includes(candidate.alias)));
 }
 
 function quantityFromContext(context: string): number | null {
@@ -159,10 +130,11 @@ function quantityFromContext(context: string): number | null {
 export function parseVoiceOrder(
   transcript: string,
   products: OperationalMenu['products'],
+  languageCode = 'en-IN',
 ): VoiceOrderSelection[] {
   const normalized = normalizeVoiceText(transcript);
   if (!normalized || products.length === 0) return [];
-  const matches = findAliases(normalized, products);
+  const matches = findAliases(normalized, products, languageCode);
   if (matches.length === 0) return [];
 
   const selections = new Map<string, VoiceOrderSelection>();

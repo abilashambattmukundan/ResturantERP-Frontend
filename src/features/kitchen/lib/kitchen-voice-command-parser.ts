@@ -11,31 +11,11 @@ export type KitchenVoiceCommandResult =
 
 type ActionIntent = { status: KitchenNextStatus; label: string };
 
-const MULTILINGUAL_PRODUCT_ALIASES: Array<{ key: string; aliases: string[] }> = [
-  { key: 'espresso', aliases: ['എസ്പ്രസ്സോ', 'எஸ்பிரெசோ', 'ఎస్ప్రెస్సో', 'ಎಸ್ಪ್ರೆಸೊ', 'एस्प्रेसो', 'اسبريسو', 'إسبريسو', 'Espresso'] },
-  { key: 'cappuccino', aliases: [
-    'കാപ്പുച്ചിനോ', 'கப்புச்சினோ', 'காப்புச்சினோ', 'కాపుచినో', 'కప్పుచినో',
-    'ಕ್ಯಾಪುಚಿನೋ', 'ಕಪ್ಪುಚಿನೋ', 'कैप्पुचीनो', 'कैपुचीनो', 'كابتشينو', 'capuchino', 'Cappuccino',
-  ] },
-  { key: 'cold coffee', aliases: [
-    'കോൾഡ് കോഫി', 'குளிர் காபி', 'கோல்ட் காபி', 'చల్లని కాఫీ', 'కోల్డ్ కాఫీ',
-    'ತಣ್ಣನೆಯ ಕಾಫಿ', 'ಕೋಲ್ಡ್ ಕಾಫಿ', 'ठंडी कॉफी', 'कोल्ड कॉफी', 'قهوة باردة', 'café froid', 'café glacé', 'café frío', 'Eiskaffee', 'kalter Kaffee',
-  ] },
-  { key: 'burger', aliases: [
-    'வெஜ் பர்கர்', 'பர்கர்', 'వెజ్ బర్గర్', 'బర్గర్', 'ವೆಜ್ ಬರ್ಗರ್', 'ಬರ್ಗರ್',
-    'वेज बर्गर', 'बर्गर', 'برغر نباتي', 'برغر', 'burger végétarien', 'hamburguesa vegetariana', 'Veggie Burger',
-  ] },
-  { key: 'pasta', aliases: ['பாஸ்தா', 'పాస్తా', 'ಪಾಸ್ತಾ', 'पास्ता', 'معكرونة', 'pâtes', 'Nudeln', 'Pasta'] },
-  { key: 'fries', aliases: [
-    'பிரெஞ்ச் ஃபிரைஸ்', 'ஃபிரைஸ்', 'ఫ్రెంచ్ ఫ్రైస్', 'ఫ్రైస్',
-    'ಫ್ರೆಂಚ್ ಫ್ರೈಸ್', 'ಫ್ರೈಸ್', 'फ्रेंच फ्राइज', 'फ्राइज', 'بطاطس مقلية', 'بطاطا مقلية', 'frites', 'patatas fritas', 'Pommes frites', 'Pommes',
-  ] },
-  { key: 'brownie', aliases: ['பிரவுனி', 'சாக்லேட் பிரவுனி', 'బ్రౌనీ', 'ಬ್ರೌನಿ', 'ब्राउनी', 'براوني', 'brownie', 'Brownie'] },
-  { key: 'lime soda', aliases: [
-    'லைம் சோடா', 'எலுமிச்சை சோடா', 'లైమ్ సోడా', 'నిమ్మ సోడా',
-    'ಲೈಮ್ ಸೋಡಾ', 'ನಿಂಬೆ ಸೋಡಾ', 'लाइम सोडा', 'नींबू सोडा', 'صودا الليمون', 'limonade au citron', 'limonada', 'Zitronenlimonade',
-  ] },
-];
+function languageMatches(aliasLanguage: string, selectedLanguage: string): boolean {
+  const alias = aliasLanguage.trim().toLowerCase();
+  const selected = selectedLanguage.trim().toLowerCase();
+  return alias === selected || alias === selected.split('-')[0];
+}
 
 const HANDOVER_PHRASES = [
   'hand over', 'handed over', 'hand it over', 'dispatch', 'deliver',
@@ -91,7 +71,7 @@ function actionFromTranscript(text: string): ActionIntent | null {
   return null;
 }
 
-function productAliases(productName: string): string[] {
+function productAliases(productName: string, voiceAliases: KitchenTicket['voiceAliases'], languageCode: string): string[] {
   const name = normalizeKitchenVoiceText(productName);
   const aliases = new Set<string>([name]);
   const words = name.split(' ').filter(Boolean);
@@ -99,18 +79,20 @@ function productAliases(productName: string): string[] {
     if (word.length >= 3) aliases.add(word);
   }
 
-  for (const entry of MULTILINGUAL_PRODUCT_ALIASES) {
-    if (name.includes(entry.key)) {
-      for (const alias of entry.aliases) aliases.add(normalizeKitchenVoiceText(alias));
+  // Product pronunciation and translated names come only from the catalogue
+  // snapshot attached to the live Kitchen ticket for this locale.
+  for (const alias of voiceAliases ?? []) {
+    if (languageMatches(alias.languageCode, languageCode)) {
+      aliases.add(normalizeKitchenVoiceText(alias.phrase));
     }
   }
   return [...aliases].filter(Boolean).sort((left, right) => right.length - left.length);
 }
 
-function findTicketMatches(text: string, tickets: KitchenTicket[]): KitchenTicket[] {
+function findTicketMatches(text: string, tickets: KitchenTicket[], languageCode: string): KitchenTicket[] {
   return tickets.filter(ticket => {
     const productName = ticket.productName?.trim();
-    return Boolean(productName && productAliases(productName).some(alias => includesPhrase(text, alias)));
+    return Boolean(productName && productAliases(productName, ticket.voiceAliases, languageCode).some(alias => includesPhrase(text, alias)));
   });
 }
 
@@ -160,6 +142,7 @@ function statusMismatchMessage(ticket: KitchenTicket, action: ActionIntent): str
 export function parseKitchenVoiceCommand(
   transcript: string,
   tickets: KitchenTicket[],
+  languageCode = 'en-IN',
 ): KitchenVoiceCommandResult {
   const text = normalizeKitchenVoiceText(transcript);
   if (!text) return { type: 'not-found', message: 'No speech was recognized. Try again.' };
@@ -174,15 +157,10 @@ export function parseKitchenVoiceCommand(
 
   const activeTickets = tickets.filter(isActionableStatus);
   const spokenOrderDigits = transcriptOrderDigits(text);
-  let matches = findTicketMatches(text, activeTickets);
+  let matches = findTicketMatches(text, activeTickets, languageCode);
 
   if (spokenOrderDigits) {
     matches = matches.filter(ticket => trailingOrderDigits(ticket.orderNumber) === spokenOrderDigits);
-    if (matches.length === 0) {
-      const orderMatches = activeTickets.filter(ticket =>
-        trailingOrderDigits(ticket.orderNumber) === spokenOrderDigits);
-      if (orderMatches.length > 0) matches = orderMatches;
-    }
   }
 
   if (matches.length === 0) {

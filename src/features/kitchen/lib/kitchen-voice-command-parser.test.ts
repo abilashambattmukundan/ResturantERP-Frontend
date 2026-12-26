@@ -30,6 +30,12 @@ const tickets: KitchenTicket[] = [
   },
 ] as KitchenTicket[];
 
+function withTicketAlias(ticketId: string, languageCode: string, phrase: string): KitchenTicket[] {
+  return tickets.map(ticket => ticket.id === ticketId
+    ? { ...ticket, voiceAliases: [...(ticket.voiceAliases ?? []), { languageCode, phrase }] }
+    : ticket);
+}
+
 describe('kitchen voice command parser', () => {
   it('preserves Malayalam combining marks during normalization', () => {
     expect(normalizeKitchenVoiceText('കാപ്പുച്ചിനോ റെഡി')).toBe('കാപ്പുച്ചിനോ റെഡി');
@@ -59,48 +65,20 @@ describe('kitchen voice command parser', () => {
     expect(result.nextStatus).toBe('HandedOver');
   });
 
-  it('accepts curated Malayalam product and ready-status phrases', () => {
-    const result = parseKitchenVoiceCommand('കാപ്പുച്ചിനോ റെഡി ഓർഡർ 102', tickets);
-    expect(result.type).toBe('matched');
-    if (result.type !== 'matched') return;
-    expect(result.ticket.id).toBe('ticket-2');
-    expect(result.nextStatus).toBe('Ready');
-  });
-
-  it('recognizes Tamil ticket actions and product names', () => {
-    const result = parseKitchenVoiceCommand('கப்புச்சினோ தயார் ஆர்டர் 102', tickets);
-    expect(result.type).toBe('matched');
-    if (result.type !== 'matched') return;
-    expect(result.ticket.id).toBe('ticket-2');
-    expect(result.nextStatus).toBe('Ready');
-  });
-
-  it('recognizes Telugu ticket actions and product names', () => {
-    const result = parseKitchenVoiceCommand('కాపుచినో సిద్ధంగా ఉంది ఆర్డర్ 102', tickets);
-    expect(result.type).toBe('matched');
-    if (result.type !== 'matched') return;
-    expect(result.ticket.id).toBe('ticket-2');
-    expect(result.nextStatus).toBe('Ready');
-  });
-
-  it('recognizes Kannada ticket actions and product names', () => {
-    const result = parseKitchenVoiceCommand('ಕ್ಯಾಪುಚಿನೋ ಸಿದ್ಧವಾಗಿದೆ ಆರ್ಡರ್ 102', tickets);
-    expect(result.type).toBe('matched');
-    if (result.type !== 'matched') return;
-    expect(result.ticket.id).toBe('ticket-2');
-    expect(result.nextStatus).toBe('Ready');
-  });
-
-  it('recognizes Hindi ticket actions and product names', () => {
-    const result = parseKitchenVoiceCommand('कैपुचीनो तैयार है ऑर्डर 102', tickets);
-    expect(result.type).toBe('matched');
-    if (result.type !== 'matched') return;
-    expect(result.ticket.id).toBe('ticket-2');
-    expect(result.nextStatus).toBe('Ready');
-  });
-
-  it('recognizes German ticket actions and product names', () => {
-    const result = parseKitchenVoiceCommand('Cappuccino fertig Bestellung 102', tickets);
+  it.each([
+    ['Malayalam', 'ml-IN', 'കാപ്പുച്ചിനോ റെഡി ഓർഡർ 102', 'കാപ്പുച്ചിനോ'],
+    ['Tamil', 'ta-IN', 'கப்புச்சினோ தயார் ஆர்டர் 102', 'கப்புச்சினோ'],
+    ['Telugu', 'te-IN', 'కాపుచినో సిద్ధంగా ఉంది ఆర్డర్ 102', 'కాపుచినో'],
+    ['Kannada', 'kn-IN', 'ಕ್ಯಾಪುಚಿನೋ ಸಿದ್ಧವಾಗಿದೆ ಆರ್ಡರ್ 102', 'ಕ್ಯಾಪುಚಿನೋ'],
+    ['Hindi', 'hi-IN', 'कैपुचीनो तैयार है ऑर्डर 102', 'कैपुचीनो'],
+    ['German', 'de-DE', 'Milchkaffee fertig Bestellung 102', 'Milchkaffee'],
+    ['French', 'fr-FR', 'café cappuccino prêt commande 102', 'café cappuccino'],
+    ['Spanish', 'es-ES', 'capuchino listo pedido 102', 'capuchino'],
+    ['Arabic', 'ar-SA', 'كابتشينو جاهز طلب 102', 'كابتشينو'],
+  ])('uses the live Kitchen ticket alias for %s', (_label, languageCode, transcript, phrase) => {
+    const result = parseKitchenVoiceCommand(
+      transcript, withTicketAlias('ticket-2', languageCode, phrase), languageCode,
+    );
     expect(result.type).toBe('matched');
     if (result.type !== 'matched') return;
     expect(result.ticket.id).toBe('ticket-2');
@@ -115,32 +93,8 @@ describe('kitchen voice command parser', () => {
     expect(result.nextStatus).toBe('HandedOver');
   });
 
-  it('recognizes French Kitchen ready commands', () => {
-    const result = parseKitchenVoiceCommand('Cappuccino prêt commande 102', tickets);
-    expect(result.type).toBe('matched');
-    if (result.type !== 'matched') return;
-    expect(result.ticket.id).toBe('ticket-2');
-    expect(result.nextStatus).toBe('Ready');
-  });
-
-  it('recognizes Spanish Kitchen ready commands', () => {
-    const result = parseKitchenVoiceCommand('capuchino listo pedido 102', tickets);
-    expect(result.type).toBe('matched');
-    if (result.type !== 'matched') return;
-    expect(result.ticket.id).toBe('ticket-2');
-    expect(result.nextStatus).toBe('Ready');
-  });
-
-  it('recognizes Arabic Kitchen ready commands', () => {
-    const result = parseKitchenVoiceCommand('كابتشينو جاهز طلب 102', tickets);
-    expect(result.type).toBe('matched');
-    if (result.type !== 'matched') return;
-    expect(result.ticket.id).toBe('ticket-2');
-    expect(result.nextStatus).toBe('Ready');
-  });
-
-  it('recognizes French handover commands', () => {
-    const result = parseKitchenVoiceCommand('burger remettre au serveur commande 104', tickets);
+  it('recognizes French handover commands while using the canonical product name', () => {
+    const result = parseKitchenVoiceCommand('burger remettre au serveur commande 104', tickets, 'fr-FR');
     expect(result.type).toBe('matched');
     if (result.type !== 'matched') return;
     expect(result.ticket.id).toBe('ticket-4');
@@ -167,6 +121,27 @@ describe('kitchen voice command parser', () => {
   it('does not accept commands without an explicit status action', () => {
     const result = parseKitchenVoiceCommand('cappuccino order 101', tickets);
     expect(result.type).toBe('missing-action');
+  });
+
+  it('matches a custom menu alias supplied with the live Kitchen ticket', () => {
+    const customTicket = { ...tickets[0], productName: 'Masala Dosa', voiceAliases: [
+      { languageCode: 'ml-IN', phrase: 'മസാല ദോശ' },
+    ] };
+    const result = parseKitchenVoiceCommand(
+      'തുടങ്ങുക മസാല ദോശ ഓർഡർ 101', [customTicket], 'ml-IN',
+    );
+    expect(result.type).toBe('matched');
+    if (result.type !== 'matched') return;
+    expect(result.ticket.id).toBe('ticket-1');
+    expect(result.nextStatus).toBe('Preparing');
+  });
+
+  it('does not use an alias from another selected language', () => {
+    const customTicket = { ...tickets[0], productName: 'Masala Dosa', voiceAliases: [
+      { languageCode: 'ml-IN', phrase: 'മസാല ദോശ' },
+    ] };
+    const result = parseKitchenVoiceCommand('തുടങ്ങുക മസാല ദോശ ഓർഡർ 101', [customTicket], 'de-DE');
+    expect(result.type).toBe('not-found');
   });
 
   it('maps delivery dispatch wording to the HandedOver stage', () => {
