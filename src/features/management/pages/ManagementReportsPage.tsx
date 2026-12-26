@@ -6,6 +6,7 @@ import {
   managementAnalyticsService,
   type ManagementBranchSales,
   type ManagementCurrencyTotal,
+  type ManagementSalesHour,
 } from '../services/management-api';
 import {
   createDefaultManagementReportRange,
@@ -49,6 +50,8 @@ function formatLocalTimestamp(value: string): string {
     ? 'Unavailable'
     : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
 }
+
+function formatHour(hour: number): string { return String(hour).padStart(2, '0') + ':00'; }
 
 function BranchRow({ branch }: { branch: ManagementBranchSales }) {
   return (
@@ -304,6 +307,20 @@ export function ManagementReportsPage() {
                   ))}</tbody>
                 </table>
               </div>
+            )}
+          </section>
+
+          <section className="feature-panel">
+            <div className="feature-panel-heading"><div><h2>Busiest and quietest business hours</h2><p>Branch-local clock hours and separate currency totals. Rankings are calculated per branch and currency for the selected reporting window.</p></div></div>
+            {data.hourlySales.length === 0 ? <div className="empty-state">No hourly sales activity is available for this window.</div> : (
+              <div className="table-wrap"><table className="data-table management-report-table">
+                <thead><tr><th>Branch</th><th>Local time</th><th>Currency</th><th>Orders</th><th>Order value</th><th>Activity</th></tr></thead>
+                <tbody>{data.hourlySales.map((item: ManagementSalesHour) => <tr key={item.branchId+'-'+item.localHour+'-'+item.currencyCode}>
+                  <td><b>{item.branchName}</b><small className="table-secondary">{item.branchCode} · {item.timeZoneId}</small></td>
+                  <td>{formatHour(item.localHour)}</td><td>{item.currencyCode}</td><td>{item.orderCount}</td>
+                  <td>{formatAmount(item.orderValue,item.currencyCode)}</td><td>{item.isPeakHour?'Busiest':item.isQuietHour?'Quietest':item.orderCount===0?'No orders':'Normal'}</td>
+                </tr>)}</tbody>
+              </table></div>
             )}
           </section>
 

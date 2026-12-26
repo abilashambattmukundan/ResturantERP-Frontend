@@ -1,7 +1,8 @@
 import { api } from '../../../lib/api';
 import { endpoints } from '../../../lib/endpoints';
 
-export type CatalogProduct = { id: string; sku: string; name: string; description?: string; status: string; categoryId?: string; fulfilmentType?: string };
+export type CatalogProductVoiceAlias = { languageCode: string; phrase: string };
+export type CatalogProduct = { id: string; sku: string; name: string; description?: string; status: string; categoryId?: string; fulfilmentType?: string; voiceAliases?: CatalogProductVoiceAlias[] };
 
 export type UserApplicationBranchRole = {
   membershipId: string;
@@ -237,6 +238,20 @@ export type ManagementSalesReport = {
   dailySales: ManagementSalesDay[];
   topProducts: ManagementTopProduct[];
   capturedPaymentsByMethod: ManagementCapturedPaymentMethod[];
+  hourlySales: ManagementSalesHour[];
+};
+
+export type ManagementSalesHour = {
+  branchId: string;
+  branchName: string;
+  branchCode: string;
+  timeZoneId: string;
+  localHour: number;
+  currencyCode: string;
+  orderCount: number;
+  orderValue: number;
+  isPeakHour: boolean;
+  isQuietHour: boolean;
 };
 
 export const managementAnalyticsService = {
@@ -550,6 +565,8 @@ export const catalogService = {
   product: async (id: string) => (await api.get('/catalog/products/' + id)).data,
   createProduct: async (body: unknown) => (await api.post('/catalog/products', body)).data,
   updateProduct: async (id: string, body: unknown) => (await api.put('/catalog/products/' + id, body)).data,
+  setProductVoiceAliases: async (id: string, voiceAliases: CatalogProductVoiceAlias[]) =>
+    (await api.put<CatalogProduct>('/catalog/products/' + id + '/voice-aliases', { voiceAliases })).data,
   setProductStatus: async (id: string, status: string) => (await api.patch('/catalog/products/' + id + '/status', { status })).data,
   addPrice: async (id: string, body: unknown) => (await api.post('/catalog/products/' + id + '/prices', body)).data,
   assortment: async (branchId: string) => (await api.get(endpoints.catalog.assortment(branchId))).data,
