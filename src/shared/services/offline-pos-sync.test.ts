@@ -13,6 +13,7 @@ function record(): OfflinePosRecord {
         tableLabel: null, diningTableId: null, items: [{ productId: 'product-1', variantId: null, quantity: 1, modifierOptionIds: [] }],
       },
       cashAmountReceived: 100, registerId: 'register-1', paymentIdempotencyKey: 'payment-key-stable',
+      estimatedSubtotal: 100, estimatedCurrencyCode: 'INR',
       stage: 'queued', orderId: null, orderNumber: null, lastError: null,
     },
   };
@@ -25,8 +26,8 @@ function api(overrides:Partial<OfflinePosSyncApi> = {}): OfflinePosSyncApi & { c
   const calls:string[] = [];
   return {
     calls,
-    async createOrder(_branchId, request) { calls.push('create:'+request.idempotencyKey); return {id:'server-order-1',orderNumber:'ORD-1',status:'Placed',grandTotal:100,payments:[]}; },
-    async getOrder(_id) { calls.push('get:server-order-1'); return {id:'server-order-1',orderNumber:'ORD-1',status:'Confirmed',grandTotal:100,payments:[]}; },
+    async createOrder(_branchId, request) { calls.push('create:'+request.idempotencyKey); return {id:'server-order-1',orderNumber:'ORD-1',status:'Placed',subtotal:100,grandTotal:100,currencyCode:'INR',payments:[]}; },
+    async getOrder(_id) { calls.push('get:server-order-1'); return {id:'server-order-1',orderNumber:'ORD-1',status:'Confirmed',subtotal:100,grandTotal:100,currencyCode:'INR',payments:[]}; },
     async confirmOrder(id) { calls.push('confirm:'+id); return {id,orderNumber:'ORD-1',status:'Confirmed',grandTotal:100,payments:[]}; },
     async recordCash(_id, request) { calls.push('cash:'+request.idempotencyKey+':'+request.registerId); return {id:'payment-1',status:'Captured',amount:request.amount}; },
     ...overrides,
@@ -42,6 +43,46 @@ describe('offline POS synchronization', () => {
     expect(adapter.calls).toContain('create:order-key-stable');
     expect(adapter.calls).toContain('cash:payment-key-stable:register-1');
     expect(saved.saves.map(item=>item.status)).toEqual(['syncing','syncing','completed']);
+  });
+
+  it('pauses before Kitchen confirmation when the server subtotal changed and resumes only after explicit acceptance', async () => {
+    const saved = writer();
+    const initial = record();
+    const createdRecord = {
+      ...initial,
+      payload: { ...initial.payload, stage: 'created' as const, orderId: 'server-order-1' },
+    };
+    const changedPriceApi = api({
+      async getOrder(id) {
+        return { id, status: 'Placed', subtotal: 115, grandTotal: 126.5, currencyCode: 'INR', payments: [] };
+      },
+    });
+
+    const review = await synchronizeOfflinePosOrder(scope, createdRecord, saved, changedPriceApi, 'tab-owner');
+    expect(review.status).toBe('needs-attention');
+    expect(review.record.payload.serverSubtotal).toBe(115);
+    expect(review.record.payload.serverCurrencyCode).toBe('INR');
+    expect(changedPriceApi.calls.some(call => call.startsWith('confirm:'))).toBe(false);
+    expect(changedPriceApi.calls.some(call => call.startsWith('cash:'))).toBe(false);
+
+    const acceptedRecord = {
+      ...review.record,
+      payload: {
+        ...review.record.payload,
+        acceptedServerSubtotal: 115,
+        acceptedServerCurrencyCode: 'INR',
+      },
+    };
+    const accepted = await synchronizeOfflinePosOrder(
+      scope, acceptedRecord, saved,
+      api({
+        async getOrder(id) {
+          return { id, status: 'Placed', subtotal: 115, grandTotal: 126.5, currencyCode: 'INR', payments: [] };
+        },
+      }),
+      'tab-owner',
+    );
+    expect(accepted.status).toBe('completed');
   });
 
   it('stops for operator review when the server returns an unknown order state', async () => {
