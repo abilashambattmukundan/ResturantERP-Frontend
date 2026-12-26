@@ -28,8 +28,14 @@ export function OrderEntryWorkspace({mode, resolveTableQr = diningService.resolv
  const [offlineStorageError,setOfflineStorageError]=useState('');
  const [offlineSyncing,setOfflineSyncing]=useState(false);
  const syncLock=useRef(false);
+ const [authEpoch,setAuthEpoch]=useState(0);
  const outbox=useMemo(()=>new EncryptedOfflinePosOutbox(),[]);
- const identity=useQuery({queryKey:['identity','me'],queryFn:getIdentityMe,enabled:mode==='pos'&&Boolean(branchId),staleTime:60_000,retry:false});
+ useEffect(()=>{
+   const handleAuthChange=()=>{setOfflineRecords([]);setAuthEpoch(value=>value+1);};
+   window.addEventListener('restaurant:auth-changed',handleAuthChange);
+   return()=>window.removeEventListener('restaurant:auth-changed',handleAuthChange);
+ },[]);
+ const identity=useQuery({queryKey:['identity','me',authEpoch],queryFn:getIdentityMe,enabled:mode==='pos'&&Boolean(branchId),staleTime:60_000,retry:false});
  const offlineScope=useMemo<OfflinePosScope|undefined>(()=>{
    const current=identity.data;
    if(mode!=='pos'||!current||current.authProvider!=='restaurant-erp'||!branchId||!current.branchIds.includes(branchId))return undefined;
