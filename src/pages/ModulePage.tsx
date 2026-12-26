@@ -80,9 +80,7 @@ export function ModulePage({ app }: { app: AppDefinition }) {
     case 'waiter-order': return <WaiterOrderPage />;
     case 'waiter-guest-requests': return <WaiterGuestRequestsPage />;
 
-    case 'kitchen-queue': return <KitchenBoardPage view="queue" />;
-    case 'kitchen-completed': return <KitchenBoardPage view="completed" />;
-    case 'kitchen-stations': return <KitchenBoardPage view="stations" />;
+    case 'kitchen-board': return <KitchenBoardPage />;
 
     case 'token-display': return <TokenDisplayPage />;
     case 'token-display-settings': return <TokenDisplaySettingsPage />;
